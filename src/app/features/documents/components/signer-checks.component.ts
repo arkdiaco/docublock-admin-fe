@@ -9,13 +9,18 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { deviceLabel } from '../../../shared/domain/device-label';
 import { OrgStateComponent } from '../../../shared/ui/org-state.component';
-import { REACTIVATION_SCOPES, type PlatformSigner } from '../data/documents.models';
+import {
+  REACTIVATION_SCOPES,
+  type PlatformSigner,
+  type RegistraduriaKind,
+} from '../data/documents.models';
 import { shortHash } from '../data/document-view';
 import {
   ATTEMPT_KINDS,
   CHECK_FAMILY,
   REQUIREMENT_KEYS,
   checkOf,
+  documentCheckRequested,
   prettyJson,
   scoreText,
   skipReasonKey,
@@ -231,7 +236,7 @@ import { safeDate } from '../../../shared/i18n/safe-date';
           }
         } @else {
           <p class="bd__note sc__soft">
-            {{ (req.identityValid ? 'docs.sp.notDone' : 'docs.sp.notRequested') | translate }}
+            {{ (documentRequested() ? 'docs.sp.notDone' : 'docs.sp.notRequested') | translate }}
           </p>
         }
       </section>
@@ -325,6 +330,20 @@ import { safeDate } from '../../../shared/i18n/safe-date';
             </dd>
           }
         </dl>
+        @if (s.attempts.registraduria; as queries) {
+          <p class="dba-eyebrow sc__eyebrow">{{ 'docs.sp.attempts.registraduria' | translate }}</p>
+          <dl class="bd__dl">
+            @for (kind of registraduriaKinds; track kind) {
+              <dt>{{ 'docs.sp.attempts.registraduriaKind.' + kind | translate }}</dt>
+              <dd>
+                {{
+                  'docs.sp.attempts.usedOf'
+                    | translate: { used: queries[kind].used, max: queries[kind].max }
+                }}
+              </dd>
+            }
+          </dl>
+        }
         @if (counted().length) {
           <p class="dba-eyebrow sc__eyebrow">{{ 'docs.sp.attempts.counted' | translate }}</p>
           <dl class="bd__dl">
@@ -460,8 +479,13 @@ export class SignerChecksComponent {
   protected readonly requirementKeys = REQUIREMENT_KEYS;
   protected readonly attemptKinds = ATTEMPT_KINDS;
   protected readonly retryKinds = ['document', 'biometric'] as const;
+  protected readonly registraduriaKinds: readonly RegistraduriaKind[] = ['face', 'data'];
   protected readonly scopes = REACTIVATION_SCOPES;
   protected readonly family = CHECK_FAMILY;
+
+  protected readonly documentRequested = computed(() =>
+    documentCheckRequested(this.signer().requirements),
+  );
 
   protected readonly counted = computed(() => {
     const counted = this.signer().attempts.counted;
