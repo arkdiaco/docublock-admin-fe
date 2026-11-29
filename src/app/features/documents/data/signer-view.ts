@@ -108,6 +108,10 @@ const OTP_CHANNELS = ['email', 'sms', 'whatsapp'] as const;
 export const otpChannelKey = (channel: string): string | null =>
   (OTP_CHANNELS as readonly string[]).includes(channel) ? `docs.sp.channel.${channel}` : null;
 
+export const documentCheckRequested = (
+  req: Pick<SignerRequirements, 'identityValid' | 'biometricValid' | 'photoMode'>,
+): boolean => req.identityValid || (req.biometricValid && req.photoMode === 'document');
+
 const SKIP_REASONS = ['no_reader'] as const;
 
 export const skipReasonKey = (reason?: string): string | null =>

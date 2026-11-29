@@ -20,6 +20,7 @@ import {
   CHECK_FAMILY,
   REQUIREMENT_KEYS,
   checkOf,
+  documentCheckRequested,
   prettyJson,
   scoreText,
   skipReasonKey,
@@ -235,7 +236,7 @@ import { safeDate } from '../../../shared/i18n/safe-date';
           }
         } @else {
           <p class="bd__note sc__soft">
-            {{ (req.identityValid ? 'docs.sp.notDone' : 'docs.sp.notRequested') | translate }}
+            {{ (documentRequested() ? 'docs.sp.notDone' : 'docs.sp.notRequested') | translate }}
           </p>
         }
       </section>
@@ -481,6 +482,10 @@ export class SignerChecksComponent {
   protected readonly registraduriaKinds: readonly RegistraduriaKind[] = ['face', 'data'];
   protected readonly scopes = REACTIVATION_SCOPES;
   protected readonly family = CHECK_FAMILY;
+
+  protected readonly documentRequested = computed(() =>
+    documentCheckRequested(this.signer().requirements),
+  );
 
   protected readonly counted = computed(() => {
     const counted = this.signer().attempts.counted;

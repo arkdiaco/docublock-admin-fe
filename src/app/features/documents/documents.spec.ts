@@ -62,6 +62,7 @@ import {
   signerStateOf,
   sizeText,
   skipReasonKey,
+  documentCheckRequested,
 } from './data/signer-view';
 import { REASON_MIN, reasonReady } from './data/reason';
 import { TRACE_KEYS } from './data/trace-keys';
@@ -331,6 +332,14 @@ describe('Documentos: panel del firmante', () => {
     expect(otpChannelKey('fax')).toBeNull();
     expect(skipReasonKey('no_reader')).toBe('docs.sp.doc.skip.no_reader');
     expect(skipReasonKey('otro')).toBeNull();
+  });
+
+  it('la validación contra el documento cuenta como pedida en la biometría que toma la cédula', () => {
+    const req = { identityValid: false, biometricValid: true };
+    expect(documentCheckRequested({ ...req, photoMode: 'document' })).toBe(true);
+    expect(documentCheckRequested({ ...req, photoMode: 'holding' })).toBe(false);
+    expect(documentCheckRequested({ ...req, biometricValid: false, photoMode: 'document' })).toBe(false);
+    expect(documentCheckRequested({ identityValid: true, biometricValid: false })).toBe(true);
   });
 
   it('las decisiones por ítem solo listan lo que se decidió', () => {
