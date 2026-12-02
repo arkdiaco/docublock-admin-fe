@@ -2210,11 +2210,13 @@
     "view": {
       "todos": "Todos",
       "blockchain": "Sin registro blockchain",
-      "atascados": "Atascados"
+      "atascados": "Atascados",
+      "firmas": "Firmas sin aplicar"
     },
     "viewLead": {
       "blockchain": "Firmados que no quedaron anclados en blockchain. Se registran desde su ficha.",
-      "atascados": "Todos sus firmantes firmaron, pero el documento no quedó completado. Se finalizan desde su ficha."
+      "atascados": "Todos sus firmantes firmaron, pero el documento no quedó completado. Se finalizan desde su ficha.",
+      "firmas": "El creador aprobó estas firmas, pero no se alcanzaron a aplicar al documento. «Aplicar firma» las aplica con la evidencia que el firmante ya entregó, sin pedirle nada."
     },
     "issueCap": "Se muestran los {{shown}} más recientes de {{total}}.",
     "f": {
@@ -2271,7 +2273,8 @@
     "emptyLead": "Ningún documento coincide con estos filtros.",
     "emptyIssue": {
       "blockchain": "Todos los documentos firmados están anclados en blockchain.",
-      "atascados": "No hay documentos con todas las firmas sin completar."
+      "atascados": "No hay documentos con todas las firmas sin completar.",
+      "firmas": "No hay firmas aprobadas pendientes de aplicar."
     },
     "d": {
       "loading": "Cargando el documento…",
@@ -2823,7 +2826,9 @@
       "admin_signer_links_revoked": "Enlaces del firmante revocados por administración",
       "admin_turn_fixed": "Turno corregido por administración",
       "document_turn_reopened": "Turno abierto para el siguiente firmante",
-      "document_filed": "Documento radicado"
+      "document_filed": "Documento radicado",
+      "signature_stuck": "La firma aprobada no se pudo aplicar; soporte fue avisado",
+      "admin_signature_applied": "Soporte aplicó la firma aprobada"
     },
     "act": {
       "reasonLabel": "Razón (queda en la trazabilidad)",
@@ -2929,7 +2934,8 @@
       "DOCUMENTO_CAMBIO": "El documento cambió mientras tanto. Revisa la ficha e inténtalo de nuevo.",
       "COPIA_NO_ENCONTRADA": "No hay copia guardada de ese firmante.",
       "DOCUMENTO_RADICADO": "El documento ya está radicado y sellado; regenerarlo desordenaría el foliado.",
-      "DOCUMENTO_SIN_RADICADO": "El documento aún no tiene radicado; la constancia sale cuando se cierra."
+      "DOCUMENTO_SIN_RADICADO": "El documento aún no tiene radicado; la constancia sale cuando se cierra.",
+      "FIRMA_NO_ATASCADA": "Este firmante ya no tiene una firma aprobada pendiente de aplicar."
     },
     "bulk": {
       "lead": "Solo documentos firmados. Se rehace el PDF con la hoja de firmas y se vuelve a registrar en blockchain. No se avisa a los firmantes ni se descuenta del plan.",
@@ -3167,6 +3173,34 @@
       "certificateError": "No pudimos descargar la constancia de radicación.",
       "row": "Radicado {{number}}",
       "rowPending": "Radicado: se asigna al cerrar"
+    },
+    "stuck": {
+      "col": {
+        "signer": "Firmante",
+        "approved": "Aprobada",
+        "reason": "Por qué no se aplicó"
+      },
+      "ready": "Lista para aplicar",
+      "outOfSigning": "Documento fuera de firma",
+      "noReason": "Sin motivo registrado (anterior al aviso automático)",
+      "attempts": "{{count}} intento(s) · {{code}}",
+      "apply": "Aplicar firma",
+      "applyPage": "Aplicar las de esta página ({{count}})",
+      "applied": "Se aplicó la firma de {{name}}",
+      "appliedClosed": "Se aplicó la firma de {{name}} y el documento quedó firmado",
+      "stillStuck": "La firma de {{name}} sigue sin aplicarse: {{reason}}",
+      "allApplied": "Se aplicaron {{applied}} firmas",
+      "someFailed": "Se aplicaron {{applied}} firmas y {{failed}} siguen sin aplicarse",
+      "one": {
+        "title": "Aplicar la firma de {{name}}",
+        "message": "Se aplica con la firma, las fotos y la evidencia que ya entregó. Si el documento queda completo, se cierra y se avisa como siempre.",
+        "confirm": "Aplicar firma"
+      },
+      "many": {
+        "title": "Aplicar {{count}} firmas",
+        "message": "Se aplican una por una con la evidencia que ya existe. Las que vuelvan a fallar siguen en la lista con su motivo.",
+        "confirm": "Aplicar firmas"
+      }
     }
   },
   "orgPicker": {
@@ -3304,7 +3338,8 @@
         "sla": "SLA",
         "history": "Historial",
         "data": "Datos",
-        "failure": "Fallo en la firma"
+        "failure": "Fallo en la firma",
+        "stuck": "Firma sin aplicar"
       },
       "requester": "Solicitante",
       "context": "Contexto",
@@ -3449,7 +3484,10 @@
       "DEFAULT_EXISTE": "Ya existe una política predeterminada.",
       "POLITICA_NO_ENCONTRADA": "Esta política ya no existe.",
       "PLAN_NO_ENCONTRADO": "El plan elegido no existe.",
-      "generic": "No pudimos completar la acción. Inténtalo de nuevo."
+      "generic": "No pudimos completar la acción. Inténtalo de nuevo.",
+      "FIRMA_NO_ATASCADA": "Este firmante ya no tiene una firma aprobada pendiente de aplicar.",
+      "DOCUMENTO_NO_PENDIENTE": "El documento ya no está en firma o no es el turno de este firmante.",
+      "FIRMANTE_YA_FIRMO": "Este firmante ya firmó."
     },
     "orgTab": {
       "title": "Tickets de soporte de la organización",
@@ -3516,6 +3554,25 @@
       "openHint": "También sale por WhatsApp a {{phone}}. Puedes escribirle por ahí hasta el {{until}}.",
       "closedHint": "La respuesta queda en el ticket.",
       "closedWarning": "Pasaron más de 24 horas desde el último mensaje de {{phone}}: esta respuesta queda en el ticket pero no saldrá por WhatsApp. Si la persona vuelve a escribir, se puede contestar de nuevo."
+    },
+    "stuck": {
+      "summary": "Firma aprobada sin aplicar",
+      "lead": "El creador aprobó la firma, pero no se alcanzó a aplicar al documento. «Aplicar firma» la aplica con la evidencia que el firmante ya entregó, sin pedirle nada. Si sale bien, este ticket se resuelve solo.",
+      "lastReason": "Último motivo",
+      "attempts": "Intentos",
+      "attemptsEmpty": "Todavía no hay intentos registrados.",
+      "attempt": "Intento {{count}}",
+      "noReason": "Sin motivo registrado",
+      "apply": "Aplicar firma",
+      "applied": "Se aplicó la firma",
+      "appliedClosed": "Se aplicó la firma y el documento quedó firmado",
+      "stillStuck": "La firma sigue sin aplicarse: {{reason}}",
+      "reasonLabel": "Motivo",
+      "reasonPlaceholder": "Por qué se aplica ahora, por ejemplo: el almacenamiento volvió",
+      "dialog": {
+        "title": "Aplicar la firma de {{name}}",
+        "message": "Se aplica con la firma, las fotos y la evidencia que ya entregó. Si el documento queda completo, se cierra y se avisa como siempre."
+      }
     }
   },
   "billing": {

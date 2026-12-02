@@ -214,3 +214,11 @@ export interface SlaPlanOption {
   name: string;
   plansLinked: string[];
 }
+
+export type SignatureApplyOutcome =
+  | { applied: true; allSigned: boolean; currentOrder: number }
+  | {
+      applied: false;
+      stuck?: { code: string; reason: string; attempts: number; at: string };
+      error?: { code?: string; reason: string };
+    };

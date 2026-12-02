@@ -36,8 +36,10 @@ import type {
   PlatformDocumentSummary,
   SignatureProgress,
 } from '../data/documents.models';
+import { StuckSignaturesComponent } from '../components/stuck-signatures.component';
 import {
   ISSUE_VIEWS,
+  SIGNATURES_VIEW,
   chainStateOf,
   statusViewOf,
   type ChainState,
@@ -85,6 +87,9 @@ interface RowView extends PlatformDocumentSummary {
 const isIssueView = (value: string | null): value is IssueView =>
   ISSUE_VIEWS.includes(value as IssueView);
 
+const viewOf = (value: string | null): ListView =>
+  value === SIGNATURES_VIEW ? SIGNATURES_VIEW : isIssueView(value) ? value : 'todos';
+
 @Component({
   selector: 'dba-documents',
   imports: [
@@ -100,6 +105,7 @@ const isIssueView = (value: string | null): value is IssueView =>
     OrgStateComponent,
     EmptyStateComponent,
     SectionLoaderComponent,
+    StuckSignaturesComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -166,7 +172,7 @@ const isIssueView = (value: string | null): value is IssueView =>
             styleClass="docs__select"
           />
         </div>
-      } @else {
+      } @else if (view() !== signaturesView) {
         <p class="dba-body docs__lead">
           {{ 'docs.viewLead.' + view() | translate }}
           @if (issueTotal() > issueRows().length) {
@@ -175,7 +181,9 @@ const isIssueView = (value: string | null): value is IssueView =>
         </p>
       }
 
-      @if (loading()) {
+      @if (view() === signaturesView) {
+        <dba-stuck-signatures (counted)="stuckSignatures.set($event)" />
+      } @else if (loading()) {
         <db-section-loader [label]="'docs.loading' | translate" />
       } @else if (error()) {
         <div class="docs__panel">
@@ -410,6 +418,8 @@ export class DocumentsComponent {
   private readonly items = signal<PlatformDocumentSummary[]>([]);
   private readonly total = signal(0);
   private readonly issues = signal<DocumentIssues>(EMPTY_ISSUES);
+  protected readonly stuckSignatures = signal(0);
+  protected readonly signaturesView = SIGNATURES_VIEW;
   private issuesLoaded = false;
   private search = '';
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -429,6 +439,12 @@ export class DocumentsComponent {
         label: this.label('docs.view.atascados'),
         count: issues.stuckCompleted.total,
         dot: issues.stuckCompleted.total > 0 ? 'danger' : undefined,
+      },
+      {
+        key: SIGNATURES_VIEW,
+        label: this.label('docs.view.firmas'),
+        count: this.stuckSignatures(),
+        dot: this.stuckSignatures() > 0 ? 'danger' : undefined,
       },
     ];
   });
@@ -459,9 +475,11 @@ export class DocumentsComponent {
       : issues.stuckCompleted.total;
   });
 
-  protected readonly shownTotal = computed(() =>
-    this.view() === 'todos' ? this.total() : this.issueRows().length,
-  );
+  protected readonly shownTotal = computed(() => {
+    const view = this.view();
+    if (view === SIGNATURES_VIEW) return this.stuckSignatures();
+    return view === 'todos' ? this.total() : this.issueRows().length;
+  });
   protected readonly rows = computed<RowView[]>(() => {
     const source =
       this.view() === 'todos'
@@ -480,16 +498,14 @@ export class DocumentsComponent {
       if (this.timer) clearTimeout(this.timer);
     });
     const params = this.route.snapshot.queryParamMap;
-    const wanted = params.get('vista');
-    if (isIssueView(wanted)) this.view.set(wanted);
+    this.view.set(viewOf(params.get('vista')));
     const org = params.get('organizacion');
     if (org && this.canPickOrg()) this.organization.set(org);
     void this.reload();
   }
 
   protected pickView(key: string): void {
-    const view: ListView = isIssueView(key) ? key : 'todos';
-    this.view.set(view);
+    this.view.set(viewOf(key));
     this.page.set(1);
     this.syncUrl();
     void this.reload();
@@ -526,15 +542,20 @@ export class DocumentsComponent {
     this.error.set(false);
     const listing = this.view() === 'todos';
     try {
-      const [issues, page] = await Promise.all([
-        listing && this.issuesLoaded ? Promise.resolve(null) : firstValueFrom(this.api.issues()),
+      const fresh = !(listing && this.issuesLoaded);
+      const [issues, page, stuck] = await Promise.all([
+        fresh ? firstValueFrom(this.api.issues()) : Promise.resolve(null),
         listing ? firstValueFrom(this.api.list(this.query())) : Promise.resolve(null),
+        fresh
+          ? firstValueFrom(this.api.stuckSignatures({ page: 1, limit: 1 }))
+          : Promise.resolve(null),
       ]);
       if (!current()) return;
       if (issues) {
         this.issues.set(issues);
         this.issuesLoaded = true;
       }
+      if (stuck) this.stuckSignatures.set(stuck.total);
       if (page) {
         this.items.set(page.items);
         this.total.set(page.total);

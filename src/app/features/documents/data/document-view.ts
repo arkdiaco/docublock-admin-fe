@@ -8,7 +8,8 @@ import type {
 
 export const ISSUE_VIEWS = ['blockchain', 'atascados'] as const;
 export type IssueView = (typeof ISSUE_VIEWS)[number];
-export type ListView = 'todos' | IssueView;
+export const SIGNATURES_VIEW = 'firmas';
+export type ListView = 'todos' | IssueView | typeof SIGNATURES_VIEW;
 
 export const ISSUE_LIMIT = 50;
 export const BULK_LIMIT = 100;

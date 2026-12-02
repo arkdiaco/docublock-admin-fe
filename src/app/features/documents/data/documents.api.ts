@@ -24,6 +24,13 @@ import type {
   SignerRemovalOutcome,
   TurnFixOutcome,
 } from './documents.models';
+import type {
+  ApplyManyOutcome,
+  ApplyOutcome,
+  StuckSignaturePage,
+  StuckSignatureQuery,
+  StuckSignatureRef,
+} from './stuck-signatures';
 
 const BASE = '/platform/documents';
 
@@ -39,6 +46,28 @@ export class DocumentsApi {
 
   issues(): Observable<DocumentIssues> {
     return this.http.get<DocumentIssues>(`${BASE}/issues`);
+  }
+
+  stuckSignatures(query: StuckSignatureQuery): Observable<StuckSignaturePage> {
+    return this.http.get<StuckSignaturePage>(`${BASE}/stuck-signatures`, {
+      params: toParams({ ...query }),
+    });
+  }
+
+  applySignature(id: string, identityId: string, reason: string): Observable<ApplyOutcome> {
+    return this.http.post<ApplyOutcome>(
+      `${BASE}/${id}/signers/${identityId}/apply-signature`,
+      { reason },
+      { context: silent() },
+    );
+  }
+
+  applyStuckSignatures(items: StuckSignatureRef[], reason: string): Observable<ApplyManyOutcome> {
+    return this.http.post<ApplyManyOutcome>(
+      `${BASE}/stuck-signatures/apply`,
+      { items, reason },
+      { context: silent() },
+    );
   }
 
   detail(id: string): Observable<PlatformDocumentDetail> {
