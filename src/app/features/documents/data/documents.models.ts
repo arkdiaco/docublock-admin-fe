@@ -611,6 +611,27 @@ export interface LinksRevocationOutcome {
   access: SignerAccessCut;
 }
 
+export interface FlowDocumentRef {
+  id: string;
+  code?: string;
+  name: string;
+}
+
+export interface ReopenResend {
+  sent: string[];
+  failed: string[];
+  error?: string;
+}
+
+export interface ReopenOutcome {
+  status: { progress: 0 | 1 | 2 | 3; state: 0 | 1 | 4 | 5 };
+  signed: number;
+  total: number;
+  deadlinePassed: boolean;
+  cancelledInFlow: FlowDocumentRef[];
+  resend?: ReopenResend;
+}
+
 export interface TurnFixOutcome {
   turn: TurnMove;
   invitable: string[];

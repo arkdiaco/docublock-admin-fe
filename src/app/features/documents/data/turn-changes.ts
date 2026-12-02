@@ -109,7 +109,7 @@ export const removalWarningsOf = (
   return warnings;
 };
 
-const deadlinePassed = (doc: PlatformDocumentDetail, now: Date): string | null => {
+export const deadlinePassed = (doc: PlatformDocumentDetail, now: Date): string | null => {
   const deadline = doc.signing?.deadline;
   return deadline && new Date(deadline).getTime() < now.getTime() ? deadline : null;
 };

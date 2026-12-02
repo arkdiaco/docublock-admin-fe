@@ -31,6 +31,7 @@ export const ACTIVITY_ACTIONS = [
   'documents.raw_view',
   'documents.regenerate',
   'documents.regenerate_bulk',
+  'documents.reopen',
   'documents.signer_attachment_view',
   'documents.signer_features_change',
   'documents.signer_file_view',

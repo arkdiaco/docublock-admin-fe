@@ -446,6 +446,7 @@
       "blockchain_register": "registered a document on blockchain",
       "finalize": "finalized a document",
       "regenerate_bulk": "regenerated documents in bulk",
+      "reopen": "reopened a rejected document",
       "signer_retry_enable": "enabled a retry for a signer",
       "signer_unblock": "unblocked a signer",
       "version_detach": "detached a document version",
@@ -2723,6 +2724,10 @@
         "annexes": "Annexes: {{total}}",
         "charged": "Filing credit deducted",
         "notCharged": "Not deducted: the organization had no balance"
+      },
+      "reopen": {
+        "kept": "Signatures kept: {{total}}",
+        "rejected": "Rejection reason: “{{reason}}”"
       }
     },
     "trace": {
@@ -2741,6 +2746,7 @@
       "document_pdf_regenerated": "PDF regenerated",
       "document_regenerated": "Document regenerated",
       "admin_document_finalized": "Finalized by admin",
+      "admin_document_reopened": "Document reopened by admin",
       "admin_version_detached": "Version detached by admin",
       "admin_signer_unblocked": "Signer unblocked by admin",
       "admin_validation_retry_enabled": "Validation retry enabled",
@@ -2842,6 +2848,9 @@
         "message": "The signature sheet is generated, the signed version is created and it is registered on blockchain.",
         "done": "Document finalized"
       },
+      "reopen": {
+        "label": "Reopen document"
+      },
       "cancel": {
         "label": "Cancel",
         "title": "Cancel document",
@@ -2935,6 +2944,7 @@
       "TURNO_CORRECTO": "The open turn already has pending signers.",
       "SIN_FIRMANTES_PENDIENTES": "Nobody has pending signatures: the document is ready to finalize.",
       "DOCUMENTO_CAMBIO": "The document changed in the meantime. Check the record and try again.",
+      "REHABILITAR_NO_PERMITIDO": "Only a rejected document can be reopened; this one no longer is. Reload the record.",
       "COPIA_NO_ENCONTRADA": "There's no saved copy of that signer.",
       "DOCUMENTO_RADICADO": "The document is already filed and sealed; regenerating it would break the folio numbering.",
       "DOCUMENTO_SIN_RADICADO": "The document has no filing number yet; the certificate is issued when it closes.",
@@ -3156,6 +3166,39 @@
       "pending": "Pending in turn {{to}}: {{names}}",
       "confirm": "Fix turn",
       "done": "The turn moved to {{to}}."
+    },
+    "reopen": {
+      "title": "Reopen document",
+      "confirm": "Reopen",
+      "who": "Rejected by {{name}}.",
+      "whoUnknown": "It is not known who rejected it.",
+      "when": "Rejected on: {{date}}",
+      "why": "Rejection reason: “{{reason}}”",
+      "kept": {
+        "partial": "The {{signed}} of {{total}} signatures are kept: the document goes back to “Partially signed” and nobody signs again.",
+        "pending": "Nobody had signed: the document goes back to “Pending”."
+      },
+      "notify": {
+        "label": "Send the link again to whoever is next",
+        "hint": "{{names}} is invited with the normal invitation: email, WhatsApp and a new link."
+      },
+      "warn": {
+        "quiet": "Without sending the link, {{names}} gets no notice. You can send it later with “Resend invitation” on the signer.",
+        "allSigned": "Everyone already signed: the document stays “Partially signed”. Close it afterwards with “Finalize”.",
+        "archived": "It is archived: reopening it makes it active again.",
+        "flow": "It belongs to the flow “{{name}}”. If the rejection cancelled other documents of the flow, they stay cancelled, and the flow does not move on when this one closes.",
+        "integration": "It is an integration document: the client system already got the rejection notice and gets no reopen notice. It does get the signatures that follow.",
+        "deadline": "The signing deadline passed on {{date}}: the document may become “Lapsed”. If it does, reactivate it with the deadline action."
+      },
+      "done": {
+        "partial": "Document reopened: {{signed}} of {{total}} signatures kept.",
+        "pending": "Document reopened: it is pending signature."
+      },
+      "sent": "Link sent to {{names}}.",
+      "notSent": "The link was not sent to {{names}}: use “Resend invitation” on the signer.",
+      "sendFailed": "The link was not sent ({{code}}): use “Resend invitation” on the signer.",
+      "flowCancelled": "Still cancelled in the flow: {{docs}}.",
+      "deadline": "The signing deadline has already passed."
     },
     "revoke": {
       "title": "Revoke links",

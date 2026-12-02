@@ -1,6 +1,7 @@
 export const TRACE_KEYS: ReadonlySet<string> = new Set([
   'admin_blockchain_register_requested',
   'admin_document_finalized',
+  'admin_document_reopened',
   'admin_document_regenerated',
   'admin_signature_applied',
   'admin_signer_features_changed',

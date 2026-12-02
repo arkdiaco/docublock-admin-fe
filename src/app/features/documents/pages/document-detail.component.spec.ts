@@ -1846,4 +1846,130 @@ describe('Operación › Documentos › ficha', () => {
     fixture.detectChanges();
     expect(host.querySelector('.vs__comments')).toBeNull();
   });
+
+  describe('rehabilitar un documento rechazado', () => {
+    const rechazado = () =>
+      detail({
+        status: { progress: 0, state: 0, label: 'rechazado' },
+        turn: { order: 1, onHold: false, pending: 1 },
+        signers: [
+          platformSigner({ identityId: 'i1', name: 'Ana Ruiz', checked: true }),
+          platformSigner({ identityId: 'i3', name: 'Pedro Gil', email: 'pedro@x.co' }),
+        ],
+        versions: [
+          {
+            id: 'v2',
+            index: 2,
+            signatureProgress: '0',
+            comments: [
+              { signerId: 'i3', comment: 'No era este contrato', date: '2026-12-01T09:30:00.000Z' },
+            ],
+          },
+        ],
+      });
+    const items = (fixture: ComponentFixture<DocumentDetailComponent>) =>
+      (fixture.componentInstance as unknown as { menuItems: () => ActionMenuItem[] })
+        .menuItems()
+        .map((item) => item.key);
+
+    it('solo se ofrece con el documento rechazado y con permiso de gestionar', async () => {
+      conPermisos(['platform:operations', 'platform:operations:manage']);
+      const { fixture } = await montar(rechazado());
+      expect(items(fixture)).toEqual(['reopen', 'regenerate', 'cancel']);
+      conPermisos(['platform:operations']);
+      fixture.detectChanges();
+      expect(items(fixture)).toEqual([]);
+    });
+
+    it('no aparece en un documento en firma', async () => {
+      conPermisos(['platform:operations', 'platform:operations:manage']);
+      const { fixture } = await montar();
+      expect(items(fixture)).not.toContain('reopen');
+    });
+
+    it('muestra el rechazo, conserva las firmas, manda motivo y envío, y dice el resultado', async () => {
+      conPermisos(['platform:operations', 'platform:operations:manage']);
+      const { fixture, host } = await montar(rechazado());
+      const ok = vi.spyOn(TestBed.inject(NotificationService), 'success');
+      const info = vi.spyOn(TestBed.inject(NotificationService), 'info');
+      void (
+        fixture.componentInstance as unknown as { runDocument: (k: string) => Promise<void> }
+      ).runDocument('reopen');
+      fixture.detectChanges();
+      const modal = host.querySelector<HTMLElement>('dba-document-reopen-form')!;
+      expect(modal.querySelector('.head__title')?.textContent).toContain('Rehabilitar documento');
+      const text = () => modal.textContent?.replace(/\s+/g, ' ') ?? '';
+      for (const part of [
+        'Lo rechazó Pedro Gil.',
+        'Motivo del rechazo: «No era este contrato»',
+        'Se conservan las 1 firmas de 2',
+        'nadie vuelve a firmar',
+        'Enviar de nuevo el enlace a quien le toca',
+        'Sin enviar el enlace, Pedro Gil no recibe aviso.',
+      ]) {
+        expect(text(), part).toContain(part);
+      }
+      sinLlaves(host);
+      const confirmar = modal.querySelector<HTMLButtonElement>('.foot__go')!;
+      expect(confirmar.disabled).toBe(true);
+      modal.querySelector<HTMLElement>('p-toggleswitch')!.click();
+      escribir(modal, 'Pedro rechazó por error, lo confirmó');
+      fixture.detectChanges();
+      expect(text()).not.toContain('Sin enviar el enlace');
+      confirmar.click();
+      let req!: ReturnType<HttpTestingController['expectOne']>;
+      await vi.waitFor(() => {
+        req = http.expectOne(
+          (r) => r.method === 'POST' && r.url === '/platform/documents/d1/reopen',
+        );
+      });
+      expect(req.request.body).toEqual({
+        reason: 'Pedro rechazó por error, lo confirmó',
+        resend: true,
+      });
+      req.flush({
+        status: { progress: 2, state: 0 },
+        signed: 1,
+        total: 2,
+        deadlinePassed: false,
+        cancelledInFlow: [],
+        resend: { sent: ['i3'], failed: [] },
+      });
+      await recargar();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(host.querySelector('dba-document-reopen-form')).toBeNull();
+      });
+      expect(ok).toHaveBeenCalledWith('Documento rehabilitado: 1 de 2 firmas conservadas.');
+      expect(info).toHaveBeenCalledWith('Enlace enviado a Pedro Gil.');
+    });
+
+    it('si el core ya no lo deja, lo dice con su frase', async () => {
+      conPermisos(['platform:operations', 'platform:operations:manage']);
+      const { fixture, host } = await montar(rechazado());
+      const mal = vi.spyOn(TestBed.inject(NotificationService), 'error');
+      void (
+        fixture.componentInstance as unknown as { runDocument: (k: string) => Promise<void> }
+      ).runDocument('reopen');
+      fixture.detectChanges();
+      const modal = host.querySelector<HTMLElement>('dba-document-reopen-form')!;
+      escribir(modal, 'por error');
+      fixture.detectChanges();
+      modal.querySelector<HTMLButtonElement>('.foot__go')!.click();
+      let req!: ReturnType<HttpTestingController['expectOne']>;
+      await vi.waitFor(() => {
+        req = http.expectOne(
+          (r) => r.method === 'POST' && r.url === '/platform/documents/d1/reopen',
+        );
+      });
+      expect(req.request.body).toEqual({ reason: 'por error', resend: false });
+      req.flush({ code: 'REHABILITAR_NO_PERMITIDO' }, { status: 400, statusText: 'Bad Request' });
+      await recargar();
+      await vi.waitFor(() =>
+        expect(mal).toHaveBeenCalledWith(
+          'Solo se rehabilita un documento rechazado; este ya no lo está. Recarga la ficha.',
+        ),
+      );
+    });
+  });
 });
