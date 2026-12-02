@@ -2935,7 +2935,10 @@
       "COPIA_NO_ENCONTRADA": "There's no saved copy of that signer.",
       "DOCUMENTO_RADICADO": "The document is already filed and sealed; regenerating it would break the folio numbering.",
       "DOCUMENTO_SIN_RADICADO": "The document has no filing number yet; the certificate is issued when it closes.",
-      "FIRMA_NO_ATASCADA": "This signer no longer has an approved signature waiting to be applied."
+      "FIRMA_NO_ATASCADA": "This signer no longer has an approved signature waiting to be applied.",
+      "FIRMA_RECHAZADA": "The signing service could not build the signed file. {{detail}}",
+      "ARCHIVO_NO_ANEXABLE": "The file {{what}} is not a PDF, a PNG or JPEG image or a Word file, so it cannot be merged into the signed document. Replace it and try again.",
+      "ARCHIVO_NO_CONVERTIBLE": "The file {{what}} is a Word file that could not be converted to PDF. Upload it as PDF and try again."
     },
     "bulk": {
       "lead": "Signed documents only. The PDF is rebuilt with the signature sheet and registered on blockchain again. Signers are not notified and nothing is counted against the plan.",

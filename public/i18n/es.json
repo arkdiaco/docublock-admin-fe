@@ -2935,7 +2935,10 @@
       "COPIA_NO_ENCONTRADA": "No hay copia guardada de ese firmante.",
       "DOCUMENTO_RADICADO": "El documento ya está radicado y sellado; regenerarlo desordenaría el foliado.",
       "DOCUMENTO_SIN_RADICADO": "El documento aún no tiene radicado; la constancia sale cuando se cierra.",
-      "FIRMA_NO_ATASCADA": "Este firmante ya no tiene una firma aprobada pendiente de aplicar."
+      "FIRMA_NO_ATASCADA": "Este firmante ya no tiene una firma aprobada pendiente de aplicar.",
+      "FIRMA_RECHAZADA": "El servicio de firma no pudo generar el archivo firmado. {{detail}}",
+      "ARCHIVO_NO_ANEXABLE": "El archivo {{what}} no es un PDF, una imagen PNG o JPEG ni un Word, así que no se puede unir al documento firmado. Reemplázalo y vuelve a intentar.",
+      "ARCHIVO_NO_CONVERTIBLE": "El archivo {{what}} es un Word que no se pudo convertir a PDF. Súbelo en PDF y vuelve a intentar."
     },
     "bulk": {
       "lead": "Solo documentos firmados. Se rehace el PDF con la hoja de firmas y se vuelve a registrar en blockchain. No se avisa a los firmantes ni se descuenta del plan.",

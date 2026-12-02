@@ -16,7 +16,12 @@ import { canSeeSection, sectionPath } from '../../../core/layout/console-nav';
 import { DialogService } from '../../../core/ui/dialog.service';
 import { NotificationService } from '../../../core/ui/notification.service';
 import { PendingAction } from '../../../shared/domain/pending-action';
-import { errorCodeOf, errorStatusOf, fileErrorCodeOf } from '../../../shared/http/error-code';
+import {
+  errorCodeOf,
+  errorParamsOf,
+  errorStatusOf,
+  fileErrorCodeOf,
+} from '../../../shared/http/error-code';
 import { LatestRequest } from '../../../shared/http/latest-request';
 import { saveBlob } from '../../../shared/http/save-blob';
 import { ActionMenuComponent, type ActionMenuItem } from '../../../shared/ui/action-menu.component';
@@ -902,7 +907,12 @@ export class DocumentDetailComponent {
   private fail(error: unknown): void {
     const code = errorCodeOf(error);
     const known = code !== null && DOCUMENT_ERRORS.includes(code);
-    this.notify.error(this.label(known ? `docs.error.${code}` : 'docs.error.generic'));
+    this.notify.error(
+      this.label(
+        known ? `docs.error.${code}` : 'docs.error.generic',
+        known ? { detail: '', what: '', ...errorParamsOf(error) } : undefined,
+      ),
+    );
   }
 
   private async load(id: string, initial: boolean): Promise<void> {

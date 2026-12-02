@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { fileErrorCodeOf } from './error-code';
+import { errorParamsOf, fileErrorCodeOf } from './error-code';
 
 describe('fileErrorCodeOf', () => {
   it('lee el código de un error que llega como archivo', async () => {
@@ -21,5 +21,20 @@ describe('fileErrorCodeOf', () => {
       await fileErrorCodeOf(new HttpErrorResponse({ status: 404, error: { code: 'X' } })),
     ).toBe('X');
     expect(await fileErrorCodeOf(new Error('x'))).toBeNull();
+  });
+});
+
+describe('errorParamsOf', () => {
+  it('devuelve los campos de texto del cuerpo, menos el mensaje, para usarlos en la traducción', () => {
+    const error = new HttpErrorResponse({
+      status: 409,
+      error: { message: 'x', code: 'ARCHIVO_NO_ANEXABLE', what: 'del anexo «RUT»', status: 409 },
+    });
+    expect(errorParamsOf(error)).toEqual({ code: 'ARCHIVO_NO_ANEXABLE', what: 'del anexo «RUT»' });
+  });
+
+  it('sin cuerpo de error devuelve un objeto vacío', () => {
+    expect(errorParamsOf(new Error('x'))).toEqual({});
+    expect(errorParamsOf(new HttpErrorResponse({ status: 500, error: null }))).toEqual({});
   });
 });
