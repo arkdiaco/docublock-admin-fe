@@ -44,6 +44,7 @@ export const ACTIVITY_ACTIONS = [
   'documents.signer_validations_reactivate',
   'documents.turn_fix',
   'documents.version_detach',
+  'documents.version_file_replace',
   'invoices.create',
   'invoices.create_from_transaction',
   'invoices.send',

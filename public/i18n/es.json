@@ -465,7 +465,8 @@
       "signer_remove": "quitó a un firmante de un documento",
       "signer_links_revoke": "revocó los enlaces de un firmante",
       "turn_fix": "corrigió el turno de un documento",
-      "filing_certificate_view": "descargó la constancia de radicación de un documento"
+      "filing_certificate_view": "descargó la constancia de radicación de un documento",
+      "version_file_replace": "reemplazó el archivo de una versión de un documento"
     },
     "invoices": {
       "create": "creó una factura",
@@ -2599,7 +2600,8 @@
       "empty": "El documento no tiene versiones.",
       "comments": "Comentarios de las versiones ({{total}})",
       "bySigner": "Firmante",
-      "byUser": "Usuario de la organización"
+      "byUser": "Usuario de la organización",
+      "replace": "Reemplazar archivo"
     },
     "traceUi": {
       "empty": "Sin eventos registrados.",
@@ -2828,7 +2830,8 @@
       "document_turn_reopened": "Turno abierto para el siguiente firmante",
       "document_filed": "Documento radicado",
       "signature_stuck": "La firma aprobada no se pudo aplicar; soporte fue avisado",
-      "admin_signature_applied": "Soporte aplicó la firma aprobada"
+      "admin_signature_applied": "Soporte aplicó la firma aprobada",
+      "admin_version_file_replaced": "Archivo de versión reemplazado por administración"
     },
     "act": {
       "reasonLabel": "Razón (queda en la trazabilidad)",
@@ -2935,7 +2938,14 @@
       "COPIA_NO_ENCONTRADA": "No hay copia guardada de ese firmante.",
       "DOCUMENTO_RADICADO": "El documento ya está radicado y sellado; regenerarlo desordenaría el foliado.",
       "DOCUMENTO_SIN_RADICADO": "El documento aún no tiene radicado; la constancia sale cuando se cierra.",
-      "FIRMA_NO_ATASCADA": "Este firmante ya no tiene una firma aprobada pendiente de aplicar."
+      "FIRMA_NO_ATASCADA": "Este firmante ya no tiene una firma aprobada pendiente de aplicar.",
+      "FIRMA_RECHAZADA": "El servicio de firma no pudo generar el archivo firmado. {{detail}}",
+      "ARCHIVO_NO_ANEXABLE": "El archivo {{what}} no es un PDF, una imagen PNG o JPEG ni un Word, así que no se puede unir al documento firmado. Reemplázalo y vuelve a intentar.",
+      "ARCHIVO_NO_CONVERTIBLE": "El archivo {{what}} es un Word que no se pudo convertir a PDF. Súbelo en PDF y vuelve a intentar.",
+      "PDF_DANADO": "El PDF {{filename}} está incompleto o dañado. Ábrelo en tu computador para revisarlo y vuelve a subirlo.",
+      "NO_ES_PDF": "El archivo {{filename}} no es un PDF.",
+      "ARCHIVO_VACIO": "Falta el archivo PDF.",
+      "VERSION_FIRMADA": "Esta versión es el documento ya firmado y sellado; su archivo no se puede cambiar porque dejaría de coincidir con el sello."
     },
     "bulk": {
       "lead": "Solo documentos firmados. Se rehace el PDF con la hoja de firmas y se vuelve a registrar en blockchain. No se avisa a los firmantes ni se descuenta del plan.",
@@ -3201,6 +3211,20 @@
         "message": "Se aplican una por una con la evidencia que ya existe. Las que vuelvan a fallar siguen en la lista con su motivo.",
         "confirm": "Aplicar firmas"
       }
+    },
+    "versionFile": {
+      "title": "Reemplazar el archivo de la versión {{index}}",
+      "lead": "El PDF que subas toma el lugar del archivo de esta versión. Las firmas que ya tiene el documento se conservan y nadie tiene que volver a firmar.",
+      "kept": "El archivo actual no se borra: su ubicación y su huella quedan en la línea de tiempo y en la auditoría.",
+      "current": "Es la versión vigente: «Finalizar» usará el archivo nuevo.",
+      "older": "No es la versión vigente: el documento sigue usando el archivo de la versión {{current}}.",
+      "pick": "Elegir PDF",
+      "change": "Cambiar PDF",
+      "empty": "Ningún archivo elegido",
+      "size": "{{size}}",
+      "confirm": "Reemplazar archivo",
+      "done": "Archivo de la versión {{index}} reemplazado",
+      "pickLabel": "PDF que reemplaza al de la versión"
     }
   },
   "orgPicker": {

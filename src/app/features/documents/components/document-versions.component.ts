@@ -22,7 +22,7 @@ const COLUMNS: readonly DataColumn[] = [
   { key: 'created', labelKey: 'docs.version.col.created', width: 'minmax(0, 1fr)' },
   { key: 'state', labelKey: 'docs.version.col.state', width: 'minmax(0, 1fr)' },
   { key: 'checksum', labelKey: 'docs.version.col.checksum', width: '180px' },
-  { key: 'tools', width: '190px', align: 'end' },
+  { key: 'tools', width: '310px', align: 'end' },
 ];
 
 const STATES = ['0', '1', '2', '3'];
@@ -62,7 +62,7 @@ interface CommentView {
       <dba-data-table
         [columns]="columns"
         [label]="'docs.d.tab.versions' | translate"
-        minWidth="700px"
+        minWidth="860px"
       >
         @for (view of views(); track view.id) {
           <div class="dba-tr vs__row">
@@ -87,6 +87,17 @@ interface CommentView {
                 <db-icon name="eye" [size]="15" />
                 {{ 'docs.version.view' | translate }}
               </button>
+              @if (canReplace() && view.signatureProgress !== '3') {
+                <button
+                  dba-button
+                  variant="secondary"
+                  [busy]="busy() === 'replace:' + view.id"
+                  (click)="replaced.emit(view)"
+                >
+                  <db-icon name="uploadCloud" [size]="15" />
+                  {{ 'docs.version.replace' | translate }}
+                </button>
+              }
               @if (canDetach()) {
                 <button
                   dba-button
@@ -176,8 +187,10 @@ export class DocumentVersionsComponent {
   readonly busy = input<string | null>(null);
   readonly viewed = output<DocumentVersion>();
   readonly detached = output<DocumentVersion>();
+  readonly replaced = output<DocumentVersion>();
 
   protected readonly columns = COLUMNS;
+  protected readonly canReplace = computed(() => this.canManage() && !this.cancelled());
   protected readonly canDetach = computed(
     () => this.canManage() && !this.cancelled() && this.versions().length > 1,
   );

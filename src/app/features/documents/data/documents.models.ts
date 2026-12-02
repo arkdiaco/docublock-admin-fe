@@ -626,3 +626,11 @@ export interface BulkRegenerationResult {
   failed: number;
   results: { id: string; code?: string; name?: string; status: BulkStatus; message?: string }[];
 }
+
+export interface VersionFileReplaced {
+  versionId: string;
+  index: number;
+  current: boolean;
+  previous: { path: string; checksum: string | null };
+  replacement: { path: string; checksum: string; size: number };
+}

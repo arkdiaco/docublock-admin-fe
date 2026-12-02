@@ -16,7 +16,12 @@ import { canSeeSection, sectionPath } from '../../../core/layout/console-nav';
 import { DialogService } from '../../../core/ui/dialog.service';
 import { NotificationService } from '../../../core/ui/notification.service';
 import { PendingAction } from '../../../shared/domain/pending-action';
-import { errorCodeOf, errorStatusOf, fileErrorCodeOf } from '../../../shared/http/error-code';
+import {
+  errorCodeOf,
+  errorParamsOf,
+  errorStatusOf,
+  fileErrorCodeOf,
+} from '../../../shared/http/error-code';
 import { LatestRequest } from '../../../shared/http/latest-request';
 import { saveBlob } from '../../../shared/http/save-blob';
 import { ActionMenuComponent, type ActionMenuItem } from '../../../shared/ui/action-menu.component';
@@ -49,6 +54,10 @@ import {
 } from '../components/signer-reactivate-form.component';
 import { SignerRemoveFormComponent } from '../components/signer-remove-form.component';
 import { TurnFixFormComponent } from '../components/turn-fix-form.component';
+import {
+  VersionFileFormComponent,
+  type VersionFileRequest,
+} from '../components/version-file-form.component';
 import { DocumentsApi } from '../data/documents.api';
 import { DOCUMENT_ERRORS } from '../data/document-errors';
 import type {
@@ -61,7 +70,7 @@ import type {
   TraceEvent,
   TurnNotice,
 } from '../data/documents.models';
-import { documentActionsOf, statusViewOf } from '../data/document-view';
+import { currentVersionId, documentActionsOf, statusViewOf } from '../data/document-view';
 import type { Phrase } from '../data/signer-changes';
 import { REASON_MIN } from '../data/reason';
 import type { RemovedSigner } from '../data/trace-reading';
@@ -119,6 +128,7 @@ const REASON: DialogReason = {
     SignerReactivateFormComponent,
     SignerRemoveFormComponent,
     TurnFixFormComponent,
+    VersionFileFormComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -225,6 +235,7 @@ const REASON: DialogReason = {
               [busy]="pending.key()"
               (viewed)="viewVersion($event)"
               (detached)="detach($event)"
+              (replaced)="replacing.set($event)"
             />
           }
           @case ('trace') {
@@ -284,6 +295,17 @@ const REASON: DialogReason = {
             />
           }
         }
+      }
+      @if (replacing(); as version) {
+        <dba-version-file-form
+          [version]="version"
+          [documentName]="doc.name"
+          [current]="version.id === currentVersion()?.id"
+          [currentIndex]="currentVersion()?.index ?? null"
+          [busy]="pending.key() === 'replace:' + version.id"
+          (submitted)="replaceFile(version, $event)"
+          (dismissed)="closeReplace()"
+        />
       }
       @if (fixingTurn() && doc.turn.fix; as fix) {
         <dba-turn-fix-form
@@ -357,6 +379,12 @@ export class DocumentDetailComponent {
   protected readonly rawSubtitle = signal('');
   protected readonly editing = signal<SignerEdit | null>(null);
   protected readonly fixingTurn = signal(false);
+  protected readonly replacing = signal<DocumentVersion | null>(null);
+  protected readonly currentVersion = computed(() => {
+    const versions = this.detail()?.versions ?? [];
+    const id = currentVersionId(versions);
+    return versions.find((version) => version.id === id) ?? null;
+  });
 
   protected readonly status = computed(() =>
     statusViewOf(this.detail()?.status ?? { progress: 1, state: 0, label: '' }),
@@ -697,6 +725,30 @@ export class DocumentDetailComponent {
     );
   }
 
+  protected async replaceFile(
+    version: DocumentVersion,
+    request: VersionFileRequest,
+  ): Promise<void> {
+    const doc = this.detail();
+    if (!doc || this.pending.key()) return;
+    await this.pending.run(`replace:${version.id}`, async () => {
+      try {
+        await firstValueFrom(
+          this.api.replaceVersionFile(doc.id, version.id, request.file, request.reason),
+        );
+        this.notify.success(this.label('docs.versionFile.done', { index: version.index }));
+        this.replacing.set(null);
+        await this.load(doc.id, false);
+      } catch (error) {
+        this.fail(error);
+      }
+    });
+  }
+
+  protected closeReplace(): void {
+    if (!this.pending.key()?.startsWith('replace:')) this.replacing.set(null);
+  }
+
   private async showRaw(subtitle: string, request: Observable<RawDocument>): Promise<void> {
     const current = this.rawLatest.start();
     this.raw.set(null);
@@ -902,7 +954,12 @@ export class DocumentDetailComponent {
   private fail(error: unknown): void {
     const code = errorCodeOf(error);
     const known = code !== null && DOCUMENT_ERRORS.includes(code);
-    this.notify.error(this.label(known ? `docs.error.${code}` : 'docs.error.generic'));
+    this.notify.error(
+      this.label(
+        known ? `docs.error.${code}` : 'docs.error.generic',
+        known ? { detail: '', what: '', ...errorParamsOf(error) } : undefined,
+      ),
+    );
   }
 
   private async load(id: string, initial: boolean): Promise<void> {

@@ -465,7 +465,8 @@
       "signer_remove": "removed a signer from a document",
       "signer_links_revoke": "revoked a signer's links",
       "turn_fix": "fixed a document's turn",
-      "filing_certificate_view": "downloaded a document's filing certificate"
+      "filing_certificate_view": "downloaded a document's filing certificate",
+      "version_file_replace": "replaced the file of a document version"
     },
     "invoices": {
       "create": "created an invoice",
@@ -2599,7 +2600,8 @@
       "empty": "The document has no versions.",
       "comments": "Version comments ({{total}})",
       "bySigner": "Signer",
-      "byUser": "Organization user"
+      "byUser": "Organization user",
+      "replace": "Replace file"
     },
     "traceUi": {
       "empty": "No events recorded.",
@@ -2828,7 +2830,8 @@
       "document_turn_reopened": "Turn opened for the next signer",
       "document_filed": "Document filed",
       "signature_stuck": "The approved signature could not be applied; support was notified",
-      "admin_signature_applied": "Support applied the approved signature"
+      "admin_signature_applied": "Support applied the approved signature",
+      "admin_version_file_replaced": "Version file replaced by admin"
     },
     "act": {
       "reasonLabel": "Reason (kept in the traceability)",
@@ -2935,7 +2938,14 @@
       "COPIA_NO_ENCONTRADA": "There's no saved copy of that signer.",
       "DOCUMENTO_RADICADO": "The document is already filed and sealed; regenerating it would break the folio numbering.",
       "DOCUMENTO_SIN_RADICADO": "The document has no filing number yet; the certificate is issued when it closes.",
-      "FIRMA_NO_ATASCADA": "This signer no longer has an approved signature waiting to be applied."
+      "FIRMA_NO_ATASCADA": "This signer no longer has an approved signature waiting to be applied.",
+      "FIRMA_RECHAZADA": "The signing service could not build the signed file. {{detail}}",
+      "ARCHIVO_NO_ANEXABLE": "The file {{what}} is not a PDF, a PNG or JPEG image or a Word file, so it cannot be merged into the signed document. Replace it and try again.",
+      "ARCHIVO_NO_CONVERTIBLE": "The file {{what}} is a Word file that could not be converted to PDF. Upload it as PDF and try again.",
+      "PDF_DANADO": "The PDF {{filename}} is incomplete or damaged. Open it on your computer to check it and upload it again.",
+      "NO_ES_PDF": "The file {{filename}} is not a PDF.",
+      "ARCHIVO_VACIO": "The PDF file is missing.",
+      "VERSION_FIRMADA": "This version is the signed and sealed document; its file cannot be changed because it would no longer match the seal."
     },
     "bulk": {
       "lead": "Signed documents only. The PDF is rebuilt with the signature sheet and registered on blockchain again. Signers are not notified and nothing is counted against the plan.",
@@ -3201,6 +3211,20 @@
         "message": "They are applied one by one with the existing evidence. Those that fail again stay on the list with their reason.",
         "confirm": "Apply signatures"
       }
+    },
+    "versionFile": {
+      "title": "Replace the file of version {{index}}",
+      "lead": "The PDF you upload takes the place of this version's file. The signatures the document already has are kept and nobody needs to sign again.",
+      "kept": "The current file is not deleted: its location and hash stay in the timeline and the audit log.",
+      "current": "This is the current version: «Finalize» will use the new file.",
+      "older": "This is not the current version: the document keeps using the file of version {{current}}.",
+      "pick": "Choose PDF",
+      "change": "Change PDF",
+      "empty": "No file chosen",
+      "size": "{{size}}",
+      "confirm": "Replace file",
+      "done": "File of version {{index}} replaced",
+      "pickLabel": "PDF that replaces the version's file"
     }
   },
   "orgPicker": {

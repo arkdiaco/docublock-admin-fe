@@ -25,3 +25,14 @@ export const errorMessageOf = (error: unknown): string | null => {
   if (typeof body?.message === 'string') return body.message;
   return Array.isArray(body?.message) ? body.message.map(String).join(' · ') : null;
 };
+
+export const errorParamsOf = (error: unknown): Record<string, string> => {
+  const body =
+    error instanceof HttpErrorResponse ? (error.error as Record<string, unknown> | null) : null;
+  if (!body || typeof body !== 'object') return {};
+  return Object.fromEntries(
+    Object.entries(body).filter(
+      (entry): entry is [string, string] => entry[0] !== 'message' && typeof entry[1] === 'string',
+    ),
+  );
+};

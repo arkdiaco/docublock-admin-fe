@@ -23,6 +23,7 @@ import type {
   SignerFileKind,
   SignerRemovalOutcome,
   TurnFixOutcome,
+  VersionFileReplaced,
 } from './documents.models';
 import type {
   ApplyManyOutcome,
@@ -255,6 +256,20 @@ export class DocumentsApi {
       { reason },
       { context: silent() },
     );
+  }
+
+  replaceVersionFile(
+    id: string,
+    versionId: string,
+    file: File,
+    reason: string,
+  ): Observable<VersionFileReplaced> {
+    const body = new FormData();
+    body.set('file', file, file.name);
+    body.set('reason', reason);
+    return this.http.post<VersionFileReplaced>(`${BASE}/${id}/versions/${versionId}/file`, body, {
+      context: silent(),
+    });
   }
 
   regenerateBulk(ids: string[]): Observable<BulkRegenerationResult> {
