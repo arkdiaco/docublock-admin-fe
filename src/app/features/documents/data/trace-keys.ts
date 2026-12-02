@@ -11,6 +11,7 @@ export const TRACE_KEYS: ReadonlySet<string> = new Set([
   'admin_validation_retry_enabled',
   'admin_validations_reactivated',
   'admin_version_detached',
+  'admin_version_file_replaced',
   'approval_decided',
   'approval_requested',
   'attachment_rejected',
