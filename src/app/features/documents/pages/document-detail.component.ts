@@ -257,7 +257,6 @@ const REASON: DialogReason = {
           @case ('reactivate') {
             <dba-signer-reactivate-form
               [signer]="edit.signer"
-              [enabled]="doc.enabledValidations"
               [busy]="signerBusy() === edit.signer.identityId"
               [waiting]="waitingFor('signer:' + edit.signer.identityId)"
               (submitted)="reactivate(edit, $event)"
