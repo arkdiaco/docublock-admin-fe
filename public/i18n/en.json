@@ -5708,6 +5708,11 @@
         "name": "Consignment market analysis",
         "schedule": "Every 30 seconds",
         "notice": "Asks Urbex for the market analysis of new Bogotá consignments in organizations that have it turned on, and sends the owner the consignment received email with the PDF attached. If Urbex fails, it retries twice and then sends the email without the analysis."
+      },
+      "legacyFiles": {
+        "name": "AWS to GCP file transfer",
+        "schedule": "Every 2 minutes",
+        "notice": "Moves the files organizations still keep in AWS into our GCP storage, in batches of 50, when an admin starts the transfer from the organization. It copies each file and changes the path in the database only if it still points to AWS. It does not delete anything from AWS or send messages."
       }
     },
     "mnt": {

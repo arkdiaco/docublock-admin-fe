@@ -5708,6 +5708,11 @@
         "name": "Análisis de mercado de consignaciones",
         "schedule": "Cada 30 segundos",
         "notice": "Pide a Urbex el análisis de mercado de las consignaciones nuevas de Bogotá en las organizaciones que lo tienen activo, y manda al propietario el correo de consignación recibida con el PDF adjunto. Si Urbex falla, reintenta dos veces y luego manda el correo sin el análisis."
+      },
+      "legacyFiles": {
+        "name": "Traslado de archivos de AWS a GCP",
+        "schedule": "Cada 2 minutos",
+        "notice": "Pasa a nuestro almacenamiento en GCP, por lotes de 50, los archivos que las organizaciones todavía tienen en AWS, cuando un administrador lanza el traslado desde la organización. Copia cada archivo y cambia la ruta en la base solo si sigue apuntando a AWS. No borra nada de AWS ni envía mensajes."
       }
     },
     "mnt": {

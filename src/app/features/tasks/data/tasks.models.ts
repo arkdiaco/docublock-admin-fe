@@ -66,6 +66,7 @@ export const JOB_KEYS = [
   'organizationActivity',
   'inactiveExports',
   'marketStudies',
+  'legacyFiles',
 ] as const;
 export type JobKey = (typeof JOB_KEYS)[number];
 
