@@ -47,4 +47,5 @@ export const DOCUMENT_ERRORS: readonly string[] = [
   'COPIA_NO_ENCONTRADA',
   'DOCUMENTO_RADICADO',
   'DOCUMENTO_SIN_RADICADO',
+  'FIRMA_NO_ATASCADA',
 ];

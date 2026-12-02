@@ -2210,11 +2210,13 @@
     "view": {
       "todos": "All",
       "blockchain": "Not on blockchain",
-      "atascados": "Stuck"
+      "atascados": "Stuck",
+      "firmas": "Unapplied signatures"
     },
     "viewLead": {
       "blockchain": "Signed documents that were not anchored on blockchain. Register them from their record.",
-      "atascados": "Every signer signed, but the document was not completed. Finalize them from their record."
+      "atascados": "Every signer signed, but the document was not completed. Finalize them from their record.",
+      "firmas": "The owner approved these signatures, but they were not applied to the document. «Apply signature» applies them with the evidence the signer already provided, without asking them for anything."
     },
     "issueCap": "Showing the {{shown}} most recent of {{total}}.",
     "f": {
@@ -2271,7 +2273,8 @@
     "emptyLead": "No document matches these filters.",
     "emptyIssue": {
       "blockchain": "Every signed document is anchored on blockchain.",
-      "atascados": "No documents with every signature but not completed."
+      "atascados": "No documents with every signature but not completed.",
+      "firmas": "There are no approved signatures waiting to be applied."
     },
     "d": {
       "loading": "Loading the document…",
@@ -2823,7 +2826,9 @@
       "admin_signer_links_revoked": "Signer links revoked by admin",
       "admin_turn_fixed": "Turn fixed by admin",
       "document_turn_reopened": "Turn opened for the next signer",
-      "document_filed": "Document filed"
+      "document_filed": "Document filed",
+      "signature_stuck": "The approved signature could not be applied; support was notified",
+      "admin_signature_applied": "Support applied the approved signature"
     },
     "act": {
       "reasonLabel": "Reason (kept in the traceability)",
@@ -2929,7 +2934,8 @@
       "DOCUMENTO_CAMBIO": "The document changed in the meantime. Check the record and try again.",
       "COPIA_NO_ENCONTRADA": "There's no saved copy of that signer.",
       "DOCUMENTO_RADICADO": "The document is already filed and sealed; regenerating it would break the folio numbering.",
-      "DOCUMENTO_SIN_RADICADO": "The document has no filing number yet; the certificate is issued when it closes."
+      "DOCUMENTO_SIN_RADICADO": "The document has no filing number yet; the certificate is issued when it closes.",
+      "FIRMA_NO_ATASCADA": "This signer no longer has an approved signature waiting to be applied."
     },
     "bulk": {
       "lead": "Signed documents only. The PDF is rebuilt with the signature sheet and registered on blockchain again. Signers are not notified and nothing is counted against the plan.",
@@ -3167,6 +3173,34 @@
       "certificateError": "We couldn't download the filing certificate.",
       "row": "Filing {{number}}",
       "rowPending": "Filing number: assigned on closing"
+    },
+    "stuck": {
+      "col": {
+        "signer": "Signer",
+        "approved": "Approved",
+        "reason": "Why it was not applied"
+      },
+      "ready": "Ready to apply",
+      "outOfSigning": "Document no longer in signing",
+      "noReason": "No reason recorded (before the automatic notice)",
+      "attempts": "Attempts: {{count}} · {{code}}",
+      "apply": "Apply signature",
+      "applyPage": "Apply the ones on this page ({{count}})",
+      "applied": "{{name}}’s signature was applied",
+      "appliedClosed": "{{name}}’s signature was applied and the document is now signed",
+      "stillStuck": "{{name}}’s signature is still not applied: {{reason}}",
+      "allApplied": "Signatures applied: {{applied}}",
+      "someFailed": "Signatures applied: {{applied}} · still not applied: {{failed}}",
+      "one": {
+        "title": "Apply {{name}}’s signature",
+        "message": "It is applied with the signature, photos and evidence already provided. If the document is complete, it closes and notifies as usual.",
+        "confirm": "Apply signature"
+      },
+      "many": {
+        "title": "Apply the signatures on this page ({{count}})",
+        "message": "They are applied one by one with the existing evidence. Those that fail again stay on the list with their reason.",
+        "confirm": "Apply signatures"
+      }
     }
   },
   "orgPicker": {
@@ -3304,7 +3338,8 @@
         "sla": "SLA",
         "history": "History",
         "data": "Details",
-        "failure": "Signing failure"
+        "failure": "Signing failure",
+        "stuck": "Unapplied signature"
       },
       "requester": "Requester",
       "context": "Context",
@@ -3449,7 +3484,10 @@
       "DEFAULT_EXISTE": "A default policy already exists.",
       "POLITICA_NO_ENCONTRADA": "This policy no longer exists.",
       "PLAN_NO_ENCONTRADO": "The chosen plan doesn't exist.",
-      "generic": "We couldn't complete the action. Try again."
+      "generic": "We couldn't complete the action. Try again.",
+      "FIRMA_NO_ATASCADA": "This signer no longer has an approved signature waiting to be applied.",
+      "DOCUMENTO_NO_PENDIENTE": "The document is no longer in signing or it is not this signer’s turn.",
+      "FIRMANTE_YA_FIRMO": "This signer already signed."
     },
     "orgTab": {
       "title": "The organization's support tickets",
@@ -3516,6 +3554,25 @@
       "openHint": "It is also sent via WhatsApp to {{phone}}. You can message them there until {{until}}.",
       "closedHint": "The reply stays in the ticket.",
       "closedWarning": "More than 24 hours have passed since {{phone}} last wrote: this reply stays in the ticket but will not be sent via WhatsApp. If the person writes again, you can reply again."
+    },
+    "stuck": {
+      "summary": "Approved signature not applied",
+      "lead": "The owner approved the signature, but it was not applied to the document. «Apply signature» applies it with the evidence the signer already provided, without asking them for anything. If it works, this ticket resolves itself.",
+      "lastReason": "Last reason",
+      "attempts": "Attempts",
+      "attemptsEmpty": "No attempts recorded yet.",
+      "attempt": "Attempt {{count}}",
+      "noReason": "No reason recorded",
+      "apply": "Apply signature",
+      "applied": "The signature was applied",
+      "appliedClosed": "The signature was applied and the document is now signed",
+      "stillStuck": "The signature is still not applied: {{reason}}",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "Why it is applied now, for example: storage is back",
+      "dialog": {
+        "title": "Apply {{name}}’s signature",
+        "message": "It is applied with the signature, photos and evidence already provided. If the document is complete, it closes and notifies as usual."
+      }
     }
   },
   "billing": {

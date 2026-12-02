@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { HttpTestingController } from '@angular/common/http/testing';
+import type { HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { DialogService } from '../../../core/ui/dialog.service';
 import { NotificationService } from '../../../core/ui/notification.service';
 import type { TicketDetail } from '../data/support.models';
@@ -153,7 +153,9 @@ describe('Operación › Soporte › ficha del ticket', () => {
     expect(resumen).toContain('+573001112233');
     expect(resumen).toContain('julian@x.co');
     expect(resumen).toContain('Quedó bloqueado');
-    expect(fallo.querySelector('.tf__summary a')?.getAttribute('href')).toBe('/operacion/documentos/d1');
+    expect(fallo.querySelector('.tf__summary a')?.getAttribute('href')).toBe(
+      '/operacion/documentos/d1',
+    );
     expect(fallo.querySelector('.tf__summary a')?.textContent).toContain('Contrato de obra');
     const fallos = fallo.querySelector('.tf__failures')!.textContent!;
     expect(fallos).toContain('El número de cédula leído no coincide con el registrado');
@@ -167,12 +169,83 @@ describe('Operación › Soporte › ficha del ticket', () => {
     expect(host.textContent).not.toMatch(/\b(support|nav|common)\.[a-zA-Z]/);
   });
 
+  describe('firma aprobada sin aplicar', () => {
+    const atascado = (): TicketDetail =>
+      ficha({
+        subject: 'La firma aprobada de Hugo Blandón no se aplicó en «Contrato de arrendamiento»',
+        createdByType: 'system',
+        category: 'signature',
+        requesterName: 'Hugo Blandón',
+        requesterEmail: undefined,
+        documentId: 'd1',
+        tags: ['automatico', 'firma-atascada'],
+        metadata: {
+          origin: 'signature_stuck',
+          identityId: 'i1',
+          signerEmail: 'hugo@x.co',
+          documentName: 'Contrato de arrendamiento',
+          stuck: [
+            {
+              code: 'ALMACENAMIENTO_NO_DISPONIBLE',
+              reason: 'No se pudo leer el archivo almacenado',
+              attempts: 1,
+              at: '2026-11-27T14:15:44Z',
+            },
+          ],
+        },
+      });
+
+    it('abre en su pestaña con el motivo y, sin permiso de gestión, sin botón', async () => {
+      conPermisos(['platform:operations']);
+      const { host } = await montar(atascado());
+      expect(host.querySelector('db-underline-tabs')?.textContent).toContain('Firma sin aplicar1');
+      const panel = host.querySelector('.ts')!.textContent!;
+      expect(panel).toContain('Hugo Blandón');
+      expect(panel).toContain('hugo@x.co');
+      expect(panel).toContain('No se pudo leer el archivo almacenado');
+      expect(panel).toContain('Intento 1');
+      expect(panel).toContain('ALMACENAMIENTO_NO_DISPONIBLE');
+      expect(host.querySelector('.ts a')?.getAttribute('href')).toBe('/operacion/documentos/d1');
+      expect(host.querySelector('.ts button')).toBeNull();
+      expect(host.textContent).not.toMatch(/\b(support|nav|common)\.[a-zA-Z]/);
+    });
+
+    it('«Aplicar firma» pide motivo, llama al documento y recarga el ticket', async () => {
+      conPermisos(['platform:operations', 'platform:operations:manage']);
+      const { fixture, host } = await montar(atascado(), true);
+      const abrir = vi
+        .spyOn(TestBed.inject(DialogService), 'open')
+        .mockResolvedValue({ answer: 'confirm', reason: ' AWS volvió ' });
+      const exito = vi.spyOn(TestBed.inject(NotificationService), 'success');
+      const boton = [...host.querySelectorAll<HTMLButtonElement>('.ts button')].find((b) =>
+        b.textContent?.includes('Aplicar firma'),
+      )!;
+      boton.click();
+      let pedido: TestRequest | undefined;
+      await vi.waitFor(() => {
+        pedido = http.expectOne('/platform/documents/d1/signers/i1/apply-signature');
+      });
+      expect(abrir.mock.calls[0][0].params).toEqual({ name: 'Hugo Blandón' });
+      expect(pedido!.request.body).toEqual({ reason: 'AWS volvió' });
+      pedido!.flush({ applied: true, allSigned: true, currentOrder: 2 });
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        http.expectOne('/platform/support/tickets/t1').flush(atascado());
+      });
+      await vi.waitFor(() =>
+        expect(exito).toHaveBeenCalledWith('Se aplicó la firma y el documento quedó firmado'),
+      );
+    });
+  });
+
   it('un ticket automático sin WhatsApp lo dice, y uno normal no tiene la pestaña', async () => {
     conPermisos(['platform:operations']);
     const sinEnvios = automatico();
     sinEnvios.metadata = { ...sinEnvios.metadata, notices: [] };
     const { host } = await montar(sinEnvios);
-    expect(host.querySelector('.tf__notices')?.textContent).toContain('No se ha enviado ningún WhatsApp');
+    expect(host.querySelector('.tf__notices')?.textContent).toContain(
+      'No se ha enviado ningún WhatsApp',
+    );
     TestBed.resetTestingModule();
     http = await configurar();
     conPermisos(['platform:operations']);
@@ -278,7 +351,9 @@ describe('Operación › Soporte › ficha del ticket', () => {
       area.value = 'Hola';
       area.dispatchEvent(new Event('input'));
       fixture.detectChanges();
-      expect(host.querySelector<HTMLButtonElement>('.th__bar button[dba-button]')!.disabled).toBe(false);
+      expect(host.querySelector<HTMLButtonElement>('.th__bar button[dba-button]')!.disabled).toBe(
+        false,
+      );
       host.querySelector<HTMLElement>('#ticket-internal')!.click();
       fixture.detectChanges();
       expect(host.querySelector('.th__composer .th__warn')).toBeNull();

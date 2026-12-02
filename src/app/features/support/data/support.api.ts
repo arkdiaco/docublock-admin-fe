@@ -4,6 +4,7 @@ import type { Observable } from 'rxjs';
 import { SILENT_ERRORS } from '../../../core/http/http.interceptors';
 import { toParams } from '../../../shared/http/query-params';
 import type {
+  SignatureApplyOutcome,
   SlaPlanOption,
   SlaPolicy,
   SlaPolicyBody,
@@ -33,6 +34,18 @@ export class SupportApi {
     return this.http.get<TicketMetrics>('/platform/support/metrics', {
       params: toParams({ organizationId }),
     });
+  }
+
+  applySignature(
+    documentId: string,
+    identityId: string,
+    reason: string,
+  ): Observable<SignatureApplyOutcome> {
+    return this.http.post<SignatureApplyOutcome>(
+      `/platform/documents/${documentId}/signers/${identityId}/apply-signature`,
+      { reason },
+      { context: silent() },
+    );
   }
 
   agents(): Observable<SupportAgent[]> {

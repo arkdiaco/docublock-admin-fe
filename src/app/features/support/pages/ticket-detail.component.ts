@@ -32,10 +32,12 @@ import {
   type UnderlineTab,
 } from '../../../shared/ui/underline-tabs.component';
 import { TicketFailureComponent } from '../components/ticket-failure.component';
+import { TicketStuckComponent } from '../components/ticket-stuck.component';
 import { TicketHistoryComponent } from '../components/ticket-history.component';
 import { TicketSlaComponent } from '../components/ticket-sla.component';
 import { TicketThreadComponent, type ReplyDraft } from '../components/ticket-thread.component';
 import { automaticFailureOf } from '../data/automatic-failure';
+import { stuckTicketOf } from '../data/stuck-ticket';
 import { whatsappChatOf } from '../data/whatsapp-chat';
 import { SupportApi } from '../data/support.api';
 import { SUPPORT_ERRORS } from '../data/support-errors';
@@ -56,9 +58,21 @@ import {
   staffNamesOf,
 } from '../data/ticket-view';
 import { safeDate } from '../../../shared/i18n/safe-date';
+import type { DialogReason } from '../../../shared/ui/dialog.component';
 
-const TAB_KEYS = ['failure', 'conversation', 'sla', 'history', 'data'] as const;
+const TAB_KEYS = ['stuck', 'failure', 'conversation', 'sla', 'history', 'data'] as const;
 const FAILURE_TAB = 'failure';
+const STUCK_TAB = 'stuck';
+const APPLY_KEY = 'apply-signature';
+
+const APPLY_REASON: DialogReason = {
+  labelKey: 'support.stuck.reasonLabel',
+  placeholder: 'support.stuck.reasonPlaceholder',
+  limit: 500,
+  quick: [],
+  required: true,
+  min: 3,
+};
 
 interface Option {
   id: string;
@@ -82,6 +96,7 @@ interface Option {
     TicketSlaComponent,
     TicketHistoryComponent,
     TicketFailureComponent,
+    TicketStuckComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -199,6 +214,17 @@ interface Option {
         <db-underline-tabs [tabs]="tabs()" [active]="tab()" (picked)="tab.set($event)" />
 
         @switch (tab()) {
+          @case ('stuck') {
+            @if (stuck(); as stuck) {
+              <dba-ticket-stuck
+                [ticket]="ticket"
+                [stuck]="stuck"
+                [canApply]="canManage() && open()"
+                [applying]="pending.key() === applyKey"
+                (apply)="applySignature()"
+              />
+            }
+          }
           @case ('failure') {
             @if (failure(); as failure) {
               <dba-ticket-failure [ticket]="ticket" [failure]="failure" />
@@ -474,6 +500,11 @@ export class TicketDetailComponent {
     const ticket = this.detail();
     return ticket ? automaticFailureOf(ticket) : null;
   });
+  protected readonly stuck = computed(() => {
+    const ticket = this.detail();
+    return ticket ? stuckTicketOf(ticket) : null;
+  });
+  protected readonly applyKey = APPLY_KEY;
   protected readonly open = computed(() => {
     const ticket = this.detail();
     return ticket ? isOpenStatus(ticket.status) : true;
@@ -518,12 +549,16 @@ export class TicketDetailComponent {
   protected readonly tabs = computed<UnderlineTab[]>(() => {
     const ticket = this.detail();
     const failure = this.failure();
+    const stuck = this.stuck();
     const counts: Record<string, number | undefined> = {
+      stuck: stuck?.attempts.length,
       failure: failure?.failures.length,
       conversation: ticket?.messages.length,
       history: ticket?.auditLog.length,
     };
-    return TAB_KEYS.filter((key) => key !== FAILURE_TAB || failure !== null).map((key) => ({
+    const shown = (key: string): boolean =>
+      key === FAILURE_TAB ? failure !== null : key === STUCK_TAB ? stuck !== null : true;
+    return TAB_KEYS.filter(shown).map((key) => ({
       key,
       label: this.label(`support.d.tab.${key}`),
       count: counts[key],
@@ -672,6 +707,44 @@ export class TicketDetailComponent {
     });
   }
 
+  protected async applySignature(): Promise<void> {
+    const ticket = this.detail();
+    const stuck = this.stuck();
+    if (!ticket?.documentId || !stuck || this.pending.key()) return;
+    const documentId = ticket.documentId;
+    const answer = await this.dialogs.open({
+      intent: 'primary',
+      icon: 'sign',
+      title: 'support.stuck.dialog.title',
+      message: 'support.stuck.dialog.message',
+      params: { name: ticket.requesterName || '—' },
+      confirmLabel: 'support.stuck.apply',
+      reason: APPLY_REASON,
+    });
+    if (answer.answer !== 'confirm' || !answer.reason) return;
+    const reason = answer.reason.trim();
+    await this.pending.run(APPLY_KEY, async () => {
+      try {
+        const outcome = await firstValueFrom(
+          this.api.applySignature(documentId, stuck.identityId, reason),
+        );
+        if (outcome.applied)
+          this.notify.success(
+            this.label(outcome.allSigned ? 'support.stuck.appliedClosed' : 'support.stuck.applied'),
+          );
+        else
+          this.notify.error(
+            this.label('support.stuck.stillStuck', {
+              reason: outcome.stuck?.reason || outcome.error?.reason || '—',
+            }),
+          );
+      } catch (error) {
+        this.fail(error);
+      }
+      await this.load(this.id(), false);
+    });
+  }
+
   private fail(error: unknown): void {
     const code = errorCodeOf(error);
     const known = code !== null && SUPPORT_ERRORS.includes(code);
@@ -715,9 +788,12 @@ export class TicketDetailComponent {
   }
 
   private pickTab(initial: boolean): void {
+    const stuck = this.stuck() !== null;
     const automatic = this.failure() !== null;
-    if (initial && automatic && !this.wantedTab) this.tab.set(FAILURE_TAB);
-    else if (!automatic && this.tab() === FAILURE_TAB) this.tab.set('conversation');
+    if (initial && !this.wantedTab && (stuck || automatic))
+      this.tab.set(stuck ? STUCK_TAB : FAILURE_TAB);
+    else if ((!automatic && this.tab() === FAILURE_TAB) || (!stuck && this.tab() === STUCK_TAB))
+      this.tab.set('conversation');
   }
 
   private label(key: string, params?: Record<string, unknown>): string {
