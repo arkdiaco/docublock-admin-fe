@@ -353,11 +353,18 @@ describe('OrganizationDetailComponent', () => {
     expect(host.querySelector('db-underline-tabs')?.textContent).not.toContain('Facturación');
   });
 
+  it('sin lectura de plataforma no hay pestaña Archivos en AWS', async () => {
+    conPermisos(['platform:clients']);
+    const { host } = await montar();
+    expect(host.querySelector('db-underline-tabs')?.textContent).not.toContain('Archivos en AWS');
+  });
+
   it('con lectura de plataforma la pestaña Auditoría muestra la actividad de la organización y enlaza a la bitácora filtrada', async () => {
     conPermisos(['platform:clients', 'platform:platform']);
     const { fixture, host } = await montar();
     const tabs = [...host.querySelectorAll<HTMLButtonElement>('db-underline-tabs .tab')];
-    expect(tabs.length).toBe(8);
+    expect(tabs.length).toBe(9);
+    expect(tabs.at(-1)?.textContent?.trim()).toBe('Archivos en AWS');
     tabs.find((t) => t.textContent?.includes('Auditoría'))!.click();
     fixture.detectChanges();
     const req = http.expectOne((r) => r.url === '/platform/audit');

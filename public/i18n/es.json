@@ -93,7 +93,8 @@
     "resellerDocuments": "Documentos por reseller",
     "consents": "Tratamiento de datos",
     "errors": "Fallos",
-    "identicaReport": "Consultas a Identica"
+    "identicaReport": "Consultas a Identica",
+    "legacyFiles": "Archivos en AWS"
   },
   "auth": {
     "title": "Acceso a la plataforma",
@@ -243,6 +244,9 @@
       "actionPicked": "Elegiste: {{key}}",
       "usage": "Uso en una fila",
       "usageNote": "Documentos usados contra el límite dentro de una tabla: tono de aviso desde el 90 % y de exceso al pasar el límite; ∞ cuando no hay tope.",
+      "progress": "Avance · trabajo por lotes",
+      "progressLabel": "Archivos pasados",
+      "progressNote": "Morada lo que ya quedó hecho y roja lo que falló; el resto de la pista es lo pendiente. Nunca se pone en alerta por llegar al final: terminar es lo esperado.",
       "tiers": "Tramos de descuento",
       "tiersNote": "Lista editable de cantidad y descuento: valida orden ascendente y tope de 10; «Agregar» propone el doble de la última cantidad.",
       "textArea": "Texto largo",
@@ -367,7 +371,8 @@
       "marketplace": "Marketplace",
       "documents": "Documentos",
       "audit": "Auditoría",
-      "support": "Soporte"
+      "support": "Soporte",
+      "legacyFiles": "Archivos en AWS"
     }
   },
   "role": {
@@ -493,6 +498,10 @@
       "api_key_rotated": "rotó la apiKey de {{org}}",
       "created": "creó la organización {{org}}",
       "documents_transferred": "transfirió documentos de {{org}}",
+      "legacy_files_migration_cancelled": "canceló el traslado de archivos de AWS a GCP de {{org}}",
+      "legacy_files_migration_retried": "reintentó los archivos fallidos del traslado de AWS a GCP de {{org}}",
+      "legacy_files_migration_reverted": "deshizo el traslado de archivos de AWS a GCP de {{org}}",
+      "legacy_files_migration_started": "inició el traslado de archivos de AWS a GCP de {{org}}",
       "purge_failed": "pidió una purga de {{org}} que falló",
       "purge_previewed": "revisó qué borraría la purga de {{org}}",
       "purge_requested": "pidió purgar los datos de prueba de {{org}}",
@@ -676,6 +685,12 @@
       "change": "cambió un ajuste de la plataforma",
       "reset": "volvió un ajuste a su valor predeterminado",
       "restore": "restauró el valor anterior de un ajuste"
+    },
+    "legacy_files": {
+      "unowned_migration_started": "inició el traslado de archivos de AWS a GCP de los usuarios sin organización",
+      "unowned_migration_retried": "reintentó el traslado de archivos de AWS a GCP de los usuarios sin organización",
+      "unowned_migration_reverted": "deshizo el traslado de archivos de AWS a GCP de los usuarios sin organización",
+      "unowned_migration_cancelled": "canceló el traslado de archivos de AWS a GCP de los usuarios sin organización"
     }
   },
   "placeholder": {
@@ -7420,5 +7435,176 @@
       "csv": "Descargar CSV",
       "csvError": "No pudimos descargar el CSV."
     }
+  },
+  "olf": {
+    "loading": "Revisando los archivos en AWS…",
+    "errorTitle": "No pudimos revisar los archivos en AWS",
+    "errorLead": "Intenta de nuevo en un momento.",
+    "lead": "Archivos de esta organización que todavía viven en AWS. Al pasarlos a GCP se copian a nuestra estructura y cada registro queda apuntando a la copia. Nada se borra de AWS.",
+    "inventory": {
+      "title": "Lo que sigue en AWS",
+      "lead": "Se cuenta cada archivo una vez, aunque varios registros lo usen.",
+      "files": "Archivos",
+      "filesNote": "distintos, todavía en AWS",
+      "references": "Registros que los usan",
+      "referencesNote": "un archivo puede estar en varios",
+      "byKind": "Por tipo",
+      "kindNote": "{{n}} registros lo usan",
+      "kindNoteOne": "1 registro lo usa",
+      "emptyTitle": "No quedan archivos en AWS",
+      "emptyLead": "Todos los archivos de esta organización ya están en GCP."
+    },
+    "kind": {
+      "documents": "Documentos",
+      "evidence": "Evidencias de firma",
+      "attachments": "Adjuntos",
+      "logos": "Logos",
+      "templateLogos": "Logos de plantilla",
+      "stamps": "Sellos",
+      "letterheads": "Membretes",
+      "exports": "Exportaciones",
+      "profiles": "Fotos de perfil",
+      "other": "Otros archivos"
+    },
+    "job": {
+      "titleCopy": "Traslado a GCP",
+      "titleRevert": "Deshacer el traslado",
+      "state": {
+        "planning": "Armando el plan",
+        "running": "En curso",
+        "finished": "Terminado",
+        "cancelled": "Cancelado"
+      },
+      "started": "iniciado el {{date}}",
+      "finished": "terminó el {{date}}",
+      "cancelled": "cancelado el {{date}}",
+      "planning": "Buscando los archivos de la organización para armar el plan. En la siguiente vuelta empieza a pasarlos.",
+      "progressCopy": "Archivos pasados",
+      "progressRevert": "Archivos devueltos",
+      "band": "Avance del traslado",
+      "doneCopy": "Pasados a GCP",
+      "doneCopyNote": "copiados y con sus registros cambiados",
+      "doneRevert": "Devueltos a AWS",
+      "doneRevertNote": "sus registros volvieron a la dirección de AWS",
+      "pending": "Pendientes",
+      "failed": "Con error",
+      "repointed": "Registros cambiados",
+      "repointedNote": "ahora apuntan a GCP",
+      "repointedRevertNote": "ahora apuntan otra vez a AWS",
+      "unchanged": "Sin cambio",
+      "unchangedNote": "alguien ya los había cambiado",
+      "live": "Avanza solo, de a 50 archivos cada 2 minutos. Esta vista se actualiza cada 5 segundos; puedes salir y volver."
+    },
+    "failures": {
+      "title": "Archivos con error",
+      "partial": "Se muestran {{shown}} de {{total}}."
+    },
+    "col": {
+      "file": "Archivo",
+      "reason": "Motivo",
+      "records": "Registros"
+    },
+    "reason": {
+      "NO_EXISTE_EN_S3": "Ya no existe en AWS",
+      "S3_NO_RESPONDE": "AWS no respondió",
+      "ARCHIVO_VACIO": "El archivo está vacío",
+      "ARCHIVO_DEMASIADO_GRANDE": "Pesa más de lo permitido",
+      "TIPO_DESCONOCIDO": "No se reconoce el tipo de archivo",
+      "TIPO_NO_ADMITIDO": "Ese tipo no cabe en su carpeta de GCP",
+      "SIN_USUARIO": "Foto de perfil sin usuario",
+      "NO_ES_DE_S3": "No es una dirección de AWS",
+      "ERROR": "Error inesperado"
+    },
+    "action": {
+      "start": "Pasar a GCP",
+      "cancel": "Cancelar",
+      "cancelConfirm": "Cancelar el traslado",
+      "keep": "Seguir",
+      "resume": "Reanudar",
+      "retry": "Reintentar los que fallaron",
+      "revert": "Deshacer"
+    },
+    "confirm": {
+      "startTitle": "¿Pasar los archivos de {{name}} a GCP?",
+      "startMessage": "Se copian a nuestra estructura de a 50 cada 2 minutos y cada registro queda apuntando a la copia. Puedes salir de esta pantalla: el trabajo sigue solo. Nada se borra de AWS.",
+      "startWarning": "Si esta organización todavía firma por el sistema anterior, no la pases aún: el sistema anterior no sabe leer los archivos en GCP.",
+      "cancelTitle": "¿Cancelar el traslado de {{name}}?",
+      "cancelMessage": "Se detiene antes del siguiente archivo. Lo que ya pasó queda en GCP y puedes reanudar cuando quieras.",
+      "revertTitle": "¿Deshacer el traslado de {{name}}?",
+      "revertMessage": "Cada registro vuelve a su dirección de AWS, pero solo si todavía apunta a la copia en GCP. Lo que alguien cambió después se deja como está. No se borra nada, ni en GCP ni en AWS.",
+      "revertWarning": "Solo sirve mientras los archivos sigan existiendo en AWS."
+    },
+    "done": {
+      "started": "Traslado iniciado. Avanza solo cada 2 minutos.",
+      "cancelled": "Traslado cancelado.",
+      "resumed": "Traslado reanudado.",
+      "retried": "Los archivos con error volvieron a la fila.",
+      "reverting": "Deshacer iniciado. Avanza solo cada 2 minutos."
+    },
+    "error": {
+      "TRASLADO_EN_CURSO": "Ya hay un traslado en curso.",
+      "TRASLADO_NO_ACTIVO": "Este traslado ya no está en curso.",
+      "TRASLADO_NO_EXISTE": "Todavía no hay traslados.",
+      "SIN_ARCHIVOS_TRASLADADOS": "No hay archivos trasladados que deshacer.",
+      "ORG_NO_EXISTE": "No encontramos la organización.",
+      "generic": "No se pudo completar. Intenta de nuevo."
+    },
+    "unowned": {
+      "lead": "Fotos de perfil y firmas de usuarios que no pertenecen a ninguna organización y todavía viven en AWS. Al pasarlas a GCP van a la carpeta de cada usuario y su registro queda apuntando a la copia. Nada se borra de AWS.",
+      "emptyLead": "Las fotos y firmas de los usuarios sin organización ya están en GCP.",
+      "planning": "Buscando los usuarios sin organización para armar el plan. En la siguiente vuelta empieza a pasarlos.",
+      "startWarning": "Mientras el sistema anterior siga encendido, estos usuarios verán su foto rota ahí: el sistema anterior no sabe leer los archivos en GCP."
+    }
+  },
+  "lfo": {
+    "lead": "Organizaciones con registros que todavía apuntan a archivos en AWS. Entra a cada una para pasarlos a GCP.",
+    "loading": "Buscando organizaciones con archivos en AWS…",
+    "errorTitle": "No pudimos cargar la lista",
+    "errorLead": "Intenta de nuevo en un momento.",
+    "emptyTitle": "Ninguna organización tiene archivos en AWS",
+    "emptyLead": "Todo lo que pertenece a una organización ya está en GCP.",
+    "noMatchTitle": "Ninguna organización coincide con la búsqueda",
+    "searchPlaceholder": "Buscar por nombre o id",
+    "noName": "Organización sin nombre",
+    "band": {
+      "organizations": "Organizaciones",
+      "organizationsNote": "con algo todavía en AWS",
+      "records": "Registros",
+      "recordsNote": "que apuntan a AWS",
+      "unowned": "Sin organización",
+      "unownedNote": "registros en AWS sin dueño"
+    },
+    "col": {
+      "org": "Organización",
+      "records": "Registros en AWS"
+    },
+    "unowned": {
+      "title": "Sin organización",
+      "lead": "Registros que apuntan a AWS y no pertenecen a ninguna organización. Solo las fotos y firmas de usuarios se pueden pasar: van a la carpeta del usuario. Lo demás se queda en AWS porque en GCP cada archivo vive en la carpeta de una organización.",
+      "open": "Ver y pasar a GCP",
+      "movable": "se pueden pasar a la carpeta de cada usuario",
+      "stays": "se quedan en AWS: no tienen organización"
+    },
+    "collection": {
+      "documents": "Documentos",
+      "versions": "Versiones de documentos",
+      "traceability": "Trazabilidad de documentos",
+      "templates": "Plantillas",
+      "blocks": "Bloques",
+      "organizations": "Organizaciones",
+      "signers": "Firmantes",
+      "users": "Usuarios",
+      "invoices": "Facturas",
+      "supportTickets": "Tickets de soporte",
+      "propertyForms": "Formularios de captación",
+      "properties": "Inmuebles",
+      "realEstateRequests": "Solicitudes de bienes raíces"
+    }
+  },
+  "lfu": {
+    "back": "Volver a la lista",
+    "title": "Archivos en AWS sin organización",
+    "lead": "Usuarios que no pertenecen a ninguna organización y tienen su foto de perfil o su firma en AWS.",
+    "name": "los usuarios sin organización"
   }
 }

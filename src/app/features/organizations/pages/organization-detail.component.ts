@@ -39,7 +39,10 @@ import { OrgAuditTabComponent } from '../components/audit/org-audit-tab.componen
 import { OrgBillingTabComponent } from '../components/billing/org-billing-tab.component';
 import { OrgMarketplaceTabComponent } from '../components/marketplace/org-marketplace-tab.component';
 import { OrgFilingCardComponent } from '../components/filing/org-filing-card.component';
+import { OrgLegacyFilesTabComponent } from '../components/legacy-files/org-legacy-files-tab.component';
 import { OrganizationsApi } from '../data/organizations.api';
+import { organizationLegacyScope } from '../data/legacy-files.api';
+import type { LegacyFilesScope } from '../data/legacy-files.models';
 import type { PlatformOrgDetail, PlatformOrgUpdate } from '../data/organizations.models';
 import { orgLanguageKeyOf } from '../data/org-language';
 import { orgStateView } from '../data/platform-org-state';
@@ -59,6 +62,7 @@ const TAB_KEYS = [
   'documents',
   'support',
   'audit',
+  'legacyFiles',
 ] as const;
 
 const MODULES: readonly { code: string; abbr: string; labelKey: string; metaKey?: string }[] = [
@@ -99,6 +103,7 @@ const ORG_EDIT_ERRORS = ['TRIBUTARY_NUMBER_INVALID', 'NIT_EN_USO', 'CIUDAD_FUERA
     OrgBillingTabComponent,
     OrgMarketplaceTabComponent,
     OrgFilingCardComponent,
+    OrgLegacyFilesTabComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -257,6 +262,10 @@ const ORG_EDIT_ERRORS = ['TRIBUTARY_NUMBER_INVALID', 'NIT_EN_USO', 'CIUDAD_FUERA
           <dba-org-marketplace-tab [org]="org" />
         } @else if (tab() === 'audit') {
           <dba-org-audit-tab [org]="org" />
+        } @else if (tab() === 'legacyFiles') {
+          @if (legacyScope(); as scope) {
+            <dba-org-legacy-files-tab [scope]="scope" />
+          }
         } @else if (tab() === 'support') {
           <div class="od__panel">
             <dba-empty-state titleKey="support.orgTab.title" leadKey="support.orgTab.lead" />
@@ -429,6 +438,14 @@ export class OrganizationDetailComponent {
   protected readonly detail = signal<PlatformOrgDetail | null>(null);
   protected readonly tab = signal<string>('summary');
 
+  protected readonly legacyScope = computed<LegacyFilesScope | null>(
+    () => {
+      const org = this.detail();
+      return org ? organizationLegacyScope(org.id, org.businessName) : null;
+    },
+    { equal: (a, b) => a?.base === b?.base && a?.name === b?.name },
+  );
+
   protected readonly initials = computed(() => initialsOf(this.detail()?.businessName ?? ''));
   protected readonly stateFamily = computed(() =>
     this.detail() ? orgStateView(this.detail()!.state).family : 'closed',
@@ -440,7 +457,7 @@ export class OrganizationDetailComponent {
   protected readonly tabs = computed<UnderlineTab[]>(() =>
     TAB_KEYS.filter(
       (key) =>
-        (key !== 'audit' || this.auth.canRead('platform')) &&
+        ((key !== 'audit' && key !== 'legacyFiles') || this.auth.canRead('platform')) &&
         ((key !== 'documents' && key !== 'support') || this.auth.canRead('operations')) &&
         (key !== 'marketplace' || this.auth.canRead('commercial')) &&
         (key !== 'billing' || this.auth.canRead('commercial')),
