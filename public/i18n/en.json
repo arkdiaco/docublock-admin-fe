@@ -93,7 +93,8 @@
     "resellerDocuments": "Documents by reseller",
     "consents": "Data processing",
     "errors": "Failures",
-    "identicaReport": "Identica queries"
+    "identicaReport": "Identica queries",
+    "legacyFiles": "Files on AWS"
   },
   "auth": {
     "title": "Platform access",
@@ -243,6 +244,9 @@
       "actionPicked": "You picked: {{key}}",
       "usage": "Usage in a row",
       "usageNote": "Documents used against the limit inside a table: warning tone from 90 % and over tone past the limit; ∞ when there is no cap.",
+      "progress": "Progress · batch job",
+      "progressLabel": "Files moved",
+      "progressNote": "Violet for what is done and red for what failed; the rest of the track is still pending. It never turns into a warning near the end: finishing is the expected outcome.",
       "tiers": "Discount tiers",
       "tiersNote": "Editable list of quantity and discount: checks ascending order and a cap of 10; «Add» proposes double the last quantity.",
       "textArea": "Long text",
@@ -367,7 +371,8 @@
       "marketplace": "Marketplace",
       "documents": "Documents",
       "audit": "Audit",
-      "support": "Support"
+      "support": "Support",
+      "legacyFiles": "Files on AWS"
     }
   },
   "role": {
@@ -7423,6 +7428,141 @@
       "nit": "Tax ID {{nit}}",
       "csv": "Download CSV",
       "csvError": "We could not download the CSV."
+    }
+  },
+  "olf": {
+    "loading": "Checking the files on AWS…",
+    "errorTitle": "We could not check the files on AWS",
+    "errorLead": "Try again in a moment.",
+    "lead": "Files of this organization that still live on AWS. Moving them to GCP copies them into our structure and points every record at the copy. Nothing is deleted from AWS.",
+    "inventory": {
+      "title": "Still on AWS",
+      "lead": "Each file is counted once, even when several records use it.",
+      "files": "Files",
+      "filesNote": "distinct, still on AWS",
+      "references": "Records using them",
+      "referencesNote": "one file can be in several",
+      "byKind": "By type",
+      "kindNote": "{{n}} records use it",
+      "kindNoteOne": "1 record uses it",
+      "emptyTitle": "No files left on AWS",
+      "emptyLead": "Every file of this organization is already on GCP."
+    },
+    "kind": {
+      "documents": "Documents",
+      "evidence": "Signing evidence",
+      "attachments": "Attachments",
+      "logos": "Logos",
+      "templateLogos": "Template logos",
+      "stamps": "Stamps",
+      "letterheads": "Letterheads",
+      "exports": "Exports",
+      "profiles": "Profile photos",
+      "other": "Other files"
+    },
+    "job": {
+      "titleCopy": "Move to GCP",
+      "titleRevert": "Undo the move",
+      "state": {
+        "planning": "Building the plan",
+        "running": "In progress",
+        "finished": "Finished",
+        "cancelled": "Cancelled"
+      },
+      "started": "started {{date}}",
+      "finished": "finished {{date}}",
+      "cancelled": "cancelled {{date}}",
+      "planning": "Looking for the organization files to build the plan. The next round starts moving them.",
+      "progressCopy": "Files moved",
+      "progressRevert": "Files returned",
+      "band": "Move progress",
+      "doneCopy": "Moved to GCP",
+      "doneCopyNote": "copied, with their records changed",
+      "doneRevert": "Returned to AWS",
+      "doneRevertNote": "their records point to the AWS address again",
+      "pending": "Pending",
+      "failed": "With errors",
+      "repointed": "Records changed",
+      "repointedNote": "now point to GCP",
+      "repointedRevertNote": "now point to AWS again",
+      "unchanged": "Unchanged",
+      "unchangedNote": "someone had already changed them",
+      "live": "It runs on its own, 50 files every 2 minutes. This view refreshes every 5 seconds; you can leave and come back."
+    },
+    "failures": {
+      "title": "Files with errors",
+      "partial": "Showing {{shown}} of {{total}}."
+    },
+    "col": {
+      "file": "File",
+      "reason": "Reason",
+      "records": "Records"
+    },
+    "reason": {
+      "NO_EXISTE_EN_S3": "No longer exists on AWS",
+      "S3_NO_RESPONDE": "AWS did not respond",
+      "ARCHIVO_VACIO": "The file is empty",
+      "ARCHIVO_DEMASIADO_GRANDE": "Larger than allowed",
+      "TIPO_DESCONOCIDO": "Unknown file type",
+      "TIPO_NO_ADMITIDO": "That type does not fit its GCP folder",
+      "SIN_USUARIO": "Profile photo without a user",
+      "NO_ES_DE_S3": "Not an AWS address",
+      "ERROR": "Unexpected error"
+    },
+    "action": {
+      "start": "Move to GCP",
+      "cancel": "Cancel",
+      "cancelConfirm": "Cancel the move",
+      "keep": "Keep going",
+      "resume": "Resume",
+      "retry": "Retry the failed ones",
+      "revert": "Undo"
+    },
+    "confirm": {
+      "startTitle": "Move the files of {{name}} to GCP?",
+      "startMessage": "They are copied into our structure, 50 every 2 minutes, and every record ends up pointing at the copy. You can leave this screen: the job keeps going. Nothing is deleted from AWS.",
+      "startWarning": "If this organization still signs through the previous system, do not move it yet: the previous system cannot read files on GCP.",
+      "cancelTitle": "Cancel the move of {{name}}?",
+      "cancelMessage": "It stops before the next file. What already moved stays on GCP and you can resume whenever you want.",
+      "revertTitle": "Undo the move of {{name}}?",
+      "revertMessage": "Every record goes back to its AWS address, but only if it still points at the copy on GCP. Anything someone changed afterwards is left as is. Nothing is deleted, neither on GCP nor on AWS.",
+      "revertWarning": "It only works while the files still exist on AWS."
+    },
+    "done": {
+      "started": "Move started. It runs on its own every 2 minutes.",
+      "cancelled": "Move cancelled.",
+      "resumed": "Move resumed.",
+      "retried": "The failed files are back in the queue.",
+      "reverting": "Undo started. It runs on its own every 2 minutes."
+    },
+    "error": {
+      "TRASLADO_EN_CURSO": "This organization already has a move in progress.",
+      "TRASLADO_NO_ACTIVO": "This move is no longer in progress.",
+      "TRASLADO_NO_EXISTE": "This organization has no moves.",
+      "SIN_ARCHIVOS_TRASLADADOS": "There are no moved files to undo.",
+      "ORG_NO_EXISTE": "We could not find the organization.",
+      "generic": "It could not be completed. Try again."
+    }
+  },
+  "lfo": {
+    "lead": "Organizations with records that still point to files on AWS. Open each one to move them to GCP.",
+    "loading": "Looking for organizations with files on AWS…",
+    "errorTitle": "We could not load the list",
+    "errorLead": "Try again in a moment.",
+    "emptyTitle": "No organization has files on AWS",
+    "emptyLead": "Everything that belongs to an organization is already on GCP.",
+    "noMatchTitle": "No organization matches the search",
+    "searchPlaceholder": "Search by name or id",
+    "noName": "Unnamed organization",
+    "band": {
+      "organizations": "Organizations",
+      "organizationsNote": "with something still on AWS",
+      "records": "Records",
+      "recordsNote": "pointing to AWS"
+    },
+    "col": {
+      "org": "Organization",
+      "records": "Records on AWS"
     }
   }
 }

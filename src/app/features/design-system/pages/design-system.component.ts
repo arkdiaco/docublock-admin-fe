@@ -25,6 +25,7 @@ import { KpiCardComponent } from '../../../shared/ui/kpi-card.component';
 import { ModuleToggleComponent } from '../../../shared/ui/module-toggle.component';
 import { OrgStateComponent } from '../../../shared/ui/org-state.component';
 import { QuotaBarComponent } from '../../../shared/ui/quota-bar.component';
+import { ProgressBarComponent } from '../../../shared/ui/progress-bar.component';
 import { UsageMeterComponent } from '../../../shared/ui/usage-meter.component';
 import { TierEditorComponent } from '../../../shared/ui/tier-editor.component';
 import { TextAreaComponent } from '../../../shared/ui/text-area.component';
@@ -180,6 +181,7 @@ const pctOf = (used: number, limit: number): string =>
     KpiCardComponent,
     QuotaBarComponent,
     UsageMeterComponent,
+    ProgressBarComponent,
     TierEditorComponent,
     TextAreaComponent,
     ModuleToggleComponent,
@@ -317,6 +319,13 @@ const pctOf = (used: number, limit: number): string =>
               <dba-usage-meter [used]="7" [limit]="null" />
             </div>
             <p class="dba-body">{{ 'sys.c.usageNote' | translate }}</p>
+
+            <h3 class="dba-eyebrow card__eyebrow">{{ 'sys.c.progress' | translate }}</h3>
+            <div class="card__stack">
+              <dba-progress-bar [label]="'sys.c.progressLabel' | translate" [total]="320" [done]="212" [failed]="9" valueText="221 / 320" />
+              <dba-progress-bar [label]="'sys.c.progressLabel' | translate" [total]="48" [done]="48" valueText="48 / 48" />
+            </div>
+            <p class="dba-body">{{ 'sys.c.progressNote' | translate }}</p>
           </div>
 
           <div class="card">

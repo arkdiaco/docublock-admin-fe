@@ -39,6 +39,7 @@ import { OrgAuditTabComponent } from '../components/audit/org-audit-tab.componen
 import { OrgBillingTabComponent } from '../components/billing/org-billing-tab.component';
 import { OrgMarketplaceTabComponent } from '../components/marketplace/org-marketplace-tab.component';
 import { OrgFilingCardComponent } from '../components/filing/org-filing-card.component';
+import { OrgLegacyFilesTabComponent } from '../components/legacy-files/org-legacy-files-tab.component';
 import { OrganizationsApi } from '../data/organizations.api';
 import type { PlatformOrgDetail, PlatformOrgUpdate } from '../data/organizations.models';
 import { orgLanguageKeyOf } from '../data/org-language';
@@ -59,6 +60,7 @@ const TAB_KEYS = [
   'documents',
   'support',
   'audit',
+  'legacyFiles',
 ] as const;
 
 const MODULES: readonly { code: string; abbr: string; labelKey: string; metaKey?: string }[] = [
@@ -99,6 +101,7 @@ const ORG_EDIT_ERRORS = ['TRIBUTARY_NUMBER_INVALID', 'NIT_EN_USO', 'CIUDAD_FUERA
     OrgBillingTabComponent,
     OrgMarketplaceTabComponent,
     OrgFilingCardComponent,
+    OrgLegacyFilesTabComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -257,6 +260,8 @@ const ORG_EDIT_ERRORS = ['TRIBUTARY_NUMBER_INVALID', 'NIT_EN_USO', 'CIUDAD_FUERA
           <dba-org-marketplace-tab [org]="org" />
         } @else if (tab() === 'audit') {
           <dba-org-audit-tab [org]="org" />
+        } @else if (tab() === 'legacyFiles') {
+          <dba-org-legacy-files-tab [org]="org" />
         } @else if (tab() === 'support') {
           <div class="od__panel">
             <dba-empty-state titleKey="support.orgTab.title" leadKey="support.orgTab.lead" />
@@ -440,7 +445,7 @@ export class OrganizationDetailComponent {
   protected readonly tabs = computed<UnderlineTab[]>(() =>
     TAB_KEYS.filter(
       (key) =>
-        (key !== 'audit' || this.auth.canRead('platform')) &&
+        ((key !== 'audit' && key !== 'legacyFiles') || this.auth.canRead('platform')) &&
         ((key !== 'documents' && key !== 'support') || this.auth.canRead('operations')) &&
         (key !== 'marketplace' || this.auth.canRead('commercial')) &&
         (key !== 'billing' || this.auth.canRead('commercial')),

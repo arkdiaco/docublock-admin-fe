@@ -444,6 +444,15 @@ const SECTION_PAGES: Partial<Record<ConsoleSection, Routes>> = {
         import('./features/tasks/pages/queue-detail.component').then((m) => m.QueueDetailComponent),
     },
   ],
+  legacyFiles: [
+    {
+      path: '',
+      loadComponent: () =>
+        import('./features/organizations/pages/legacy-file-organizations.component').then(
+          (m) => m.LegacyFileOrganizationsComponent,
+        ),
+    },
+  ],
   audit: [
     {
       path: '',

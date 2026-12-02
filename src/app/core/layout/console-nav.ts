@@ -37,6 +37,7 @@ export type ConsoleSection =
   | 'audit'
   | 'settings'
   | 'errors'
+  | 'legacyFiles'
   | 'health';
 
 export interface ConsoleItem {
@@ -140,6 +141,7 @@ export const CONSOLE_GROUPS: readonly ConsoleGroup[] = [
       { key: 'audit', path: 'auditoria', labelKey: 'nav.audit' },
       { key: 'settings', path: 'configuracion', labelKey: 'nav.settings' },
       { key: 'errors', path: 'fallos', labelKey: 'nav.errors' },
+      { key: 'legacyFiles', path: 'archivos-aws', labelKey: 'nav.legacyFiles' },
       { key: 'health', path: 'salud', labelKey: 'nav.health' },
     ],
   },
