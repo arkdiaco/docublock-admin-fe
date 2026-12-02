@@ -452,6 +452,13 @@ const SECTION_PAGES: Partial<Record<ConsoleSection, Routes>> = {
           (m) => m.LegacyFileOrganizationsComponent,
         ),
     },
+    {
+      path: 'sin-organizacion',
+      loadComponent: () =>
+        import('./features/organizations/pages/legacy-files-unowned.component').then(
+          (m) => m.LegacyFilesUnownedComponent,
+        ),
+    },
   ],
   audit: [
     {

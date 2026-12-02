@@ -1,4 +1,4 @@
-import type { FileMigrationView, LegacyFileKind } from './legacy-files.models';
+import type { FileMigrationView, LegacyFileKind, LegacyFilesScopeKind } from './legacy-files.models';
 
 const KIND_KEYS: Record<LegacyFileKind, string> = {
   documents: 'documents',
@@ -63,3 +63,32 @@ export const fileNameOfUrl = (url: string): string => {
     return last;
   }
 };
+
+const UNOWNED_TEXT: Readonly<Record<string, string>> = {
+  'olf.lead': 'olf.unowned.lead',
+  'olf.inventory.emptyLead': 'olf.unowned.emptyLead',
+  'olf.job.planning': 'olf.unowned.planning',
+  'olf.confirm.startWarning': 'olf.unowned.startWarning',
+};
+
+export const scopedTextKey = (kind: LegacyFilesScopeKind, key: string): string =>
+  kind === 'unowned' ? (UNOWNED_TEXT[key] ?? key) : key;
+
+const COLLECTION_KEYS: Readonly<Record<string, string>> = {
+  documents: 'documents',
+  versions: 'versions',
+  document_traceability: 'traceability',
+  templates: 'templates',
+  blocks: 'blocks',
+  organization: 'organizations',
+  signers: 'signers',
+  users: 'users',
+  invoices: 'invoices',
+  support_tickets: 'supportTickets',
+  'property-forms': 'propertyForms',
+  properties: 'properties',
+  'request-real-state': 'realEstateRequests',
+};
+
+export const collectionLabelKey = (collection: string): string | null =>
+  COLLECTION_KEYS[collection] ? `lfo.collection.${COLLECTION_KEYS[collection]}` : null;

@@ -685,6 +685,12 @@
       "change": "cambió un ajuste de la plataforma",
       "reset": "volvió un ajuste a su valor predeterminado",
       "restore": "restauró el valor anterior de un ajuste"
+    },
+    "legacy_files": {
+      "unowned_migration_started": "inició el traslado de archivos de AWS a GCP de los usuarios sin organización",
+      "unowned_migration_retried": "reintentó el traslado de archivos de AWS a GCP de los usuarios sin organización",
+      "unowned_migration_reverted": "deshizo el traslado de archivos de AWS a GCP de los usuarios sin organización",
+      "unowned_migration_cancelled": "canceló el traslado de archivos de AWS a GCP de los usuarios sin organización"
     }
   },
   "placeholder": {
@@ -7536,12 +7542,18 @@
       "reverting": "Deshacer iniciado. Avanza solo cada 2 minutos."
     },
     "error": {
-      "TRASLADO_EN_CURSO": "Esta organización ya tiene un traslado en curso.",
+      "TRASLADO_EN_CURSO": "Ya hay un traslado en curso.",
       "TRASLADO_NO_ACTIVO": "Este traslado ya no está en curso.",
-      "TRASLADO_NO_EXISTE": "Esta organización no tiene traslados.",
+      "TRASLADO_NO_EXISTE": "Todavía no hay traslados.",
       "SIN_ARCHIVOS_TRASLADADOS": "No hay archivos trasladados que deshacer.",
       "ORG_NO_EXISTE": "No encontramos la organización.",
       "generic": "No se pudo completar. Intenta de nuevo."
+    },
+    "unowned": {
+      "lead": "Fotos de perfil y firmas de usuarios que no pertenecen a ninguna organización y todavía viven en AWS. Al pasarlas a GCP van a la carpeta de cada usuario y su registro queda apuntando a la copia. Nada se borra de AWS.",
+      "emptyLead": "Las fotos y firmas de los usuarios sin organización ya están en GCP.",
+      "planning": "Buscando los usuarios sin organización para armar el plan. En la siguiente vuelta empieza a pasarlos.",
+      "startWarning": "Mientras el sistema anterior siga encendido, estos usuarios verán su foto rota ahí: el sistema anterior no sabe leer los archivos en GCP."
     }
   },
   "lfo": {
@@ -7558,11 +7570,41 @@
       "organizations": "Organizaciones",
       "organizationsNote": "con algo todavía en AWS",
       "records": "Registros",
-      "recordsNote": "que apuntan a AWS"
+      "recordsNote": "que apuntan a AWS",
+      "unowned": "Sin organización",
+      "unownedNote": "registros en AWS sin dueño"
     },
     "col": {
       "org": "Organización",
       "records": "Registros en AWS"
+    },
+    "unowned": {
+      "title": "Sin organización",
+      "lead": "Registros que apuntan a AWS y no pertenecen a ninguna organización. Solo las fotos y firmas de usuarios se pueden pasar: van a la carpeta del usuario. Lo demás se queda en AWS porque en GCP cada archivo vive en la carpeta de una organización.",
+      "open": "Ver y pasar a GCP",
+      "movable": "se pueden pasar a la carpeta de cada usuario",
+      "stays": "se quedan en AWS: no tienen organización"
+    },
+    "collection": {
+      "documents": "Documentos",
+      "versions": "Versiones de documentos",
+      "traceability": "Trazabilidad de documentos",
+      "templates": "Plantillas",
+      "blocks": "Bloques",
+      "organizations": "Organizaciones",
+      "signers": "Firmantes",
+      "users": "Usuarios",
+      "invoices": "Facturas",
+      "supportTickets": "Tickets de soporte",
+      "propertyForms": "Formularios de captación",
+      "properties": "Inmuebles",
+      "realEstateRequests": "Solicitudes de bienes raíces"
     }
+  },
+  "lfu": {
+    "back": "Volver a la lista",
+    "title": "Archivos en AWS sin organización",
+    "lead": "Usuarios que no pertenecen a ninguna organización y tienen su foto de perfil o su firma en AWS.",
+    "name": "los usuarios sin organización"
   }
 }

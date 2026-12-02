@@ -23,14 +23,37 @@ export interface LegacyFileNamedCount {
   count: number;
 }
 
-export interface OrganizationLegacyFiles {
+export interface LegacyFilesSummary {
   organizationId: string;
-  businessName: string;
   files: number;
   references: number;
   byKind: LegacyFileKindCount[];
   byBucket: LegacyFileNamedCount[];
   byCollection: LegacyFileNamedCount[];
+}
+
+export interface OrganizationLegacyFiles extends LegacyFilesSummary {
+  businessName: string;
+}
+
+export type LegacyFilesScopeKind = 'organization' | 'unowned';
+
+export interface LegacyFilesScope {
+  kind: LegacyFilesScopeKind;
+  base: string;
+  name: string;
+}
+
+export interface UnownedCollection {
+  collection: string;
+  records: number;
+  movable: boolean;
+}
+
+export interface UnownedRecords {
+  records: number;
+  movable: number;
+  collections: UnownedCollection[];
 }
 
 export interface LegacyFileOrganization {
@@ -42,6 +65,7 @@ export interface LegacyFileOrganization {
 export interface LegacyFileOrganizations {
   organizations: LegacyFileOrganization[];
   records: number;
+  unowned: UnownedRecords;
 }
 
 export type MigrationMode = 'copy' | 'revert';

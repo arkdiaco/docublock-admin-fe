@@ -685,6 +685,12 @@
       "change": "changed a platform setting",
       "reset": "put a setting back to its default",
       "restore": "restored a setting's previous value"
+    },
+    "legacy_files": {
+      "unowned_migration_started": "started the AWS to GCP file transfer of users without an organization",
+      "unowned_migration_retried": "retried the AWS to GCP file transfer of users without an organization",
+      "unowned_migration_reverted": "undid the AWS to GCP file transfer of users without an organization",
+      "unowned_migration_cancelled": "cancelled the AWS to GCP file transfer of users without an organization"
     }
   },
   "placeholder": {
@@ -7536,12 +7542,18 @@
       "reverting": "Undo started. It runs on its own every 2 minutes."
     },
     "error": {
-      "TRASLADO_EN_CURSO": "This organization already has a move in progress.",
+      "TRASLADO_EN_CURSO": "There is already a move in progress.",
       "TRASLADO_NO_ACTIVO": "This move is no longer in progress.",
-      "TRASLADO_NO_EXISTE": "This organization has no moves.",
+      "TRASLADO_NO_EXISTE": "There are no moves yet.",
       "SIN_ARCHIVOS_TRASLADADOS": "There are no moved files to undo.",
       "ORG_NO_EXISTE": "We could not find the organization.",
       "generic": "It could not be completed. Try again."
+    },
+    "unowned": {
+      "lead": "Profile photos and signatures of users who belong to no organization and still live on AWS. Moving them to GCP puts them in each user folder and points the record at the copy. Nothing is deleted from AWS.",
+      "emptyLead": "Photos and signatures of users without an organization are already on GCP.",
+      "planning": "Looking for users without an organization to build the plan. The next round starts moving them.",
+      "startWarning": "While the previous system is still on, these users will see a broken photo there: the previous system cannot read files on GCP."
     }
   },
   "lfo": {
@@ -7558,11 +7570,41 @@
       "organizations": "Organizations",
       "organizationsNote": "with something still on AWS",
       "records": "Records",
-      "recordsNote": "pointing to AWS"
+      "recordsNote": "pointing to AWS",
+      "unowned": "Without organization",
+      "unownedNote": "AWS records with no owner"
     },
     "col": {
       "org": "Organization",
       "records": "Records on AWS"
+    },
+    "unowned": {
+      "title": "Without organization",
+      "lead": "Records pointing to AWS that belong to no organization. Only user photos and signatures can be moved: they go to the user folder. The rest stays on AWS because on GCP every file lives in an organization folder.",
+      "open": "View and move to GCP",
+      "movable": "can be moved to each user folder",
+      "stays": "stay on AWS: no organization"
+    },
+    "collection": {
+      "documents": "Documents",
+      "versions": "Document versions",
+      "traceability": "Document traceability",
+      "templates": "Templates",
+      "blocks": "Blocks",
+      "organizations": "Organizations",
+      "signers": "Signers",
+      "users": "Users",
+      "invoices": "Invoices",
+      "supportTickets": "Support tickets",
+      "propertyForms": "Listing forms",
+      "properties": "Properties",
+      "realEstateRequests": "Real estate requests"
     }
+  },
+  "lfu": {
+    "back": "Back to the list",
+    "title": "AWS files without organization",
+    "lead": "Users who belong to no organization and have their profile photo or signature on AWS.",
+    "name": "users without an organization"
   }
 }

@@ -5,10 +5,25 @@ import { SILENT_ERRORS } from '../../../core/http/http.interceptors';
 import type {
   FileMigrationView,
   LegacyFileOrganizations,
-  OrganizationLegacyFiles,
+  LegacyFilesScope,
+  LegacyFilesSummary,
 } from './legacy-files.models';
 
 const silent = (): HttpContext => new HttpContext().set(SILENT_ERRORS, true);
+
+export const UNOWNED_LEGACY_BASE = '/platform/legacy-files/unowned';
+
+export const organizationLegacyScope = (id: string, name: string): LegacyFilesScope => ({
+  kind: 'organization',
+  base: `/platform/organizations/${id}/legacy-files`,
+  name,
+});
+
+export const unownedLegacyScope = (name: string): LegacyFilesScope => ({
+  kind: 'unowned',
+  base: UNOWNED_LEGACY_BASE,
+  name,
+});
 
 @Injectable({ providedIn: 'root' })
 export class LegacyFilesApi {
@@ -18,37 +33,37 @@ export class LegacyFilesApi {
     return this.http.get<LegacyFileOrganizations>('/platform/legacy-files/organizations');
   }
 
-  inventory(orgId: string): Observable<OrganizationLegacyFiles> {
-    return this.http.get<OrganizationLegacyFiles>(`/platform/organizations/${orgId}/legacy-files`);
+  inventory(scope: LegacyFilesScope): Observable<LegacyFilesSummary> {
+    return this.http.get<LegacyFilesSummary>(scope.base);
   }
 
-  migration(orgId: string, quiet = false): Observable<FileMigrationView | null> {
-    return this.http.get<FileMigrationView | null>(this.migrationPath(orgId), {
+  migration(scope: LegacyFilesScope, quiet = false): Observable<FileMigrationView | null> {
+    return this.http.get<FileMigrationView | null>(this.migrationPath(scope), {
       ...(quiet ? { context: silent() } : {}),
     });
   }
 
-  start(orgId: string): Observable<FileMigrationView> {
-    return this.act(orgId, '');
+  start(scope: LegacyFilesScope): Observable<FileMigrationView> {
+    return this.act(scope, '');
   }
 
-  retry(orgId: string): Observable<FileMigrationView> {
-    return this.act(orgId, '/retry');
+  retry(scope: LegacyFilesScope): Observable<FileMigrationView> {
+    return this.act(scope, '/retry');
   }
 
-  cancel(orgId: string): Observable<FileMigrationView> {
-    return this.act(orgId, '/cancel');
+  cancel(scope: LegacyFilesScope): Observable<FileMigrationView> {
+    return this.act(scope, '/cancel');
   }
 
-  revert(orgId: string): Observable<FileMigrationView> {
-    return this.act(orgId, '/revert');
+  revert(scope: LegacyFilesScope): Observable<FileMigrationView> {
+    return this.act(scope, '/revert');
   }
 
-  private act(orgId: string, action: string): Observable<FileMigrationView> {
-    return this.http.post<FileMigrationView>(`${this.migrationPath(orgId)}${action}`, {}, { context: silent() });
+  private act(scope: LegacyFilesScope, action: string): Observable<FileMigrationView> {
+    return this.http.post<FileMigrationView>(`${this.migrationPath(scope)}${action}`, {}, { context: silent() });
   }
 
-  private migrationPath(orgId: string): string {
-    return `/platform/organizations/${orgId}/legacy-files/migration`;
+  private migrationPath(scope: LegacyFilesScope): string {
+    return `${scope.base}/migration`;
   }
 }

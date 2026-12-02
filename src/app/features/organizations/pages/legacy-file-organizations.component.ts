@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { sectionPath } from '../../../core/layout/console-nav';
 import { DensityService } from '../../../core/preferences/density.service';
 import { LatestRequest } from '../../../shared/http/latest-request';
+import { BarListComponent, type BarListItem } from '../../../shared/ui/bar-list.component';
 import { ButtonComponent } from '../../../shared/ui/button.component';
 import { DataTableComponent, type DataColumn } from '../../../shared/ui/data-table.component';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state.component';
@@ -12,9 +13,12 @@ import { IconComponent } from '../../../shared/ui/icon.component';
 import { SectionLoaderComponent } from '../../../shared/ui/section-loader.component';
 import { StatBandComponent, type StatCell } from '../../../shared/ui/stat-band.component';
 import { LegacyFilesApi } from '../data/legacy-files.api';
+import { collectionLabelKey } from '../data/legacy-files-view';
 import type { LegacyFileOrganization, LegacyFileOrganizations } from '../data/legacy-files.models';
 
 export const LEGACY_ORGS_PAGE = 20;
+
+export const UNOWNED_LEGACY_PATH = 'sin-organizacion';
 
 const COLUMNS: readonly DataColumn[] = [
   { key: 'org', labelKey: 'lfo.col.org', width: 'minmax(0, 1fr)' },
@@ -28,6 +32,8 @@ const normalized = (value: string): string =>
   selector: 'dba-legacy-file-organizations',
   imports: [
     TranslatePipe,
+    RouterLink,
+    BarListComponent,
     ButtonComponent,
     DataTableComponent,
     EmptyStateComponent,
@@ -54,6 +60,23 @@ const normalized = (value: string): string =>
         </div>
       } @else if (data(); as list) {
         <db-stat-band [label]="'nav.legacyFiles' | translate" [cells]="cells()" />
+
+        @if (list.unowned.records > 0) {
+          <section class="lfo__card">
+            <header class="lfo__cardHead">
+              <div class="lfo__titles">
+                <h2 class="dba-panel">{{ 'lfo.unowned.title' | translate }}</h2>
+                <p class="dba-meta lfo__lead">{{ 'lfo.unowned.lead' | translate }}</p>
+              </div>
+              @if (list.unowned.movable > 0) {
+                <a dba-button variant="secondary" [routerLink]="unownedPath">
+                  {{ 'lfo.unowned.open' | translate }}
+                </a>
+              }
+            </header>
+            <dba-bar-list [label]="'lfo.unowned.title' | translate" [items]="unownedRows()" />
+          </section>
+        }
 
         @if (list.organizations.length === 0) {
           <div class="lfo__panel">
@@ -165,6 +188,35 @@ const normalized = (value: string): string =>
       cursor: pointer;
     }
 
+    .lfo__card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 20px;
+      border: 1px solid var(--dba-border-card);
+      border-radius: var(--dba-radius-panel);
+      background: var(--dba-surface);
+    }
+
+    .lfo__cardHead {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .lfo__titles {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .lfo__lead {
+      margin: 0;
+    }
+
     .cell {
       display: flex;
       flex-direction: column;
@@ -195,6 +247,7 @@ export class LegacyFileOrganizationsComponent {
 
   protected readonly density = inject(DensityService);
   protected readonly columns = COLUMNS;
+  protected readonly unownedPath = [sectionPath('legacyFiles'), UNOWNED_LEGACY_PATH];
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
   protected readonly data = signal<LegacyFileOrganizations | null>(null);
@@ -235,8 +288,28 @@ export class LegacyFileOrganizationsComponent {
         value: String(list.records),
         note: this.text('lfo.band.recordsNote'),
       },
+      {
+        key: 'unowned',
+        label: this.text('lfo.band.unowned'),
+        value: String(list.unowned.records),
+        note: this.text('lfo.band.unownedNote'),
+        tone: list.unowned.records > 0 ? 'warn' : 'plain',
+      },
     ];
   });
+
+  protected readonly unownedRows = computed<BarListItem[]>(() =>
+    (this.data()?.unowned.collections ?? []).map((row) => {
+      const labelKey = collectionLabelKey(row.collection);
+      return {
+        key: row.collection,
+        label: labelKey ? this.text(labelKey) : row.collection,
+        value: row.records,
+        valueText: String(row.records),
+        note: this.text(row.movable ? 'lfo.unowned.movable' : 'lfo.unowned.stays'),
+      };
+    }),
+  );
 
   constructor() {
     void this.reload();

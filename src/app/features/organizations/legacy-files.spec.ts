@@ -18,14 +18,16 @@ import {
   LEGACY_POLL_MS,
   OrgLegacyFilesTabComponent,
 } from './components/legacy-files/org-legacy-files-tab.component';
+import { organizationLegacyScope } from './data/legacy-files.api';
 import type {
   FileMigrationView,
   LegacyFileOrganizations,
+  LegacyFilesSummary,
   OrganizationLegacyFiles,
 } from './data/legacy-files.models';
-import { fileNameOfUrl, kindLabelKey } from './data/legacy-files-view';
-import type { PlatformOrgDetail } from './data/organizations.models';
+import { collectionLabelKey, fileNameOfUrl, kindLabelKey, scopedTextKey } from './data/legacy-files-view';
 import { LegacyFileOrganizationsComponent } from './pages/legacy-file-organizations.component';
+import { LegacyFilesUnownedComponent } from './pages/legacy-files-unowned.component';
 
 class CatalogoEspanol implements TranslateLoader {
   getTranslation(): Observable<TranslationObject> {
@@ -33,8 +35,8 @@ class CatalogoEspanol implements TranslateLoader {
   }
 }
 
-const LLAVE_CRUDA = /\b(olf|lfo|nav|common|orgd)\.[a-zA-Z.]+/;
-const ORG = { id: 'org-1', businessName: 'Colegio Andino' } as PlatformOrgDetail;
+const LLAVE_CRUDA = /\b(olf|lfo|lfu|nav|common|orgd)\.[a-zA-Z.]+/;
+const ORG = organizationLegacyScope('org-1', 'Colegio Andino');
 const INVENTARIO = '/platform/organizations/org-1/legacy-files';
 const TRASLADO = '/platform/organizations/org-1/legacy-files/migration';
 const S3 = 'https://arkdia.s3.amazonaws.com';
@@ -86,7 +88,7 @@ describe('Archivos en AWS', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [OrgLegacyFilesTabComponent, LegacyFileOrganizationsComponent],
+      imports: [OrgLegacyFilesTabComponent, LegacyFileOrganizationsComponent, LegacyFilesUnownedComponent],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -122,7 +124,7 @@ describe('Archivos en AWS', () => {
     ) => {
       conPermisos(permisos);
       const fixture = TestBed.createComponent(OrgLegacyFilesTabComponent);
-      fixture.componentRef.setInput('org', ORG);
+      fixture.componentRef.setInput('scope', ORG);
       fixture.detectChanges();
       http.expectOne(INVENTARIO).flush(files);
       http.expectOne(TRASLADO).flush(job);
@@ -242,7 +244,7 @@ describe('Archivos en AWS', () => {
       await asentar(fixture);
       http.expectOne(TRASLADO).flush(traslado());
       await asentar(fixture);
-      expect(error).toHaveBeenCalledWith('Esta organización ya tiene un traslado en curso.');
+      expect(error).toHaveBeenCalledWith('Ya hay un traslado en curso.');
       expect(texto(host)).toContain('En curso');
     });
 
@@ -284,6 +286,7 @@ describe('Archivos en AWS', () => {
         { organizationId: 'c3', businessName: null, records: 3 },
       ],
       records: 55,
+      unowned: { records: 0, movable: 0, collections: [] },
     };
 
     const montar = async () => {
@@ -322,6 +325,96 @@ describe('Archivos en AWS', () => {
         queryParams: { tab: 'legacyFiles' },
       });
     });
+  });
+
+  describe('sin organización', () => {
+    const SUELTOS = '/platform/legacy-files/unowned';
+    const SUELTOS_TRASLADO = '/platform/legacy-files/unowned/migration';
+
+    it('la lista cuenta lo que no tiene dueño, dice qué se puede pasar y lleva a su página', async () => {
+      conPermisos(['platform:platform']);
+      const fixture = TestBed.createComponent(LegacyFileOrganizationsComponent);
+      fixture.detectChanges();
+      http.expectOne('/platform/legacy-files/organizations').flush({
+        organizations: [],
+        records: 0,
+        unowned: {
+          records: 9,
+          movable: 7,
+          collections: [
+            { collection: 'users', records: 7, movable: true },
+            { collection: 'signers', records: 2, movable: false },
+          ],
+        },
+      } satisfies LegacyFileOrganizations);
+      await asentar(fixture);
+      const host = fixture.nativeElement as HTMLElement;
+      const cuerpo = texto(host);
+      expect(cuerpo).toContain('Sin organización');
+      expect(cuerpo).toContain('Usuarios');
+      expect(cuerpo).toContain('se pueden pasar a la carpeta de cada usuario');
+      expect(cuerpo).toContain('Firmantes');
+      expect(cuerpo).toContain('se quedan en AWS: no tienen organización');
+      expect(cuerpo).toContain('Ninguna organización tiene archivos en AWS');
+      expect(cuerpo).not.toMatch(LLAVE_CRUDA);
+      const abrir = [...host.querySelectorAll('a')].find((a) => texto(a) === 'Ver y pasar a GCP');
+      expect(abrir?.getAttribute('href')).toBe('/plataforma/archivos-aws/sin-organizacion');
+    });
+
+    it('si nada sin dueño se puede pasar no ofrece entrar', async () => {
+      conPermisos(['platform:platform']);
+      const fixture = TestBed.createComponent(LegacyFileOrganizationsComponent);
+      fixture.detectChanges();
+      http.expectOne('/platform/legacy-files/organizations').flush({
+        organizations: [],
+        records: 0,
+        unowned: { records: 2, movable: 0, collections: [{ collection: 'signers', records: 2, movable: false }] },
+      } satisfies LegacyFileOrganizations);
+      await asentar(fixture);
+      const host = fixture.nativeElement as HTMLElement;
+      expect([...host.querySelectorAll('a')].some((a) => texto(a) === 'Ver y pasar a GCP')).toBe(false);
+    });
+
+    it('la página usa sus propias rutas, sus textos y su nombre en los diálogos', async () => {
+      conPermisos(['platform:platform:manage']);
+      const fixture = TestBed.createComponent(LegacyFilesUnownedComponent);
+      fixture.detectChanges();
+      const resumen: LegacyFilesSummary = {
+        organizationId: '000000000000000000000000',
+        files: 3,
+        references: 4,
+        byKind: [{ kind: 'profiles', files: 3, references: 4 }],
+        byBucket: [{ name: 'arkdia', count: 3 }],
+        byCollection: [{ name: 'users', count: 4 }],
+      };
+      http.expectOne(SUELTOS).flush(resumen);
+      http.expectOne(SUELTOS_TRASLADO).flush(null);
+      await asentar(fixture);
+      const host = fixture.nativeElement as HTMLElement;
+      const cuerpo = texto(host);
+      expect(cuerpo).toContain('Archivos en AWS sin organización');
+      expect(cuerpo).toContain('Fotos de perfil');
+      expect(cuerpo).toContain('van a la carpeta de cada usuario');
+      expect(cuerpo).not.toMatch(LLAVE_CRUDA);
+      const dialogo = vi.spyOn(TestBed.inject(DialogService), 'confirm').mockResolvedValue(true);
+      boton(host, 'Pasar a GCP')!.click();
+      await asentar(fixture);
+      expect(dialogo.mock.calls[0][0].params).toEqual({ name: 'los usuarios sin organización' });
+      expect(dialogo.mock.calls[0][0].warnings?.[0]).toContain('foto rota');
+      const post = http.expectOne(SUELTOS_TRASLADO);
+      expect(post.request.method).toBe('POST');
+      post.flush(traslado({ organizationId: '000000000000000000000000', state: 'planning', files: 0, references: 0 }));
+      await asentar(fixture);
+      expect(texto(host)).toContain('Buscando los usuarios sin organización');
+    });
+  });
+
+  it('textos propios del ámbito sin organización y rótulos de colecciones', () => {
+    expect(scopedTextKey('unowned', 'olf.lead')).toBe('olf.unowned.lead');
+    expect(scopedTextKey('organization', 'olf.lead')).toBe('olf.lead');
+    expect(scopedTextKey('unowned', 'olf.job.band')).toBe('olf.job.band');
+    expect(collectionLabelKey('request-real-state')).toBe('lfo.collection.realEstateRequests');
+    expect(collectionLabelKey('otra')).toBeNull();
   });
 
   it('nombres de archivo legibles y tipos con rótulo propio', () => {

@@ -26,7 +26,7 @@ import { ProgressBarComponent } from '../../../../shared/ui/progress-bar.compone
 import { SectionLoaderComponent } from '../../../../shared/ui/section-loader.component';
 import { StatBandComponent, type StatCell } from '../../../../shared/ui/stat-band.component';
 import { LegacyFilesApi } from '../../data/legacy-files.api';
-import type { FileMigrationView, OrganizationLegacyFiles } from '../../data/legacy-files.models';
+import type { FileMigrationView, LegacyFilesScope, LegacyFilesSummary } from '../../data/legacy-files.models';
 import {
   actionErrorKey,
   canResume,
@@ -37,8 +37,8 @@ import {
   fileNameOfUrl,
   isRunningJob,
   kindLabelKey,
+  scopedTextKey,
 } from '../../data/legacy-files-view';
-import type { PlatformOrgDetail } from '../../data/organizations.models';
 
 export const LEGACY_POLL_MS = 5000;
 
@@ -73,7 +73,7 @@ const FAILURE_COLUMNS: readonly DataColumn[] = [
       </div>
     } @else if (inventory(); as files) {
       <div class="olf">
-        <p class="dba-meta olf__lead">{{ 'olf.lead' | translate }}</p>
+        <p class="dba-meta olf__lead">{{ scoped('olf.lead') | translate }}</p>
 
         <section class="olf__card">
           <header class="olf__head">
@@ -88,7 +88,7 @@ const FAILURE_COLUMNS: readonly DataColumn[] = [
             }
           </header>
           @if (files.files === 0) {
-            <dba-empty-state titleKey="olf.inventory.emptyTitle" leadKey="olf.inventory.emptyLead" />
+            <dba-empty-state titleKey="olf.inventory.emptyTitle" [leadKey]="scoped('olf.inventory.emptyLead')" />
           } @else {
             <db-stat-band [label]="'olf.inventory.title' | translate" [cells]="inventoryCells()" />
             <h3 class="dba-eyebrow">{{ 'olf.inventory.byKind' | translate }}</h3>
@@ -131,7 +131,7 @@ const FAILURE_COLUMNS: readonly DataColumn[] = [
             </header>
 
             @if (current.state === 'planning') {
-              <db-section-loader [label]="'olf.job.planning' | translate" />
+              <db-section-loader [label]="scoped('olf.job.planning') | translate" />
             } @else {
               <dba-progress-bar
                 [label]="(current.mode === 'revert' ? 'olf.job.progressRevert' : 'olf.job.progressCopy') | translate"
@@ -269,7 +269,7 @@ const FAILURE_COLUMNS: readonly DataColumn[] = [
   `,
 })
 export class OrgLegacyFilesTabComponent {
-  readonly org = input.required<PlatformOrgDetail>();
+  readonly scope = input.required<LegacyFilesScope>();
 
   private readonly api = inject(LegacyFilesApi);
   private readonly auth = inject(AuthStore);
@@ -284,7 +284,7 @@ export class OrgLegacyFilesTabComponent {
   protected readonly loading = signal(true);
   protected readonly error = signal(false);
   protected readonly working = signal(false);
-  protected readonly inventory = signal<OrganizationLegacyFiles | null>(null);
+  protected readonly inventory = signal<LegacyFilesSummary | null>(null);
   protected readonly job = signal<FileMigrationView | null>(null);
 
   protected readonly canManage = computed(() => this.auth.canManage('platform'));
@@ -378,13 +378,17 @@ export class OrgLegacyFilesTabComponent {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.stopPolling());
     effect(() => {
-      const id = this.org().id;
-      untracked(() => void this.load(id));
+      const scope = this.scope();
+      untracked(() => void this.load(scope));
     });
   }
 
   protected reload(): void {
-    void this.load(this.org().id);
+    void this.load(this.scope());
+  }
+
+  protected scoped(key: string): string {
+    return scopedTextKey(this.scope().kind, key);
   }
 
   protected kindLabel(kind: string): string {
@@ -405,11 +409,11 @@ export class OrgLegacyFilesTabComponent {
       icon: 'uploadCloud',
       title: 'olf.confirm.startTitle',
       message: 'olf.confirm.startMessage',
-      params: { name: this.org().businessName },
+      params: { name: this.scope().name },
       confirmLabel: 'olf.action.start',
-      warnings: [this.text('olf.confirm.startWarning')],
+      warnings: [this.text(this.scoped('olf.confirm.startWarning'))],
     });
-    if (confirmed) await this.act(this.api.start(this.org().id), 'olf.done.started');
+    if (confirmed) await this.act(this.api.start(this.scope()), 'olf.done.started');
   }
 
   protected async cancel(): Promise<void> {
@@ -418,15 +422,15 @@ export class OrgLegacyFilesTabComponent {
       icon: 'triangleAlert',
       title: 'olf.confirm.cancelTitle',
       message: 'olf.confirm.cancelMessage',
-      params: { name: this.org().businessName },
+      params: { name: this.scope().name },
       confirmLabel: 'olf.action.cancelConfirm',
       cancelLabel: 'olf.action.keep',
     });
-    if (confirmed) await this.act(this.api.cancel(this.org().id), 'olf.done.cancelled');
+    if (confirmed) await this.act(this.api.cancel(this.scope()), 'olf.done.cancelled');
   }
 
   protected async retry(doneKey: string): Promise<void> {
-    await this.act(this.api.retry(this.org().id), doneKey);
+    await this.act(this.api.retry(this.scope()), doneKey);
   }
 
   protected async revert(): Promise<void> {
@@ -435,11 +439,11 @@ export class OrgLegacyFilesTabComponent {
       icon: 'undo',
       title: 'olf.confirm.revertTitle',
       message: 'olf.confirm.revertMessage',
-      params: { name: this.org().businessName },
+      params: { name: this.scope().name },
       confirmLabel: 'olf.action.revert',
       warnings: [this.text('olf.confirm.revertWarning')],
     });
-    if (confirmed) await this.act(this.api.revert(this.org().id), 'olf.done.reverting');
+    if (confirmed) await this.act(this.api.revert(this.scope()), 'olf.done.reverting');
   }
 
   private async act(request: Observable<FileMigrationView>, doneKey: string): Promise<void> {
@@ -456,15 +460,15 @@ export class OrgLegacyFilesTabComponent {
     }
   }
 
-  private async load(id: string): Promise<void> {
+  private async load(scope: LegacyFilesScope): Promise<void> {
     const current = this.latest.start();
     this.stopPolling();
     this.loading.set(true);
     this.error.set(false);
     try {
       const [inventory, job] = await Promise.all([
-        firstValueFrom(this.api.inventory(id)),
-        firstValueFrom(this.api.migration(id)),
+        firstValueFrom(this.api.inventory(scope)),
+        firstValueFrom(this.api.migration(scope)),
       ]);
       if (!current()) return;
       this.inventory.set(inventory);
@@ -483,14 +487,14 @@ export class OrgLegacyFilesTabComponent {
   }
 
   private async poll(): Promise<void> {
-    const id = this.org().id;
+    const scope = this.scope();
     const wasRunning = this.running();
     try {
-      const job = await firstValueFrom(this.api.migration(id, true));
-      if (id !== this.org().id) return;
+      const job = await firstValueFrom(this.api.migration(scope, true));
+      if (scope.base !== this.scope().base) return;
       this.job.set(job);
       if (wasRunning && !this.running()) {
-        this.inventory.set(await firstValueFrom(this.api.inventory(id)));
+        this.inventory.set(await firstValueFrom(this.api.inventory(scope)));
       }
     } catch {
       return this.schedule();
