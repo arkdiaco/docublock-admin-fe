@@ -836,7 +836,7 @@ describe('Operación › Documentos › ficha', () => {
     expect(menusOf(fixture).every(([, actions]) => actions.length === 0)).toBe(true);
   });
 
-  it('reactivar validaciones elige qué se repite, avisa lo que cuesta Registraduría, manda la razón y recarga', async () => {
+  it('reactivar validaciones elige entre biometría y documento, manda la razón y recarga', async () => {
     conPermisos(['platform:operations', 'platform:operations:manage']);
     const base = platformSigner();
     const luis = platformSigner({
@@ -845,7 +845,7 @@ describe('Operación › Documentos › ficha', () => {
       order: 2,
       blocked: true,
       signingAttempts: 3,
-      reactivationScopes: ['biometric', 'document', 'registry'],
+      reactivationScopes: ['biometric', 'document'],
       attempts: {
         ...base.attempts,
         retries: { biometric: { granted: 1, max: 2 }, document: { granted: 0, max: 5 } },
@@ -862,19 +862,18 @@ describe('Operación › Documentos › ficha', () => {
     expect(pills().map((pill) => pill.textContent?.trim())).toEqual([
       'Selfie y Liveness',
       'Documento de identidad',
-      'Registraduría',
       'Todo',
     ]);
-    expect(pills()[3].getAttribute('aria-pressed')).toBe('true');
+    expect(pills()[2].getAttribute('aria-pressed')).toBe('true');
     const text = () => modal.textContent?.replace(/\s+/g, ' ') ?? '';
     for (const part of [
       'Reintentos de la organización: biometría 1 de 2, documento 0 de 5. Reactivar no los gasta.',
-      'Reactivaciones anteriores desde la consola: Selfie y Liveness 1 · Documento de identidad 0 · Registraduría 2',
+      'Reactivaciones anteriores desde la consola: Selfie y Liveness 1 · Documento de identidad 0',
       'Se quita el bloqueo de firma y sus intentos vuelven a cero.',
-      'se gasta una de las 7 consultas que le quedan a la organización',
     ]) {
       expect(text(), part).toContain(part);
     }
+    expect(text()).not.toContain('Registraduría');
     sinLlaves(host);
     const confirmar = () => modal.querySelector<HTMLButtonElement>('.foot__go')!;
     expect(confirmar().disabled).toBe(true);
@@ -911,13 +910,13 @@ describe('Operación › Documentos › ficha', () => {
     expect(ok).toHaveBeenCalledWith('Validaciones reactivadas');
   });
 
-  it('si el core no deja reactivar, dice por qué, cierra el modal y recarga la ficha', async () => {
+  it('reactivar ofrece solo biometría y documento, sin aviso de Registraduría; si el core no deja, dice por qué, cierra el modal y recarga la ficha', async () => {
     conPermisos(['platform:operations', 'platform:operations:manage']);
     const luis = platformSigner({
       identityId: 'i2',
       name: 'Luis Mora',
       order: 2,
-      reactivationScopes: ['biometric', 'registry'],
+      reactivationScopes: ['biometric', 'document'],
     });
     const { fixture, host } = await montar(
       detail({
@@ -933,9 +932,8 @@ describe('Operación › Documentos › ficha', () => {
     const mal = vi.spyOn(TestBed.inject(NotificationService), 'error');
     editar(fixture, 'reactivate', luis);
     const modal = host.querySelector<HTMLElement>('dba-signer-reactivate-form')!;
-    expect(modal.querySelector('.notice')?.textContent).toContain(
-      'A la organización no le quedan consultas a Registraduría',
-    );
+    expect(modal.querySelector('.notice')).toBeNull();
+    expect(modal.textContent).not.toContain('Registraduría');
     escribir(modal, 'pedido del cliente');
     fixture.detectChanges();
     modal.querySelector<HTMLButtonElement>('.foot__go')!.click();
@@ -944,13 +942,15 @@ describe('Operación › Documentos › ficha', () => {
       req = http.expectOne((r) => r.url.endsWith('/signers/i2/reactivate-validations'));
     });
     expect(req.request.body).toEqual({ reason: 'pedido del cliente', scope: 'all' });
-    req.flush({ code: 'VALIDACIONES_AGOTADAS' }, { status: 402, statusText: 'Payment Required' });
+    req.flush({ code: 'FIRMA_RETENIDA' }, { status: 400, statusText: 'Bad Request' });
     await recargar();
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(host.querySelector('dba-signer-reactivate-form')).toBeNull();
     });
-    expect(mal).toHaveBeenCalledWith('A la organización no le quedan consultas a Registraduría.');
+    expect(mal).toHaveBeenCalledWith(
+      'La firma está retenida: espera la aprobación del responsable del documento.',
+    );
   });
 
   it('cambiar características: lo no habilitado no se enciende, el correo va al derecho y lo de la integración no se toca', async () => {

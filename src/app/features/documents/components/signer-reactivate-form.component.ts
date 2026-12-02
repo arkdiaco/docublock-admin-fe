@@ -12,18 +12,9 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { FieldComponent } from '../../../shared/ui/field.component';
 import { FilterPillsComponent, type FilterPill } from '../../../shared/ui/filter-pills.component';
 import { ModalShellComponent } from '../../../shared/ui/modal-shell.component';
-import type {
-  EnabledValidations,
-  PlatformSigner,
-  ReactivationChoice,
-} from '../data/documents.models';
+import type { PlatformSigner, ReactivationChoice } from '../data/documents.models';
 import { reasonReady } from '../data/reason';
-import {
-  reactivationChoicesOf,
-  registryCostOf,
-  scopesOfChoice,
-  type Phrase,
-} from '../data/signer-changes';
+import { reactivationChoicesOf, type Phrase } from '../data/signer-changes';
 
 export interface ReactivationRequest {
   scope: ReactivationChoice;
@@ -63,9 +54,6 @@ export interface ReactivationRequest {
             <span>{{ line.key | translate: line.params }}</span>
           }
         </div>
-        @if (registryCost(); as cost) {
-          <p class="notice" role="note">{{ cost.key | translate: cost.params }}</p>
-        }
         <dba-field
           label="docs.act.reasonLabel"
           placeholder="docs.act.reasonPlaceholder"
@@ -76,13 +64,12 @@ export interface ReactivationRequest {
       </div>
     </db-modal-shell>
   `,
-  styleUrls: ['../../../shared/ui/modal-form.scss', '../../../shared/ui/confirm-notice.scss'],
+  styleUrls: ['../../../shared/ui/modal-form.scss'],
 })
 export class SignerReactivateFormComponent implements OnInit {
   private readonly translate = inject(TranslateService);
 
   readonly signer = input.required<PlatformSigner>();
-  readonly enabled = input.required<EnabledValidations>();
   readonly busy = input(false);
   readonly waiting = input(false);
   readonly submitted = output<ReactivationRequest>();
@@ -126,12 +113,6 @@ export class SignerReactivateFormComponent implements OnInit {
       lines.push({ key: 'docs.react.resets', params: { count: signer.signingAttempts } });
     return lines;
   });
-
-  protected readonly registryCost = computed(() =>
-    scopesOfChoice(this.choice(), this.signer().reactivationScopes).includes('registry')
-      ? registryCostOf(this.enabled().registryCredits)
-      : null,
-  );
 
   protected readonly valid = computed(
     () => this.choices().includes(this.choice()) && reasonReady(this.reason()),
