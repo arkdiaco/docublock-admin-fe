@@ -70,7 +70,7 @@ interface AttemptView {
         } @else {
           @for (item of attempts(); track item.key; let last = $last) {
             <dba-audit-event kind="system" [actor]="item.reason" [meta]="item.meta" [last]="last">
-              <span>{{ item.detail }}</span>
+              {{ item.detail }}
             </dba-audit-event>
           }
         }

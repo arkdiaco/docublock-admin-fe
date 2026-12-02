@@ -3183,21 +3183,21 @@
       "ready": "Ready to apply",
       "outOfSigning": "Document no longer in signing",
       "noReason": "No reason recorded (before the automatic notice)",
-      "attempts": "{{count}} attempt(s) · {{code}}",
+      "attempts": "Attempts: {{count}} · {{code}}",
       "apply": "Apply signature",
       "applyPage": "Apply the ones on this page ({{count}})",
       "applied": "{{name}}’s signature was applied",
       "appliedClosed": "{{name}}’s signature was applied and the document is now signed",
       "stillStuck": "{{name}}’s signature is still not applied: {{reason}}",
-      "allApplied": "{{applied}} signatures were applied",
-      "someFailed": "{{applied}} signatures were applied and {{failed}} are still not applied",
+      "allApplied": "Signatures applied: {{applied}}",
+      "someFailed": "Signatures applied: {{applied}} · still not applied: {{failed}}",
       "one": {
         "title": "Apply {{name}}’s signature",
         "message": "It is applied with the signature, photos and evidence already provided. If the document is complete, it closes and notifies as usual.",
         "confirm": "Apply signature"
       },
       "many": {
-        "title": "Apply {{count}} signatures",
+        "title": "Apply the signatures on this page ({{count}})",
         "message": "They are applied one by one with the existing evidence. Those that fail again stay on the list with their reason.",
         "confirm": "Apply signatures"
       }

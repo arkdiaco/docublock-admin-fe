@@ -140,7 +140,12 @@ interface RowView extends StuckSignatureRow {
               </span>
               <span class="dba-td dba-td--mono">{{ row.approvedText }}</span>
               <span class="dba-td cell">
-                <span class="cell__wrap">{{ row.reasonText }}</span>
+                <span
+                  class="cell__wrap"
+                  [class.cell__wrap--one]="!!row.attemptsText"
+                  [attr.title]="row.reasonText"
+                  >{{ row.reasonText }}</span
+                >
                 @if (row.attemptsText) {
                   <span class="cell__meta">{{ row.attemptsText }}</span>
                 }
@@ -233,9 +238,19 @@ interface RowView extends StuckSignatureRow {
     }
 
     .cell__wrap {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
       font-size: var(--dba-text-cell);
       color: var(--dba-ink);
       overflow-wrap: anywhere;
+    }
+
+    .cell__wrap--one {
+      -webkit-line-clamp: 1;
+      line-clamp: 1;
     }
 
     .cell__meta {

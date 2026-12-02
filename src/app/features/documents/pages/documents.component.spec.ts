@@ -198,7 +198,7 @@ describe('Operación › Documentos › lista', () => {
     const text = host.textContent ?? '';
     expect(text).toContain('Sin motivo registrado (anterior al aviso automático)');
     expect(text).toContain('No se pudo leer el archivo almacenado');
-    expect(text).toContain('2 intento(s) · ALMACENAMIENTO_NO_DISPONIBLE');
+    expect(text).toContain('Intentos: 2 · ALMACENAMIENTO_NO_DISPONIBLE');
     expect(text).toContain('Lista para aplicar');
     expect(text).toContain('Documento fuera de firma');
     expect(text).toContain('Aplicar las de esta página (1)');

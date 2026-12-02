@@ -3183,21 +3183,21 @@
       "ready": "Lista para aplicar",
       "outOfSigning": "Documento fuera de firma",
       "noReason": "Sin motivo registrado (anterior al aviso automático)",
-      "attempts": "{{count}} intento(s) · {{code}}",
+      "attempts": "Intentos: {{count}} · {{code}}",
       "apply": "Aplicar firma",
       "applyPage": "Aplicar las de esta página ({{count}})",
       "applied": "Se aplicó la firma de {{name}}",
       "appliedClosed": "Se aplicó la firma de {{name}} y el documento quedó firmado",
       "stillStuck": "La firma de {{name}} sigue sin aplicarse: {{reason}}",
-      "allApplied": "Se aplicaron {{applied}} firmas",
-      "someFailed": "Se aplicaron {{applied}} firmas y {{failed}} siguen sin aplicarse",
+      "allApplied": "Firmas aplicadas: {{applied}}",
+      "someFailed": "Firmas aplicadas: {{applied}} · siguen sin aplicarse: {{failed}}",
       "one": {
         "title": "Aplicar la firma de {{name}}",
         "message": "Se aplica con la firma, las fotos y la evidencia que ya entregó. Si el documento queda completo, se cierra y se avisa como siempre.",
         "confirm": "Aplicar firma"
       },
       "many": {
-        "title": "Aplicar {{count}} firmas",
+        "title": "Aplicar las firmas de esta página ({{count}})",
         "message": "Se aplican una por una con la evidencia que ya existe. Las que vuelvan a fallar siguen en la lista con su motivo.",
         "confirm": "Aplicar firmas"
       }
