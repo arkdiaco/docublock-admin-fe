@@ -3,7 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
-import { provideTranslateService, TranslateLoader, TranslateService, type TranslationObject } from '@ngx-translate/core';
+import {
+  provideTranslateService,
+  TranslateLoader,
+  TranslateService,
+  type TranslationObject,
+} from '@ngx-translate/core';
 import { MessageService } from 'primeng/api';
 import { of, type Observable } from 'rxjs';
 import es from '../../../../../public/i18n/es.json';
@@ -22,6 +27,7 @@ class CatalogoEspanol implements TranslateLoader {
 const page = (overrides: Partial<PlatformOrgPage> = {}): PlatformOrgPage => ({
   total: 2,
   counts: { total: 2, active: 1, suspended: 0, expired: 1, no_subscription: 0 },
+  kinds: { company: 2, person: 3 },
   items: [
     {
       id: 'org-1',
@@ -65,7 +71,10 @@ describe('OrganizationsComponent', () => {
         provideHttpClientTesting(),
         provideRouter([]),
         MessageService,
-        provideTranslateService({ loader: { provide: TranslateLoader, useClass: CatalogoEspanol }, fallbackLang: 'es' }),
+        provideTranslateService({
+          loader: { provide: TranslateLoader, useClass: CatalogoEspanol },
+          fallbackLang: 'es',
+        }),
         { provide: API_BASE_URL, useValue: 'http://api.test/api/core' },
       ],
     }).compileComponents();
@@ -93,23 +102,95 @@ describe('OrganizationsComponent', () => {
     expect(host.querySelector('.usage__value')?.textContent?.trim()).toBe('190 / 200');
     expect(host.querySelector('.st--active')?.textContent).toContain('Activa');
     expect(host.querySelector('.orgs__warn')).not.toBeNull();
-    const pills = [...host.querySelectorAll('.pill')].map((p) => p.textContent?.replace(/\s+/g, ' ').trim());
+    const pills = [...host.querySelectorAll('.pill')].map((p) =>
+      p.textContent?.replace(/\s+/g, ' ').trim(),
+    );
     expect(pills[0]).toContain('Todas');
     expect(pills[1]).toContain('Activa');
     expect(host.querySelector('.tbl__range')?.textContent).toContain('1–2 de 2');
     expect(host.textContent).not.toMatch(/\b(orgs|org|nav|common|tbl)\.[a-zA-Z]/);
   });
 
+  it('separa empresas y personas en pestañas con su total; arranca en empresas', async () => {
+    const { req, host } = await montar();
+    expect(req.request.params.get('kind')).toBe('company');
+    const tabs = [...host.querySelectorAll('db-underline-tabs .tab')].map(
+      (t) =>
+        `${t.querySelector('.tab__label')?.textContent?.trim()} ${t.querySelector('.tab__count')?.textContent?.trim()}`,
+    );
+    expect(tabs).toEqual(['Empresas 2', 'Personas 3']);
+    expect(host.querySelector('db-underline-tabs .tab--on')?.textContent).toContain('Empresas');
+  });
+
+  it('cambiar de pestaña conserva la búsqueda y el estado, vuelve a la primera página y lo deja en la dirección', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const { fixture, host } = await montar();
+      const input = host.querySelector<HTMLInputElement>('.orgs__input')!;
+      input.value = 'ana';
+      input.dispatchEvent(new Event('input'));
+      await vi.advanceTimersByTimeAsync(1000);
+      http
+        .expectOne((r) => r.url === '/platform/organizations' && r.params.get('search') === 'ana')
+        .flush(page());
+      await fixture.whenStable();
+      fixture.detectChanges();
+      host.querySelectorAll<HTMLButtonElement>('.pill')[1].click();
+      http
+        .expectOne((r) => r.url === '/platform/organizations' && r.params.get('state') === 'active')
+        .flush(page());
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const ir = vi.spyOn(TestBed.inject(Router), 'navigate');
+      host.querySelectorAll<HTMLButtonElement>('db-underline-tabs .tab')[1].click();
+      const req = http.expectOne(
+        (r) => r.url === '/platform/organizations' && r.params.get('kind') === 'person',
+      );
+      expect(req.request.params.get('search')).toBe('ana');
+      expect(req.request.params.get('state')).toBe('active');
+      expect(req.request.params.get('page')).toBe('1');
+      req.flush(
+        page({ counts: { total: 3, active: 3, suspended: 0, expired: 0, no_subscription: 0 } }),
+      );
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(host.querySelector('db-underline-tabs .tab--on')?.textContent).toContain('Personas');
+      expect(ir).toHaveBeenCalledWith(
+        [],
+        expect.objectContaining({ queryParams: { tipo: 'personas' } }),
+      );
+      host.querySelector<HTMLButtonElement>('[dba-button]')!.click();
+      const csv = http.expectOne((r) => r.url === '/platform/organizations/export.csv');
+      expect(csv.request.params.get('kind')).toBe('person');
+      csv.flush(new Blob(['x'], { type: 'text/csv' }));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('la dirección con tipo=personas abre la pestaña de personas', async () => {
+    await TestBed.inject(Router).navigateByUrl('/?tipo=personas');
+    const fixture = TestBed.createComponent(OrganizationsComponent);
+    fixture.detectChanges();
+    const req = http.expectOne((r) => r.url === '/platform/organizations');
+    expect(req.request.params.get('kind')).toBe('person');
+    req.flush(page());
+  });
+
   it('la fila vencida muestra su propio rótulo', async () => {
     const { host } = await montar();
-    const estados = [...host.querySelectorAll('.orgs__state .st')].map((s) => s.textContent?.trim());
+    const estados = [...host.querySelectorAll('.orgs__state .st')].map((s) =>
+      s.textContent?.trim(),
+    );
     expect(estados).toEqual(['Activa', 'Vencida']);
   });
 
   it('elegir un estado recarga pidiendo ese filtro desde la primera página', async () => {
     const { fixture, host } = await montar();
     host.querySelectorAll<HTMLButtonElement>('.pill')[1].click();
-    const req = http.expectOne((r) => r.url === '/platform/organizations' && r.params.get('state') === 'active');
+    const req = http.expectOne(
+      (r) => r.url === '/platform/organizations' && r.params.get('state') === 'active',
+    );
     expect(req.request.params.get('page')).toBe('1');
     req.flush(page({ total: 1, items: [page().items[0]] }));
     await fixture.whenStable();
@@ -138,9 +219,15 @@ describe('OrganizationsComponent', () => {
   it('sin resultados muestra el estado vacío honesto', async () => {
     const fixture = TestBed.createComponent(OrganizationsComponent);
     fixture.detectChanges();
-    http.expectOne((r) => r.url === '/platform/organizations').flush(
-      page({ total: 0, items: [], counts: { total: 0, active: 0, suspended: 0, expired: 0, no_subscription: 0 } }),
-    );
+    http
+      .expectOne((r) => r.url === '/platform/organizations')
+      .flush(
+        page({
+          total: 0,
+          items: [],
+          counts: { total: 0, active: 0, suspended: 0, expired: 0, no_subscription: 0 },
+        }),
+      );
     await fixture.whenStable();
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
@@ -163,7 +250,14 @@ describe('OrganizationsComponent', () => {
 
   const perfil = (permisos: string[]) =>
     TestBed.inject(AuthStore).setProfile({
-      user: { id: 'x', names: 'Marta', surNames: 'Vidal', email: 'm@d.co', identification: '', imageProfile: null },
+      user: {
+        id: 'x',
+        names: 'Marta',
+        surNames: 'Vidal',
+        email: 'm@d.co',
+        identification: '',
+        imageProfile: null,
+      },
       platformStaff: true,
       platformPermissions: permisos,
     });
@@ -171,13 +265,20 @@ describe('OrganizationsComponent', () => {
   it('sin clients:manage no se ofrece crear organización', async () => {
     perfil(['platform:clients']);
     const { host } = await montar();
-    expect([...host.querySelectorAll('button[dba-button]')].some((b) => b.textContent?.includes('Crear organización'))).toBe(
-      false,
-    );
+    expect(
+      [...host.querySelectorAll('button[dba-button]')].some((b) =>
+        b.textContent?.includes('Crear organización'),
+      ),
+    ).toBe(false);
   });
 
   it('crear manda el alta con el primer administrador y abre la ficha nueva', async () => {
-    perfil(['platform:clients', 'platform:clients:manage', 'platform:commercial', 'platform:commercial:manage']);
+    perfil([
+      'platform:clients',
+      'platform:clients:manage',
+      'platform:commercial',
+      'platform:commercial:manage',
+    ]);
     const { fixture, host } = await montar();
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     [...host.querySelectorAll<HTMLButtonElement>('button[dba-button]')]
@@ -186,7 +287,8 @@ describe('OrganizationsComponent', () => {
     fixture.detectChanges();
     http.expectOne('/catalogs/countries').flush([{ id: 'co', name: 'Colombia' }]);
     http.expectOne((r) => r.url === '/platform/resellers').flush({ items: [] });
-    const form = fixture.debugElement.query(By.directive(OrgCreateFormComponent)).componentInstance as unknown as {
+    const form = fixture.debugElement.query(By.directive(OrgCreateFormComponent))
+      .componentInstance as unknown as {
       submitted: { emit: (v: unknown) => void };
     };
     const body = {
@@ -221,7 +323,10 @@ describe('OrganizationsComponent', () => {
     const { fixture } = await montar();
     http.expectOne('/catalogs/countries').flush([]);
     expect(fixture.debugElement.query(By.directive(OrgCreateFormComponent))).not.toBeNull();
-    expect(navegar).toHaveBeenCalledWith([], expect.objectContaining({ queryParams: { nueva: null }, replaceUrl: true }));
+    expect(navegar).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: { nueva: null }, replaceUrl: true }),
+    );
   });
 
   it('con ?nueva=1 pero sin clients:manage no abre nada', async () => {

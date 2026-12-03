@@ -26,10 +26,15 @@ export interface PlatformStateCounts {
   no_subscription: number;
 }
 
+export type PlatformOrgKind = 'company' | 'person';
+
+export type PlatformKindCounts = Record<PlatformOrgKind, number>;
+
 export interface PlatformOrgPage {
   total: number;
   items: PlatformOrgRow[];
   counts: PlatformStateCounts;
+  kinds: PlatformKindCounts;
 }
 
 export interface PlatformOrgQuery {
@@ -39,6 +44,7 @@ export interface PlatformOrgQuery {
   state?: PlatformOrgState;
   countryId?: string;
   reseller?: boolean;
+  kind?: PlatformOrgKind;
 }
 
 export interface PlatformOrgDetail {

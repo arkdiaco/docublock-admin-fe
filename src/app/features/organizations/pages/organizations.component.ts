@@ -23,12 +23,23 @@ import { OrgFlagComponent } from '../../../shared/ui/org-flag.component';
 import { OrgStateComponent } from '../../../shared/ui/org-state.component';
 import { UsageMeterComponent } from '../../../shared/ui/usage-meter.component';
 import { SectionLoaderComponent } from '../../../shared/ui/section-loader.component';
+import {
+  UnderlineTabsComponent,
+  type UnderlineTab,
+} from '../../../shared/ui/underline-tabs.component';
 import { AuthStore } from '../../../core/auth/auth.store';
 import { NotificationService } from '../../../core/ui/notification.service';
 import { errorCodeOf } from '../../../shared/http/error-code';
 import { OrgCreateFormComponent } from '../components/org-create-form.component';
 import { OrganizationsApi } from '../data/organizations.api';
-import type { CreateOrganizationBody, PlatformOrgRow, PlatformOrgState, PlatformStateCounts } from '../data/organizations.models';
+import type {
+  CreateOrganizationBody,
+  PlatformKindCounts,
+  PlatformOrgKind,
+  PlatformOrgRow,
+  PlatformOrgState,
+  PlatformStateCounts,
+} from '../data/organizations.models';
 import { orgStateView } from '../data/platform-org-state';
 import { initialsOf } from '../../../shared/domain/initials';
 import { safeDate } from '../../../shared/i18n/safe-date';
@@ -61,6 +72,10 @@ interface RowView extends PlatformOrgRow {
   validity: string;
 }
 
+const KINDS: readonly PlatformOrgKind[] = ['company', 'person'];
+const KIND_PARAM = 'tipo';
+const KIND_SLUG = { person: 'personas' } as const;
+
 const CREATE_ERRORS = [
   'NIT_EN_USO',
   'TRIBUTARY_NUMBER_INVALID',
@@ -78,6 +93,7 @@ const CREATE_ERRORS = [
     IconComponent,
     DataTableComponent,
     FilterPillsComponent,
+    UnderlineTabsComponent,
     OrgStateComponent,
     EmptyStateComponent,
     SectionLoaderComponent,
@@ -91,10 +107,18 @@ const CREATE_ERRORS = [
       <header class="orgs__head">
         <div class="orgs__title">
           <h1 class="dba-page">{{ 'nav.organizations' | translate }}</h1>
-          <span class="dba-meta orgs__total">{{ 'orgs.count' | translate: { total: counts().total } }}</span>
+          <span class="dba-meta orgs__total">{{
+            'orgs.count' | translate: { total: counts().total }
+          }}</span>
         </div>
         <div class="orgs__actions">
-          <button dba-button variant="secondary" [busy]="exporting.busy()" [disabled]="loading() || rows().length === 0" (click)="exportCsv()">
+          <button
+            dba-button
+            variant="secondary"
+            [busy]="exporting.busy()"
+            [disabled]="loading() || rows().length === 0"
+            (click)="exportCsv()"
+          >
             <db-icon name="download" [size]="15" />
             {{ 'orgs.csv' | translate }}
           </button>
@@ -108,8 +132,20 @@ const CREATE_ERRORS = [
       </header>
 
       @if (creating()) {
-        <dba-org-create-form [labels]="createLabels()" [busy]="saving()" (submitted)="create($event)" (dismissed)="creating.set(false)" />
+        <dba-org-create-form
+          [labels]="createLabels()"
+          [busy]="saving()"
+          (submitted)="create($event)"
+          (dismissed)="creating.set(false)"
+        />
       }
+
+      <db-underline-tabs
+        [tabs]="kindTabs()"
+        [active]="kind()"
+        [label]="'orgs.kindLabel' | translate"
+        (picked)="pickKind($event)"
+      />
 
       <div class="orgs__tools">
         <label class="orgs__search">
@@ -123,7 +159,11 @@ const CREATE_ERRORS = [
             (input)="onSearch($event)"
           />
         </label>
-        <db-filter-pills [pills]="pills()" [active]="state() || 'all'" (activeChange)="pickState($event)" />
+        <db-filter-pills
+          [pills]="pills()"
+          [active]="state() || 'all'"
+          (activeChange)="pickState($event)"
+        />
       </div>
 
       @if (loading()) {
@@ -131,7 +171,9 @@ const CREATE_ERRORS = [
       } @else if (error()) {
         <div class="orgs__panel">
           <dba-empty-state titleKey="orgs.errorTitle" leadKey="orgs.errorLead" />
-          <button dba-button variant="secondary" (click)="reload()">{{ 'common.retry' | translate }}</button>
+          <button dba-button variant="secondary" (click)="reload()">
+            {{ 'common.retry' | translate }}
+          </button>
         </div>
       } @else if (rows().length === 0) {
         <div class="orgs__panel">
@@ -166,17 +208,31 @@ const CREATE_ERRORS = [
               </div>
               <span class="dba-td orgs__country">{{ row.countryName || '—' }}</span>
               <span class="dba-td orgs__plan">
-                <span class="orgs__planName">{{ row.plan?.name || ('orgs.noPlan' | translate) }}</span>
+                <span class="orgs__planName">{{
+                  row.plan?.name || ('orgs.noPlan' | translate)
+                }}</span>
                 @if (row.validity) {
                   <span class="orgs__validity">{{ row.validity }}</span>
                 }
               </span>
-              <dba-usage-meter class="dba-td" [used]="row.documents.used" [limit]="row.documents.limit" />
+              <dba-usage-meter
+                class="dba-td"
+                [used]="row.documents.used"
+                [limit]="row.documents.limit"
+              />
               <code class="dba-td dba-td--end orgs__members">{{ row.members }}</code>
               <span class="dba-td orgs__state">
-                <dba-org-state [state]="row.stateFamily" [labelKey]="row.stateLabel" variant="inline" />
+                <dba-org-state
+                  [state]="row.stateFamily"
+                  [labelKey]="row.stateLabel"
+                  variant="inline"
+                />
                 @if (row.warning) {
-                  <span class="orgs__warn" [title]="'orgs.warning' | translate" aria-hidden="true"></span>
+                  <span
+                    class="orgs__warn"
+                    [title]="'orgs.warning' | translate"
+                    aria-hidden="true"
+                  ></span>
                 }
               </span>
               <db-icon class="dba-td dba-td--end org-chevron" name="chevronRight" [size]="15" />
@@ -340,7 +396,6 @@ const CREATE_ERRORS = [
       color: var(--dba-text-muted);
     }
 
-
     .orgs__members {
       font-family: var(--dba-font-mono);
       font-size: var(--dba-text-small);
@@ -393,6 +448,8 @@ export class OrganizationsComponent {
   protected readonly rows = signal<RowView[]>([]);
   protected readonly total = signal(0);
   protected readonly counts = signal<PlatformStateCounts>(EMPTY_COUNTS);
+  protected readonly kinds = signal<PlatformKindCounts>({ company: 0, person: 0 });
+  protected readonly kind = signal<PlatformOrgKind>('company');
   protected readonly page = signal(1);
   protected readonly state = signal<PlatformOrgState | ''>('');
   protected readonly searchDraft = signal('');
@@ -406,11 +463,22 @@ export class OrganizationsComponent {
   }));
 
   private search = '';
+  private readonly route = inject(ActivatedRoute);
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / LIMIT)));
-  protected readonly from = computed(() => (this.total() === 0 ? 0 : (this.page() - 1) * LIMIT + 1));
+  protected readonly from = computed(() =>
+    this.total() === 0 ? 0 : (this.page() - 1) * LIMIT + 1,
+  );
   protected readonly to = computed(() => Math.min(this.total(), this.page() * LIMIT));
+
+  protected readonly kindTabs = computed<UnderlineTab[]>(() =>
+    KINDS.map((kind) => ({
+      key: kind,
+      label: this.t(`orgs.kind.${kind}`),
+      count: this.kinds()[kind],
+    })),
+  );
 
   protected readonly pills = computed<FilterPill[]>(() => {
     const c = this.counts();
@@ -427,10 +495,16 @@ export class OrganizationsComponent {
     inject(DestroyRef).onDestroy(() => {
       if (this.timer) clearTimeout(this.timer);
     });
-    const route = inject(ActivatedRoute);
+    const route = this.route;
+    if (route.snapshot.queryParamMap.get(KIND_PARAM) === KIND_SLUG.person) this.kind.set('person');
     if (route.snapshot.queryParamMap.get('nueva') === '1') {
       if (this.canManage()) this.creating.set(true);
-      void this.router.navigate([], { relativeTo: route, queryParams: { nueva: null }, queryParamsHandling: 'merge', replaceUrl: true });
+      void this.router.navigate([], {
+        relativeTo: route,
+        queryParams: { nueva: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
     }
     void this.reload();
   }
@@ -451,6 +525,20 @@ export class OrganizationsComponent {
     void this.reload();
   }
 
+  protected pickKind(key: string): void {
+    const kind = KINDS.find((option) => option === key);
+    if (!kind || kind === this.kind()) return;
+    this.kind.set(kind);
+    this.page.set(1);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { [KIND_PARAM]: kind === 'person' ? KIND_SLUG.person : null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    void this.reload();
+  }
+
   protected goPage(page: number): void {
     this.page.set(page);
     void this.reload();
@@ -466,7 +554,9 @@ export class OrganizationsComponent {
       const created = await firstValueFrom(this.api.create(body));
       this.creating.set(false);
       if (created.invitation) {
-        this.notify.success(this.t('orgCreate.done', { name: created.businessName, email: created.invitation.email }));
+        this.notify.success(
+          this.t('orgCreate.done', { name: created.businessName, email: created.invitation.email }),
+        );
       } else {
         this.notify.info(this.t('orgCreate.doneNoInvite', { name: created.businessName }));
       }
@@ -486,7 +576,11 @@ export class OrganizationsComponent {
 
   protected exportCsv(): void {
     void this.exporting.run(
-      this.api.exportCsv({ search: this.search || undefined, state: this.state() || undefined }),
+      this.api.exportCsv({
+        search: this.search || undefined,
+        state: this.state() || undefined,
+        kind: this.kind(),
+      }),
     );
   }
 
@@ -501,11 +595,13 @@ export class OrganizationsComponent {
           limit: LIMIT,
           search: this.search || undefined,
           state: this.state() || undefined,
+          kind: this.kind(),
         }),
       );
       if (!current()) return;
       this.total.set(result.total);
       this.counts.set(result.counts);
+      if (result.kinds) this.kinds.set(result.kinds);
       this.rows.set(result.items.map((row) => this.toView(row)));
     } catch {
       if (!current()) return;

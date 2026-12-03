@@ -320,6 +320,11 @@
       "country": "País",
       "documents": "Documentos",
       "members": "Miembros"
+    },
+    "kindLabel": "Tipo de organización",
+    "kind": {
+      "company": "Empresas",
+      "person": "Personas"
     }
   },
   "orgd": {
