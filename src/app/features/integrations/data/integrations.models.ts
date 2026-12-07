@@ -9,6 +9,7 @@ export const DELIVERY_EVENTS = [
   'document.fully_signed',
   'document.cancelled',
   'document.rejected',
+  'document.evidence_rejected',
   'document.lapsed',
   'document.anchored',
   'document.endorsement_requested',
