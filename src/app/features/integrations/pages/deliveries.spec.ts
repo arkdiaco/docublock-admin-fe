@@ -80,6 +80,15 @@ describe('Integraciones: entregas', () => {
     http.verify();
   });
 
+  it('el rechazo de evidencia aparece en la lista y se puede elegir en el filtro de evento', async () => {
+    const fila: DeliveryRow = { ...FILA, id: 'd2', event: 'signer.evidence_rejected', contract: 'v2' };
+    const { fixture, root, http } = await montar(['platform:operations'], [fila]);
+    expect(root.textContent).toContain('signer.evidence_rejected');
+    const pagina = fixture.componentInstance as unknown as { eventOptions: () => { id: string }[] };
+    expect(pagina.eventOptions().map((o) => o.id)).toContain('signer.evidence_rejected');
+    http.verify();
+  });
+
   it('pide la primera página con el límite y sin filtros', async () => {
     const http = await configurar();
     conPermisos(['platform:operations']);

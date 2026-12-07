@@ -53,6 +53,7 @@ import {
   type ReactivationRequest,
 } from '../components/signer-reactivate-form.component';
 import { SignerRemoveFormComponent } from '../components/signer-remove-form.component';
+import { DocumentReopenFormComponent } from '../components/document-reopen-form.component';
 import { TurnFixFormComponent } from '../components/turn-fix-form.component';
 import {
   VersionFileFormComponent,
@@ -70,6 +71,7 @@ import type {
   TraceEvent,
   TurnNotice,
 } from '../data/documents.models';
+import { canReopen, reopenReportOf } from '../data/document-reopen';
 import { currentVersionId, documentActionsOf, statusViewOf } from '../data/document-view';
 import type { Phrase } from '../data/signer-changes';
 import { REASON_MIN } from '../data/reason';
@@ -87,7 +89,14 @@ import { safeDate } from '../../../shared/i18n/safe-date';
 
 const TAB_KEYS = ['summary', 'signers', 'versions', 'trace'] as const;
 
-const MENU_KEYS: readonly string[] = ['finalize', 'cancel', 'regenerate', 'register', 'fixTurn'];
+const MENU_KEYS: readonly string[] = [
+  'reopen',
+  'finalize',
+  'cancel',
+  'regenerate',
+  'register',
+  'fixTurn',
+];
 
 const REVOKE_AFTER_MS = 60_000;
 
@@ -128,6 +137,7 @@ const REASON: DialogReason = {
     SignerReactivateFormComponent,
     SignerRemoveFormComponent,
     TurnFixFormComponent,
+    DocumentReopenFormComponent,
     VersionFileFormComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -307,6 +317,15 @@ const REASON: DialogReason = {
           (dismissed)="closeReplace()"
         />
       }
+      @if (reopening()) {
+        <dba-document-reopen-form
+          [document]="doc"
+          [busy]="pending.key() === 'reopen'"
+          [waiting]="waitingFor('reopen')"
+          (submitted)="reopen($event)"
+          (dismissed)="closeReopen()"
+        />
+      }
       @if (fixingTurn() && doc.turn.fix; as fix) {
         <dba-turn-fix-form
           [document]="doc"
@@ -379,6 +398,7 @@ export class DocumentDetailComponent {
   protected readonly rawSubtitle = signal('');
   protected readonly editing = signal<SignerEdit | null>(null);
   protected readonly fixingTurn = signal(false);
+  protected readonly reopening = signal(false);
   protected readonly replacing = signal<DocumentVersion | null>(null);
   protected readonly currentVersion = computed(() => {
     const versions = this.detail()?.versions ?? [];
@@ -418,6 +438,7 @@ export class DocumentDetailComponent {
     if (!doc || !this.canManage()) return [];
     const allowed = documentActionsOf(doc, doc.signers);
     const items: ActionMenuItem[] = [];
+    if (canReopen(doc)) items.push({ key: 'reopen', labelKey: 'docs.act.reopen.label' });
     if (allowed.finalize) items.push({ key: 'finalize', labelKey: 'docs.act.finalize.label' });
     if (allowed.register) items.push({ key: 'register', labelKey: 'docs.act.register.label' });
     if (allowed.regenerate)
@@ -559,6 +580,9 @@ export class DocumentDetailComponent {
         return this.regenerate(doc);
       case 'register':
         return this.register(doc);
+      case 'reopen':
+        this.reopening.set(true);
+        return;
       case 'fixTurn':
         if (doc.turn.fix) this.fixingTurn.set(true);
         return;
@@ -661,6 +685,31 @@ export class DocumentDetailComponent {
     });
     if (outcome && !outcome.access && doc.id === this.id())
       await this.retryCut(doc.id, signer, reason);
+  }
+
+  protected closeReopen(): void {
+    if (this.pending.key() !== 'reopen') this.reopening.set(false);
+  }
+
+  protected async reopen({ reason, notify }: NoticeRequest): Promise<void> {
+    const doc = this.detail();
+    if (!doc || this.pending.key()) return;
+    await this.pending.run('reopen', async () => {
+      try {
+        const outcome = await firstValueFrom(this.api.reopen(doc.id, reason, notify));
+        const { done, extra, failed } = reopenReportOf(outcome, doc);
+        this.notify.success(this.phrase(done));
+        const more = extra.map((phrase) => this.phrase(phrase)).join(' ');
+        if (more) {
+          if (failed) this.notify.error(more);
+          else this.notify.info(more);
+        }
+      } catch (error) {
+        this.fail(error);
+      }
+      this.reopening.set(false);
+      await this.load(doc.id, false);
+    });
   }
 
   protected async fixTurn({ reason, notify }: NoticeRequest): Promise<void> {

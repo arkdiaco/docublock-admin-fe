@@ -320,6 +320,11 @@
       "country": "País",
       "documents": "Documentos",
       "members": "Miembros"
+    },
+    "kindLabel": "Tipo de organización",
+    "kind": {
+      "company": "Empresas",
+      "person": "Personas"
     }
   },
   "orgd": {
@@ -446,6 +451,7 @@
       "blockchain_register": "registró un documento en blockchain",
       "finalize": "finalizó un documento",
       "regenerate_bulk": "regeneró documentos en lote",
+      "reopen": "rehabilitó un documento rechazado",
       "signer_retry_enable": "habilitó un reintento a un firmante",
       "signer_unblock": "desbloqueó a un firmante",
       "version_detach": "separó una versión de un documento",
@@ -2723,6 +2729,10 @@
         "annexes": "Anexos: {{total}}",
         "charged": "Radicación descontada",
         "notCharged": "No se descontó: la organización no tenía saldo"
+      },
+      "reopen": {
+        "kept": "Firmas conservadas: {{total}}",
+        "rejected": "Motivo del rechazo: «{{reason}}»"
       }
     },
     "trace": {
@@ -2741,6 +2751,7 @@
       "document_pdf_regenerated": "PDF regenerado",
       "document_regenerated": "Documento regenerado",
       "admin_document_finalized": "Finalizado por administración",
+      "admin_document_reopened": "Documento rehabilitado por administración",
       "admin_version_detached": "Versión separada por administración",
       "admin_signer_unblocked": "Firmante desbloqueado por administración",
       "admin_validation_retry_enabled": "Reintento de validación habilitado",
@@ -2842,6 +2853,9 @@
         "message": "Se genera la hoja de firmas, se crea la versión firmada y se registra en blockchain.",
         "done": "Documento finalizado"
       },
+      "reopen": {
+        "label": "Rehabilitar documento"
+      },
       "cancel": {
         "label": "Anular",
         "title": "Anular documento",
@@ -2935,6 +2949,7 @@
       "TURNO_CORRECTO": "El turno abierto ya tiene firmantes pendientes.",
       "SIN_FIRMANTES_PENDIENTES": "Nadie tiene firmas pendientes: el documento está para finalizar.",
       "DOCUMENTO_CAMBIO": "El documento cambió mientras tanto. Revisa la ficha e inténtalo de nuevo.",
+      "REHABILITAR_NO_PERMITIDO": "Solo se rehabilita un documento rechazado; este ya no lo está. Recarga la ficha.",
       "COPIA_NO_ENCONTRADA": "No hay copia guardada de ese firmante.",
       "DOCUMENTO_RADICADO": "El documento ya está radicado y sellado; regenerarlo desordenaría el foliado.",
       "DOCUMENTO_SIN_RADICADO": "El documento aún no tiene radicado; la constancia sale cuando se cierra.",
@@ -3156,6 +3171,39 @@
       "pending": "Pendientes en el turno {{to}}: {{names}}",
       "confirm": "Corregir turno",
       "done": "El turno pasó al {{to}}."
+    },
+    "reopen": {
+      "title": "Rehabilitar documento",
+      "confirm": "Rehabilitar",
+      "who": "Lo rechazó {{name}}.",
+      "whoUnknown": "No se sabe quién lo rechazó.",
+      "when": "Fecha del rechazo: {{date}}",
+      "why": "Motivo del rechazo: «{{reason}}»",
+      "kept": {
+        "partial": "Se conservan las {{signed}} firmas de {{total}}: el documento vuelve a «Firmado parcialmente» y nadie vuelve a firmar.",
+        "pending": "Nadie había firmado: el documento vuelve a «Pendiente»."
+      },
+      "notify": {
+        "label": "Enviar de nuevo el enlace a quien le toca",
+        "hint": "Se invita a {{names}} con la invitación normal: correo, WhatsApp y enlace nuevo."
+      },
+      "warn": {
+        "quiet": "Sin enviar el enlace, {{names}} no recibe aviso. Puedes enviarlo después con «Reenviar invitación» en el firmante.",
+        "allSigned": "Todos ya firmaron: el documento queda «Firmado parcialmente». Ciérralo después con «Finalizar».",
+        "archived": "Está archivado: al rehabilitarlo queda activo otra vez.",
+        "flow": "Es parte del flujo «{{name}}». Si el rechazo canceló otros documentos del flujo, esos siguen cancelados, y al cerrar este el flujo no avanza.",
+        "integration": "Es un documento de integración: el sistema del cliente ya recibió el aviso de rechazo y no recibe uno de rehabilitación. Sí recibe las firmas que vengan.",
+        "deadline": "El plazo para firmar venció el {{date}}: el documento puede pasar a «Vencido». Si pasa, reactívalo con la acción de plazo."
+      },
+      "done": {
+        "partial": "Documento rehabilitado: {{signed}} de {{total}} firmas conservadas.",
+        "pending": "Documento rehabilitado: queda pendiente de firma."
+      },
+      "sent": "Enlace enviado a {{names}}.",
+      "notSent": "El enlace no salió para {{names}}: usa «Reenviar invitación» en el firmante.",
+      "sendFailed": "El enlace no salió ({{code}}): usa «Reenviar invitación» en el firmante.",
+      "flowCancelled": "Siguen cancelados en el flujo: {{docs}}.",
+      "deadline": "El plazo para firmar ya venció."
     },
     "revoke": {
       "title": "Revocar enlaces",

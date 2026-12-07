@@ -424,6 +424,17 @@ const turnFixed = (details: Details): Part => {
   };
 };
 
+const reopened = (details: Details): Part => {
+  const signed = amount(details['signed']);
+  const rejection = text(details['rejectionReason']);
+  return {
+    lines: [
+      signed === null ? null : { key: 'docs.traceUi.reopen.kept', params: { total: signed } },
+      rejection ? { key: 'docs.traceUi.reopen.rejected', params: { reason: rejection } } : null,
+    ],
+  };
+};
+
 const filed = (details: Details): Part => {
   const number = text(details['number']);
   const folios = amount(details['folios']);
@@ -458,6 +469,7 @@ const READERS: ReadonlyMap<string, (details: Details) => Part> = new Map([
   ['admin.signer_removed', signerRemoved],
   ['admin.signer_links_revoked', linksRevoked],
   ['admin.turn_fixed', turnFixed],
+  ['admin.document_reopened', reopened],
   ['document.filed', filed],
 ]);
 

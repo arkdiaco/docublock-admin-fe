@@ -22,6 +22,7 @@ import type {
   SignerChangeOutcome,
   SignerFileKind,
   SignerRemovalOutcome,
+  ReopenOutcome,
   TurnFixOutcome,
   VersionFileReplaced,
 } from './documents.models';
@@ -230,6 +231,14 @@ export class DocumentsApi {
     return this.http.post<LinksRevocationOutcome>(
       `${BASE}/${id}/signers/${identityId}/revoke-links`,
       { reason },
+      { context: silent() },
+    );
+  }
+
+  reopen(id: string, reason: string, resend: boolean): Observable<ReopenOutcome> {
+    return this.http.post<ReopenOutcome>(
+      `${BASE}/${id}/reopen`,
+      { reason, resend },
       { context: silent() },
     );
   }

@@ -19,6 +19,7 @@ export const DELIVERY_EVENTS = [
   'document.sent',
   'signer.signed',
   'signer.rejected',
+  'signer.evidence_rejected',
   'document.completed',
   'document.expired',
   'endorsement.requested',
