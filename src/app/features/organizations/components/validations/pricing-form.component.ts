@@ -124,7 +124,6 @@ export class PricingFormComponent implements OnInit {
   protected readonly includes = signal<PricedType[]>([]);
   protected readonly unit = signal<Record<PricedType, string>>({
     ani: '',
-    liveness: '',
     macherFacial: '',
   });
   protected readonly notes = signal('');
@@ -150,7 +149,6 @@ export class PricingFormComponent implements OnInit {
     this.includes.set([...pricing.packageIncludes]);
     this.unit.set({
       ani: String(pricing.unitPrices.ani),
-      liveness: String(pricing.unitPrices.liveness),
       macherFacial: String(pricing.unitPrices.macherFacial),
     });
     this.notes.set(pricing.notes ?? '');
@@ -180,7 +178,6 @@ export class PricingFormComponent implements OnInit {
       packageIncludes: this.includes(),
       unitPrices: {
         ani: price(unit.ani) ?? 0,
-        liveness: price(unit.liveness) ?? 0,
         macherFacial: price(unit.macherFacial) ?? 0,
       },
       ...(this.notes().trim() && { notes: this.notes().trim() }),

@@ -21,17 +21,10 @@ const RESELLER = '6af18dadc6604a5a096a4529';
 const ORG = '6af18dadc6604a5a096a452a';
 const BASE = '/inteligencia/consumo-validaciones';
 
-const cuentas = (
-  ani: number,
-  liveness: number,
-  macherFacial = 0,
-  otros = 0,
-): ConsumptionCounts => ({
+const cuentas = (ani: number, macherFacial = 0): ConsumptionCounts => ({
   ani,
-  liveness,
   macherFacial,
-  otros,
-  total: ani + liveness + macherFacial + otros,
+  total: ani + macherFacial,
 });
 
 const UNO: DetailItem = {
@@ -66,8 +59,8 @@ const UNO: DetailItem = {
           source: 'legacy',
         },
         {
-          type: 'liveness',
-          rawType: 'liveness',
+          type: 'macherFacial',
+          rawType: 'macher-facial',
           date: '2026-11-02T15:00:00.000Z',
           result: 'unknown',
           retry: false,
@@ -142,7 +135,7 @@ describe('Detalle del consumo: reglas de la vista', () => {
       detailFiltersOf({
         desde: '2026-11-01',
         vista: 'resellers',
-        tipo: 'liveness',
+        tipo: 'macherFacial',
         buscar: 'pc',
         pagina: '3',
       }),
@@ -150,7 +143,7 @@ describe('Detalle del consumo: reglas de la vista', () => {
       from: '2026-11-01',
       to: null,
       view: 'resellers',
-      type: 'liveness',
+      type: 'macherFacial',
       search: 'pc',
       page: 3,
     });
@@ -159,6 +152,8 @@ describe('Detalle del consumo: reglas de la vista', () => {
       page: 1,
       search: 'x'.repeat(120),
     });
+    expect(detailFiltersOf({ tipo: 'liveness' }).type).toBe('todos');
+    expect(detailFiltersOf({ tipo: 'otros' }).type).toBe('todos');
   });
 
   it('la URL guarda solo lo que cambia y «Volver» conserva periodo y vista', () => {
@@ -256,11 +251,15 @@ describe('Detalle del consumo', () => {
     expect(texto).toContain('CU-001');
     expect(texto).toContain('Sin código');
     expect(root.querySelectorAll('a.dba-ref')).toHaveLength(0);
+    expect(texto).toContain('Biometría avanzada');
+    expect(texto).not.toContain('Liveness');
+    expect(texto).not.toMatch(/\bOtros\b/);
+    expect(texto).not.toMatch(/\bLV\b/);
 
     botones(root, 'Ver firmantes de Contrato uno')[0].click();
     await asentar(harness);
     expect(root.textContent).toContain('Ana Pérez');
-    expect(root.textContent).toContain('CR 2 · LV 1');
+    expect(root.textContent).toContain('CR 2 · BA 1');
     botones(root, 'Ver validaciones de Ana Pérez')[0].click();
     await asentar(harness);
     texto = root.textContent ?? '';
@@ -324,11 +323,11 @@ describe('Detalle del consumo', () => {
       await asentar(harness);
 
       [...root.querySelectorAll<HTMLButtonElement>('button')]
-        .find((b) => b.textContent?.trim() === 'Liveness')!
+        .find((b) => b.textContent?.trim() === 'Biometría avanzada')!
         .click();
       await asentar(harness);
       const porTipo = pedido(http);
-      expect(porTipo.request.params.get('type')).toBe('liveness');
+      expect(porTipo.request.params.get('type')).toBe('macherFacial');
       porTipo.flush(detalle({ total: 45 }));
       await asentar(harness);
 
@@ -339,7 +338,7 @@ describe('Detalle del consumo', () => {
       await asentar(harness);
       const porBusqueda = pedido(http);
       expect(porBusqueda.request.params.get('search')).toBe('contrato');
-      expect(porBusqueda.request.params.get('type')).toBe('liveness');
+      expect(porBusqueda.request.params.get('type')).toBe('macherFacial');
       porBusqueda.flush(detalle({ total: 45 }));
       await asentar(harness);
 
@@ -351,7 +350,7 @@ describe('Detalle del consumo', () => {
       siguiente.flush(detalle({ total: 45, page: 2 }));
       await asentar(harness);
       expect(TestBed.inject(Router).url).toContain('pagina=2');
-      expect(TestBed.inject(Router).url).toContain('tipo=liveness');
+      expect(TestBed.inject(Router).url).toContain('tipo=macherFacial');
       expect(TestBed.inject(Router).url).toContain('buscar=contrato');
       http.verify();
     } finally {

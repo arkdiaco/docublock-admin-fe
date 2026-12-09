@@ -47,7 +47,7 @@ const PRICING: ValidationPricing = {
   currency: 'COP',
   packagePrice: 3500,
   packageIncludes: ['ani', 'macherFacial'],
-  unitPrices: { ani: 1200, liveness: 800, macherFacial: 2000 },
+  unitPrices: { ani: 1200, macherFacial: 2000 },
   configured: true,
 };
 

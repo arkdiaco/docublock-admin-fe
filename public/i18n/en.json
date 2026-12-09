@@ -6634,15 +6634,12 @@
     "statsLabel": "Validations in the period",
     "stat": {
       "total": "Total",
-      "totalNote": "Provider calls",
-      "otherNote": "Not billed"
+      "totalNote": "Provider calls"
     },
-    "otherNote": "A lookup reused on other documents of the same signer counts once. “Other” groups validations with no rate, such as advanced liveness.",
+    "otherNote": "A lookup reused on other documents of the same signer counts once.",
     "type": {
       "ani": "Registry lookup",
-      "liveness": "Liveness",
-      "macherFacial": "Advanced biometrics",
-      "otros": "Other"
+      "macherFacial": "Advanced biometrics"
     },
     "tableLabel": {
       "organizaciones": "Usage by organization",
@@ -6653,9 +6650,7 @@
       "reseller": "Reseller",
       "organizations": "Organizations",
       "ani": "RL",
-      "liveness": "LV",
       "macherFacial": "AB",
-      "otros": "Other",
       "total": "Total",
       "packages": "Packages",
       "value": "Period value",

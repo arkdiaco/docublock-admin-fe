@@ -6634,15 +6634,12 @@
     "statsLabel": "Validaciones del periodo",
     "stat": {
       "total": "Total",
-      "totalNote": "Llamadas al proveedor",
-      "otherNote": "No se cobran"
+      "totalNote": "Llamadas al proveedor"
     },
-    "otherNote": "Cada consulta repetida en otros documentos del mismo firmante cuenta una sola vez. «Otros» reúne las validaciones que no tienen tarifa, como la prueba de vida avanzada.",
+    "otherNote": "Cada consulta repetida en otros documentos del mismo firmante cuenta una sola vez.",
     "type": {
       "ani": "Consultar Registraduría",
-      "liveness": "Liveness",
-      "macherFacial": "Biometría avanzada",
-      "otros": "Otros"
+      "macherFacial": "Biometría avanzada"
     },
     "tableLabel": {
       "organizaciones": "Consumo por organización",
@@ -6653,9 +6650,7 @@
       "reseller": "Reseller",
       "organizations": "Organizaciones",
       "ani": "CR",
-      "liveness": "LV",
       "macherFacial": "BA",
-      "otros": "Otros",
       "total": "Total",
       "packages": "Paquetes",
       "value": "Valor del periodo",

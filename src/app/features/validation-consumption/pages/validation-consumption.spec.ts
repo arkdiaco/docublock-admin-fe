@@ -27,17 +27,10 @@ const RESELLER = '6af18dadc6604a5a096a4529';
 const CON_RESELLER = '6af18dadc6604a5a096a452a';
 const DIRECTA = '6af18dadc6604a5a096a452b';
 
-const cuentas = (
-  ani: number,
-  liveness: number,
-  macherFacial: number,
-  otros = 0,
-): ConsumptionCounts => ({
+const cuentas = (ani: number, macherFacial = 0): ConsumptionCounts => ({
   ani,
-  liveness,
   macherFacial,
-  otros,
-  total: ani + liveness + macherFacial + otros,
+  total: ani + macherFacial,
 });
 
 const COBRO = { currency: 'COP', lines: [], total: 5000 };
@@ -46,7 +39,7 @@ const ORG_DIRECTA: OrganizationConsumption = {
   organizationId: DIRECTA,
   businessName: 'Org Directa',
   reseller: null,
-  counts: cuentas(1, 1, 1, 1),
+  counts: cuentas(1, 1),
   packages: 1,
   pricing: null,
   billedViaReseller: false,
@@ -57,7 +50,7 @@ const ORG_CON_RESELLER: OrganizationConsumption = {
   organizationId: CON_RESELLER,
   businessName: 'Org Con Reseller',
   reseller: { id: RESELLER, businessName: 'Reseller Norte' },
-  counts: cuentas(2, 1, 0),
+  counts: cuentas(2, 1),
   packages: 2,
   pricing: null,
   billedViaReseller: true,
@@ -68,7 +61,7 @@ const ORG_SIN_TARIFA: OrganizationConsumption = {
   ...ORG_DIRECTA,
   organizationId: '6af18dadc6604a5a096a452c',
   businessName: '=Org Sin Tarifa',
-  counts: cuentas(0, 0, 1),
+  counts: cuentas(0, 1),
   billing: null,
 };
 
@@ -76,7 +69,7 @@ const RES_NORTE: ResellerConsumption = {
   resellerId: RESELLER,
   businessName: 'Reseller Norte',
   organizations: 1,
-  counts: cuentas(2, 1, 0),
+  counts: cuentas(2, 1),
   packages: 2,
   pricing: null,
   billing: { currency: 'COP', lines: [], total: 4000 },
@@ -86,14 +79,14 @@ const SIN_RESELLER: ResellerConsumption = {
   resellerId: null,
   businessName: 'Sin reseller',
   organizations: 2,
-  counts: cuentas(1, 1, 2, 1),
+  counts: cuentas(1, 2),
   packages: 2,
   pricing: null,
   billing: null,
 };
 
 const REPORTE: ConsumptionReport = {
-  totals: cuentas(3, 2, 2, 1),
+  totals: cuentas(3, 3),
   organizations: [ORG_DIRECTA, ORG_CON_RESELLER, ORG_SIN_TARIFA],
   resellers: [SIN_RESELLER, RES_NORTE],
 };
@@ -102,7 +95,7 @@ const ETIQUETAS: CsvLabels = {
   organization: 'Organización',
   reseller: 'Reseller',
   organizations: 'Organizaciones',
-  types: { ani: 'CR', liveness: 'LV', macherFacial: 'BA', otros: 'Otros' },
+  types: { ani: 'CR', macherFacial: 'BA' },
   total: 'Total',
   packages: 'Paquetes',
   value: 'Valor',
@@ -157,10 +150,10 @@ describe('Consumo de validaciones: reglas de la vista', () => {
   it('el CSV lleva todas las filas, neutraliza fórmulas y nombra la fila sin reseller', () => {
     const porOrganizacion = consumptionCsv('organizaciones', REPORTE, ETIQUETAS).split('\r\n');
     expect(porOrganizacion).toEqual([
-      'Organización,Reseller,CR,LV,BA,Otros,Total,Paquetes,Valor,Moneda',
-      'Org Directa,,1,1,1,1,4,1,5000,COP',
-      'Org Con Reseller,Reseller Norte,2,1,0,0,3,2,Vía reseller,',
-      "'=Org Sin Tarifa,,0,0,1,0,1,1,Sin tarifa,",
+      'Organización,Reseller,CR,BA,Total,Paquetes,Valor,Moneda',
+      'Org Directa,,1,1,2,1,5000,COP',
+      'Org Con Reseller,Reseller Norte,2,1,3,2,Vía reseller,',
+      "'=Org Sin Tarifa,,0,1,1,1,Sin tarifa,",
     ]);
     const porReseller = consumptionCsv(
       'resellers',
@@ -170,11 +163,9 @@ describe('Consumo de validaciones: reglas de la vista', () => {
       },
       ETIQUETAS,
     ).split('\r\n');
-    expect(porReseller[0]).toBe(
-      'Reseller,Organizaciones,CR,LV,BA,Otros,Total,Paquetes,Valor,Moneda',
-    );
-    expect(porReseller[1]).toBe('Sin reseller,2,1,1,2,1,5,2,,');
-    expect(porReseller[2]).toBe('"Norte, S.A.",1,2,1,0,0,3,2,4000,COP');
+    expect(porReseller[0]).toBe('Reseller,Organizaciones,CR,BA,Total,Paquetes,Valor,Moneda');
+    expect(porReseller[1]).toBe('Sin reseller,2,1,2,3,2,,');
+    expect(porReseller[2]).toBe('"Norte, S.A.",1,2,1,3,2,4000,COP');
     expect(csvFilename({ from: null, to: '2026-11-30', view: 'resellers' })).toBe(
       'consumo-validaciones-resellers-inicio-2026-11-30.csv',
     );
@@ -230,7 +221,14 @@ describe('Consumo de validaciones', () => {
     const texto = root.textContent ?? '';
     expect(texto).toContain('Consumo de validaciones');
     expect(texto).toContain('Consultar Registraduría');
-    expect(texto).toContain('No se cobran');
+    expect(texto).toContain('Biometría avanzada');
+    expect(texto).toContain(
+      'Cada consulta repetida en otros documentos del mismo firmante cuenta una sola vez.',
+    );
+    expect(texto).not.toContain('Liveness');
+    expect(texto).not.toContain('No se cobran');
+    expect(texto).not.toMatch(/\bOtros\b/);
+    expect(texto).not.toMatch(/\bLV\b/);
     expect(texto).toContain('Vía reseller');
     expect(texto).toContain('Sin tarifa');
     expect(texto).toContain('Directa');
