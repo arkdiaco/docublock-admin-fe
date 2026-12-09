@@ -66,9 +66,7 @@ const ORGANIZATION_COLUMNS: readonly DataColumn[] = [
   { key: 'organization', labelKey: 'vhis.col.organization', width: 'minmax(0, 1.5fr)' },
   { key: 'signers', labelKey: 'vhis.col.signers', width: '100px', align: 'end' },
   { key: 'ani', labelKey: 'vcon.col.ani', width: '64px', align: 'end' },
-  { key: 'liveness', labelKey: 'vcon.col.liveness', width: '64px', align: 'end' },
   { key: 'macherFacial', labelKey: 'vcon.col.macherFacial', width: '64px', align: 'end' },
-  { key: 'otros', labelKey: 'vcon.col.otros', width: '64px', align: 'end' },
   { key: 'total', labelKey: 'vcon.col.total', width: '72px', align: 'end' },
   { key: 'value', labelKey: 'vhis.col.value', width: '150px', align: 'end' },
 ];

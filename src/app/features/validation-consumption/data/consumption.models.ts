@@ -2,13 +2,11 @@ import type { ValidationPricing } from '../../organizations/data/validations.mod
 
 export interface ConsumptionCounts {
   ani: number;
-  liveness: number;
   macherFacial: number;
-  otros: number;
   total: number;
 }
 
-export const COUNT_KEYS = ['ani', 'liveness', 'macherFacial', 'otros'] as const;
+export const COUNT_KEYS = ['ani', 'macherFacial'] as const;
 
 export type CountKey = (typeof COUNT_KEYS)[number];
 

@@ -54,9 +54,7 @@ import { scopePathOf } from '../data/detail-view';
 
 const COUNT_COLUMNS: readonly DataColumn[] = [
   { key: 'ani', labelKey: 'vcon.col.ani', width: '84px', align: 'end' },
-  { key: 'liveness', labelKey: 'vcon.col.liveness', width: '84px', align: 'end' },
   { key: 'macherFacial', labelKey: 'vcon.col.macherFacial', width: '84px', align: 'end' },
-  { key: 'otros', labelKey: 'vcon.col.otros', width: '72px', align: 'end' },
   { key: 'total', labelKey: 'vcon.col.total', width: '84px', align: 'end' },
   { key: 'packages', labelKey: 'vcon.col.packages', width: '92px', align: 'end' },
   { key: 'value', labelKey: 'vcon.col.value', width: '150px', align: 'end' },
@@ -386,7 +384,6 @@ export class ValidationConsumptionComponent {
         key,
         label: this.text(`vcon.type.${key}`),
         value: this.count(totals[key]),
-        note: key === 'otros' ? this.text('vcon.stat.otherNote') : undefined,
       })),
     ];
   });
@@ -509,9 +506,7 @@ export class ValidationConsumptionComponent {
       organizations: this.text('vcon.col.organizations'),
       types: {
         ani: this.text('vcon.type.ani'),
-        liveness: this.text('vcon.type.liveness'),
         macherFacial: this.text('vcon.type.macherFacial'),
-        otros: this.text('vcon.type.otros'),
       },
       total: this.text('vcon.col.total'),
       packages: this.text('vcon.col.packages'),

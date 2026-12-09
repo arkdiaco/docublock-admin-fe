@@ -40,9 +40,9 @@ export interface CreditChange {
   remaining?: number;
 }
 
-export type PricedType = 'ani' | 'liveness' | 'macherFacial';
+export type PricedType = 'ani' | 'macherFacial';
 
-export const PRICED_TYPES: readonly PricedType[] = ['ani', 'liveness', 'macherFacial'];
+export const PRICED_TYPES: readonly PricedType[] = ['ani', 'macherFacial'];
 
 export interface ValidationPricing {
   mode: 'package' | 'per_validation';

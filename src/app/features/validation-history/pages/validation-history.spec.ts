@@ -22,12 +22,10 @@ const FIRMANTE = '6af1a1a8f8bb442649c1d320';
 const BASE = '/inteligencia/historico-validaciones';
 const REPORT = '/platform/validation-credits/history';
 
-const cuentas = (ani: number, liveness: number, macherFacial = 0, otros = 0) => ({
+const cuentas = (ani: number, macherFacial = 0) => ({
   ani,
-  liveness,
   macherFacial,
-  otros,
-  total: ani + liveness + macherFacial + otros,
+  total: ani + macherFacial,
 });
 
 const historico = (over: Partial<ValidationHistory> = {}): ValidationHistory => ({
@@ -36,7 +34,7 @@ const historico = (over: Partial<ValidationHistory> = {}): ValidationHistory => 
   to: '2026-04-20T04:59:59.999Z',
   timeZone: 'America/Bogota',
   capped: false,
-  totals: cuentas(2, 1, 1),
+  totals: cuentas(2, 2),
   signers: 2,
   groups: [
     {
@@ -57,21 +55,21 @@ const historico = (over: Partial<ValidationHistory> = {}): ValidationHistory => 
     },
     {
       reseller: null,
-      counts: cuentas(1, 0, 1),
+      counts: cuentas(1, 1),
       signers: 1,
       billing: null,
       pricing: null,
       organizations: [
         {
           organization: { id: DIRECTA, businessName: 'Directa SAS' },
-          counts: cuentas(0, 0, 1),
+          counts: cuentas(0, 1),
           signers: 1,
           billing: null,
           pricing: null,
         },
         {
           organization: null,
-          counts: cuentas(1, 0),
+          counts: cuentas(1),
           signers: 1,
           billing: null,
           pricing: null,
@@ -112,8 +110,8 @@ const firmantes = (over: Partial<HistorySignersPage> = {}): HistorySignersPage =
           copy: true,
         },
         {
-          type: 'liveness',
-          rawType: 'liveness-previous-fail',
+          type: 'macherFacial',
+          rawType: 'macher-facial',
           date: '2026-03-01T16:00:00.000Z',
           result: 'failed',
           retry: true,
@@ -210,6 +208,10 @@ describe('Histórico de validaciones', () => {
     expect(texto).toContain('Sin reseller');
     expect(texto).toContain('Sin organización');
     expect(texto).toContain('Consultar Registraduría');
+    expect(texto).toContain('Biometría avanzada');
+    expect(texto).not.toContain('Liveness');
+    expect(texto).not.toMatch(/\bOtros\b/);
+    expect(texto).not.toMatch(/\bLV\b/);
     expect(texto).not.toContain('Todas las organizaciones');
     expect(texto).not.toMatch(/\bANI\b/);
     expect(root.querySelectorAll('a.dba-ref')).toHaveLength(0);
@@ -283,7 +285,7 @@ describe('Histórico de validaciones', () => {
     const primero = pedido(http);
     expect(primero.request.params.get('resellerId')).toBe(RESELLER);
     expect(primero.request.params.get('from')).toBeTruthy();
-    primero.flush(historico({ groups: [], totals: cuentas(0, 0), signers: 0 }));
+    primero.flush(historico({ groups: [], totals: cuentas(0), signers: 0 }));
     await asentar(harness);
     expect(root.textContent).toContain('Sin validaciones en el periodo');
     expect(boton(root, 'Exportar CSV').disabled).toBe(true);

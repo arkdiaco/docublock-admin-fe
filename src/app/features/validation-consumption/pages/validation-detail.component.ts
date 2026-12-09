@@ -60,9 +60,7 @@ const SEARCH_DELAY = 350;
 
 const COUNT_COLUMNS: readonly DataColumn[] = [
   { key: 'ani', labelKey: 'vcon.col.ani', width: '64px', align: 'end' },
-  { key: 'liveness', labelKey: 'vcon.col.liveness', width: '64px', align: 'end' },
   { key: 'macherFacial', labelKey: 'vcon.col.macherFacial', width: '64px', align: 'end' },
-  { key: 'otros', labelKey: 'vcon.col.otros', width: '64px', align: 'end' },
   { key: 'total', labelKey: 'vcon.col.total', width: '72px', align: 'end' },
 ];
 
@@ -645,7 +643,6 @@ export class ValidationDetailComponent {
         key,
         label: this.text(`vcon.type.${key}`),
         value: this.count(data.totals[key]),
-        note: key === 'otros' ? this.text('vcon.stat.otherNote') : undefined,
       })),
       {
         key: 'value',
