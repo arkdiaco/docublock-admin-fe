@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { Select, type SelectFilterEvent } from 'primeng/select';
 import { firstValueFrom } from 'rxjs';
 import { sectionPath } from '../../../core/layout/console-nav';
@@ -29,7 +29,14 @@ import type {
   PlatformSignerDetail,
   SignerChanges,
   SignerIdentificationImpact,
+  SignerRepresentation,
 } from '../data/signers.models';
+import {
+  isMinorBirth,
+  REPRESENTATIVE_RELATIONS,
+  todayIso,
+  type RepresentativeRelation,
+} from '../domain/signer-minor';
 
 export interface SignerFormValue {
   firstName: string;
@@ -47,7 +54,43 @@ export interface SignerFormValue {
   identification: string;
   identificationRepLegal: string;
   identificationTypeRepLegalId: string | null;
+  representativeSignerId?: string | null;
+  representativeRelation?: RepresentativeRelation | null;
 }
+
+export interface RepresentativeOption {
+  id: string;
+  label: string;
+}
+
+export const representativeOptionOf = (candidate: SignerRepresentation): RepresentativeOption => ({
+  id: candidate.id,
+  label: candidate.identification
+    ? `${candidate.fullName} · ${candidate.identification}`
+    : candidate.fullName,
+});
+
+const representationChangesOf = (
+  signer: PlatformSignerDetail,
+  form: SignerFormValue,
+): Pick<SignerChanges, 'representativeSignerId' | 'representativeRelation'> => {
+  if (form.representativeSignerId === undefined) return {};
+  const chosen = form.representativeSignerId;
+  const current = signer.representative;
+  if (chosen !== (current?.id ?? null)) {
+    if (!chosen) return { representativeSignerId: null };
+    return {
+      representativeSignerId: chosen,
+      ...(form.representativeRelation
+        ? { representativeRelation: form.representativeRelation }
+        : {}),
+    };
+  }
+  if (chosen && form.representativeRelation && form.representativeRelation !== current?.relation) {
+    return { representativeRelation: form.representativeRelation };
+  }
+  return {};
+};
 
 const dayOf = (value?: string): string => value?.slice(0, 10) ?? '';
 
@@ -101,7 +144,7 @@ export const changesOf = (signer: PlatformSignerDetail, form: SignerFormValue): 
   ) {
     changes.identificationTypeRepLegalId = form.identificationTypeRepLegalId;
   }
-  return changes;
+  return { ...changes, ...representationChangesOf(signer, form) };
 };
 
 const sameEmail = (a: string, b: string): boolean =>
@@ -301,6 +344,51 @@ export const contactChangedOf = (signer: PlatformSignerDetail, form: SignerFormV
             [(value)]="birthDate"
           />
         </div>
+        @if (showRepresentation()) {
+          <div class="form__pair">
+            <div class="form__control">
+              <label class="form__label" for="signer-representative">{{
+                'sig.edit.representative' | translate
+              }}</label>
+              <p-select
+                inputId="signer-representative"
+                [options]="representativeOptions()"
+                optionLabel="label"
+                optionValue="id"
+                [filter]="true"
+                [showClear]="true"
+                [resetFilterOnHide]="false"
+                [placeholder]="'sig.edit.representativePlaceholder' | translate"
+                [emptyFilterMessage]="'sig.edit.representativeEmpty' | translate"
+                [ngModel]="representativeId()"
+                (ngModelChange)="representativeId.set($event ?? null)"
+                (onFilter)="searchRepresentatives($event)"
+                appendTo="body"
+                styleClass="form__select"
+              />
+            </div>
+            <div class="form__control">
+              <label class="form__label" for="signer-relation">{{
+                'sig.edit.relation' | translate
+              }}</label>
+              <p-select
+                inputId="signer-relation"
+                [options]="relationOptions()"
+                optionLabel="label"
+                optionValue="id"
+                [disabled]="!representativeId()"
+                [placeholder]="'sig.edit.relationPlaceholder' | translate"
+                [ngModel]="relation()"
+                (ngModelChange)="relation.set($event)"
+                appendTo="body"
+                styleClass="form__select"
+              />
+            </div>
+          </div>
+          @if (representativeMissing()) {
+            <p class="form__note">{{ 'sig.edit.representativeRequired' | translate }}</p>
+          }
+        }
         <dba-field
           label="sub.reasonLabel"
           placeholder="sub.reasonPlaceholder"
@@ -326,7 +414,9 @@ export class SignerEditFormComponent implements OnInit {
   readonly dismissed = output<void>();
 
   private readonly api = inject(SignersApi);
+  private readonly translate = inject(TranslateService);
   private readonly latestCities = new LatestRequest();
+  private readonly latestRepresentatives = new LatestRequest();
   private readonly latestCatalog = new LatestRequest();
   protected readonly path = sectionPath('signers');
 
@@ -346,6 +436,9 @@ export class SignerEditFormComponent implements OnInit {
   protected readonly identificationRepLegal = signal('');
   protected readonly identificationTypeRepLegalId = signal<string | null>(null);
   protected readonly reason = signal('');
+  protected readonly representativeId = signal<string | null>(null);
+  protected readonly relation = signal<RepresentativeRelation | null>(null);
+  private readonly candidates = signal<SignerRepresentation[]>([]);
   protected readonly countries = signal<CountryOption[]>([]);
   protected readonly kinds = signal<KindPersonOption[]>([]);
   private readonly types = signal<IdentificationTypeOption[]>([]);
@@ -380,6 +473,28 @@ export class SignerEditFormComponent implements OnInit {
     const selected = this.types().find((type) => type.id === this.identificationTypeRepLegalId());
     return selected && !options.includes(selected) ? [selected, ...options] : options;
   });
+  protected readonly isMinor = computed(
+    () => !this.isLegal() && isMinorBirth(this.birthDate(), todayIso()),
+  );
+  protected readonly showRepresentation = computed(
+    () => this.isMinor() || !!this.signer().representative,
+  );
+  protected readonly representativeMissing = computed(
+    () => this.isMinor() && (!this.representativeId() || !this.relation()),
+  );
+  protected readonly representativeOptions = computed(() => {
+    const current = this.signer().representative;
+    const found = this.candidates();
+    const keep =
+      current && !found.some((candidate) => candidate.id === current.id) ? [current] : [];
+    return [...keep, ...found].map(representativeOptionOf);
+  });
+  protected readonly relationOptions = computed(() =>
+    REPRESENTATIVE_RELATIONS.map((id) => ({
+      id,
+      label: this.translate.instant(`sig.relation.${id}`) as string,
+    })),
+  );
   private readonly formValue = computed<SignerFormValue>(() => ({
     firstName: this.firstName(),
     lastName: this.lastName(),
@@ -396,6 +511,8 @@ export class SignerEditFormComponent implements OnInit {
     identification: this.identification(),
     identificationRepLegal: this.identificationRepLegal(),
     identificationTypeRepLegalId: this.identificationTypeRepLegalId(),
+    representativeSignerId: this.representativeId(),
+    representativeRelation: this.representativeId() ? this.relation() : null,
   }));
   private readonly changes = computed(() => changesOf(this.signer(), this.formValue()));
   protected readonly contactChanged = computed(() =>
@@ -429,7 +546,8 @@ export class SignerEditFormComponent implements OnInit {
     () =>
       Object.keys(this.changes()).length > 0 &&
       !this.catalogMissing() &&
-      !this.identificationMissing(),
+      !this.identificationMissing() &&
+      !this.representativeMissing(),
   );
 
   constructor() {
@@ -457,6 +575,8 @@ export class SignerEditFormComponent implements OnInit {
     this.identification.set(signer.identification ?? '');
     this.identificationRepLegal.set(signer.identificationRepLegal ?? '');
     this.identificationTypeRepLegalId.set(signer.identificationTypeRepLegalId ?? null);
+    this.representativeId.set(signer.representative?.id ?? null);
+    this.relation.set(signer.representative?.relation ?? null);
     if (signer.kindPersonId && signer.kindPersonName) {
       this.kinds.set([{ id: signer.kindPersonId, name: signer.kindPersonName }]);
     }
@@ -499,6 +619,10 @@ export class SignerEditFormComponent implements OnInit {
     void this.loadCities(event.filter ?? '');
   }
 
+  protected searchRepresentatives(event: SelectFilterEvent): void {
+    void this.loadRepresentatives(event.filter ?? '');
+  }
+
   protected submit(): void {
     if (this.canSave()) {
       this.submitted.emit({ changes: this.changes(), reason: this.reason().trim() });
@@ -515,6 +639,18 @@ export class SignerEditFormComponent implements OnInit {
       this.impactFailed.set(true);
     } finally {
       this.impactLoading.set(false);
+    }
+  }
+
+  private async loadRepresentatives(search: string): Promise<void> {
+    const text = search.trim();
+    if (!text) return;
+    const current = this.latestRepresentatives.start();
+    try {
+      const found = await firstValueFrom(this.api.representativeCandidates(this.signer().id, text));
+      if (current()) this.candidates.set(found);
+    } catch {
+      return;
     }
   }
 

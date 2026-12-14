@@ -48,6 +48,31 @@ describe('Firmantes › Ficha', () => {
     expect(host.textContent).not.toContain('Ver su wallet');
   });
 
+  it('el menor muestra quién lo representa y el adulto a quién representa, con enlace', async () => {
+    const host = await abrir(['platform:clients:read'], {
+      representative: {
+        id: 'papa',
+        fullName: 'Luis Mora',
+        identification: '79856234',
+        relation: 'padre',
+      },
+      represents: [
+        { id: 'hija', fullName: 'Sara Ruiz', identification: '1023456789', relation: 'madre' },
+      ],
+    });
+    const texto = (host.textContent ?? '').replace(/\s+/g, ' ');
+    expect(texto).toMatch(/Representado por\s*Luis Mora · 79856234 · Padre/);
+    expect(texto).toMatch(/Representa a\s*Sara Ruiz · 1023456789 · Madre/);
+    expect(host.querySelector('a[href$="/papa"]')?.textContent).toContain('Luis Mora');
+    expect(host.querySelector('a[href$="/hija"]')?.textContent).toContain('Sara Ruiz');
+  });
+
+  it('sin representación no aparecen esas filas', async () => {
+    const host = await abrir(['platform:clients:read']);
+    expect(host.textContent).not.toContain('Representado por');
+    expect(host.textContent).not.toContain('Representa a');
+  });
+
   it('las pestañas dependen del permiso, sin pedidos que den 403', async () => {
     const host = await abrir(['platform:clients:read']);
     const pestanas = host.querySelector('db-underline-tabs')?.textContent ?? '';

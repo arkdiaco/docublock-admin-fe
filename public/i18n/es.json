@@ -4733,7 +4733,9 @@
       "expedition": "Expedición del documento",
       "birthDate": "Fecha de nacimiento",
       "legalRep": "Representante legal",
-      "created": "Creado"
+      "created": "Creado",
+      "representative": "Representado por",
+      "represents": "Representa a"
     },
     "autoSign": {
       "title": "Firma automática",
@@ -4865,7 +4867,13 @@
       "birthDate": "Fecha de nacimiento",
       "dateHint": "AAAA-MM-DD",
       "confirm": "Guardar cambios",
-      "done": "Datos actualizados."
+      "done": "Datos actualizados.",
+      "representative": "Representante del menor",
+      "representativePlaceholder": "Busca por nombre o documento",
+      "representativeEmpty": "Nadie mayor de edad con ese nombre en sus organizaciones",
+      "relation": "Relación",
+      "relationPlaceholder": "Elige la relación",
+      "representativeRequired": "Un menor de edad necesita un representante mayor de edad: elige quién y la relación. El representante firma con él en cada documento."
     },
     "error": {
       "generic": "No pudimos completar la acción. Inténtalo de nuevo.",
@@ -4892,7 +4900,9 @@
       "FIRMANTE_EXISTE": "Ese número ya es de otro firmante.",
       "TIPO_IDENTIFICACION_REP_LEGAL_INVALIDO": "El documento del representante legal debe ser de persona natural.",
       "SIN_WALLET": "Este firmante no tiene wallet: su ficha no tiene una identificación con la que entrar.",
-      "WALLET_SIN_URL": "La dirección de la wallet no está configurada en el servidor. Pídele a quien despliega que la configure."
+      "WALLET_SIN_URL": "La dirección de la wallet no está configurada en el servidor. Pídele a quien despliega que la configure.",
+      "REPRESENTANTE_NO_VALIDO": "Ese representante no sirve: debe ser persona natural, mayor de edad, con fecha de nacimiento y de alguna organización del menor.",
+      "RELACION_NO_VALIDA": "La relación debe ser padre, madre, tutor u otro."
     },
     "legalEntities": {
       "loading": "Cargando empresas",
@@ -4928,6 +4938,12 @@
         "expeditionCity": "Ciudad de expedición",
         "expeditionDate": "Fecha de expedición"
       }
+    },
+    "relation": {
+      "padre": "Padre",
+      "madre": "Madre",
+      "tutor": "Tutor",
+      "otro": "Otro"
     }
   },
   "jur": {

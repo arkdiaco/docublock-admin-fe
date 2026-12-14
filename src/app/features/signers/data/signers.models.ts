@@ -1,3 +1,5 @@
+import type { RepresentativeRelation } from '../domain/signer-minor';
+
 export interface PageOf<T> {
   total: number;
   items: T[];
@@ -64,6 +66,15 @@ export interface PlatformSignerDetail extends PlatformSigner {
   identityId?: string;
   autoSignAuth?: SignerAutoSign;
   organizations: SignerOrganization[];
+  representative?: SignerRepresentation;
+  represents?: SignerRepresentation[];
+}
+
+export interface SignerRepresentation {
+  id: string;
+  fullName: string;
+  identification?: string;
+  relation?: RepresentativeRelation;
 }
 
 export interface SignerChanges {
@@ -82,6 +93,8 @@ export interface SignerChanges {
   expeditionCityId?: string | null;
   expeditionDate?: string | null;
   birthDate?: string | null;
+  representativeSignerId?: string | null;
+  representativeRelation?: RepresentativeRelation | null;
 }
 
 export interface CountryOption {

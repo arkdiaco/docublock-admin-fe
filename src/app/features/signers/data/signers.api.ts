@@ -17,8 +17,9 @@ import type {
   SignerIntegrationChange,
   SignerLegalEntity,
   SignerOneTouch,
-  SignersPage,
+  SignerRepresentation,
   SignerView,
+  SignersPage,
   WalletSessionLink,
 } from './signers.models';
 
@@ -48,6 +49,8 @@ export const SIGNER_ERRORS: readonly string[] = [
   'IDENTIFICACION_REQUERIDA',
   'FIRMANTE_EXISTE',
   'TIPO_IDENTIFICACION_REP_LEGAL_INVALIDO',
+  'REPRESENTANTE_NO_VALIDO',
+  'RELACION_NO_VALIDA',
   'SIN_WALLET',
   'WALLET_SIN_URL',
 ];
@@ -76,6 +79,13 @@ export class SignersApi {
       { ...changes, reason },
       { context: silent() },
     );
+  }
+
+  representativeCandidates(id: string, q: string): Observable<SignerRepresentation[]> {
+    return this.http.get<SignerRepresentation[]>(`${BASE}/${id}/representatives`, {
+      params: toParams({ q }),
+      context: silent(),
+    });
   }
 
   identificationImpact(id: string): Observable<SignerIdentificationImpact> {
