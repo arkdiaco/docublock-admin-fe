@@ -39,11 +39,14 @@ describe('Firmantes › Formulario de datos', () => {
   });
 
   it('vaciar un dato opcional manda null', () => {
-    const changes = changesOf(ficha({ personalMail: 'a@b.co', birthDate: '1990-01-02T00:00:00.000Z' }), {
-      ...sinCambios(),
-      expeditionDate: '',
-      expeditionCityId: null,
-    });
+    const changes = changesOf(
+      ficha({ personalMail: 'a@b.co', birthDate: '1990-01-02T00:00:00.000Z' }),
+      {
+        ...sinCambios(),
+        expeditionDate: '',
+        expeditionCityId: null,
+      },
+    );
     expect(changes).toEqual({
       personalMail: null,
       birthDate: null,
@@ -102,7 +105,9 @@ describe('Firmantes › Formulario: correo o celular corregidos', () => {
     expect(contactChangedOf(ficha(), sinCambios())).toBe(false);
     expect(contactChangedOf(ficha(), { ...sinCambios(), firstName: 'Ana María' })).toBe(false);
     expect(contactChangedOf(ficha(), { ...sinCambios(), email: ' ANA@correo.co ' })).toBe(false);
-    expect(contactChangedOf(ficha(), { ...sinCambios(), cellphone: '+57 300 111 2233' })).toBe(false);
+    expect(contactChangedOf(ficha(), { ...sinCambios(), cellphone: '+57 300 111 2233' })).toBe(
+      false,
+    );
     expect(contactChangedOf(ficha(), { ...sinCambios(), email: 'ana.ruiz@correo.co' })).toBe(true);
     expect(contactChangedOf(ficha(), { ...sinCambios(), cellphone: '+573009998877' })).toBe(true);
   });
@@ -136,6 +141,60 @@ describe('Firmantes › Formulario: número de documento', () => {
         identificationTypeRepLegalId: 'cc',
       }),
     ).toEqual({ identificationRepLegal: null });
+  });
+});
+
+describe('Firmantes › Formulario: representante del menor', () => {
+  const papa = {
+    id: 'papa',
+    fullName: 'Luis Mora',
+    identification: '79856234',
+    relation: 'padre' as const,
+  };
+
+  it('elegir representante manda el firmante y la relación', () => {
+    expect(
+      changesOf(ficha(), {
+        ...sinCambios(),
+        birthDate: '2014-02-10',
+        representativeSignerId: 'papa',
+        representativeRelation: 'padre',
+      }),
+    ).toEqual({
+      birthDate: '2014-02-10',
+      representativeSignerId: 'papa',
+      representativeRelation: 'padre',
+    });
+  });
+
+  it('el mismo representante con otra relación manda solo la relación', () => {
+    expect(
+      changesOf(ficha({ representative: papa }), {
+        ...sinCambios(),
+        representativeSignerId: 'papa',
+        representativeRelation: 'tutor',
+      }),
+    ).toEqual({ representativeRelation: 'tutor' });
+  });
+
+  it('quitarlo manda null y dejarlo igual no manda nada', () => {
+    const conPapa = ficha({ representative: papa });
+    expect(
+      changesOf(conPapa, {
+        ...sinCambios(),
+        representativeSignerId: null,
+        representativeRelation: null,
+      }),
+    ).toEqual({
+      representativeSignerId: null,
+    });
+    expect(
+      changesOf(conPapa, {
+        ...sinCambios(),
+        representativeSignerId: 'papa',
+        representativeRelation: 'padre',
+      }),
+    ).toEqual({});
   });
 });
 
@@ -287,12 +346,12 @@ describe('Firmantes › Formulario con datos incompletos', () => {
       }),
     );
     http.match('/catalogs/countries').forEach((r) => r.flush([{ id: 'co', name: 'Colombia' }]));
-    http
-      .match('/catalogs/countries/co/kind-persons')
-      .forEach((r) => r.flush([
+    http.match('/catalogs/countries/co/kind-persons').forEach((r) =>
+      r.flush([
         { id: 'nat', name: 'Natural', type: 'natural' },
         { id: 'jur', name: 'Jurídica', type: 'legal' },
-      ]));
+      ]),
+    );
     http.match('/catalogs/countries/co/identification-types').forEach((r) => r.flush(tipos));
     http.match((r) => r.url === '/catalogs/countries/co/cities').forEach((r) => r.flush([]));
     await texto(empresa, (host) => {
@@ -320,7 +379,9 @@ describe('Firmantes › Formulario con datos incompletos', () => {
     expect(host(fixture)).not.toContain('le reenviaremos la solicitud');
     fixture.componentInstance['email'].set('ana.ruiz@correo.co');
     await texto(fixture, (host) =>
-      expect(host).toContain('en cualquier organización, le reenviaremos la solicitud al dato nuevo'),
+      expect(host).toContain(
+        'en cualquier organización, le reenviaremos la solicitud al dato nuevo',
+      ),
     );
     expect(host(fixture)).not.toMatch(/\bsig\.edit\.[A-Za-z]/);
     fixture.componentInstance['email'].set('ana@correo.co');
@@ -336,4 +397,57 @@ describe('Firmantes › Formulario con datos incompletos', () => {
     await texto(fixture, (host) => expect(host).not.toContain('Escribe el motivo'));
   });
 
+  it('una fecha de menor pide representante y relación antes de guardar', async () => {
+    const fixture = abrir(ficha());
+    responder();
+    await texto(fixture, (host) => expect(host).toContain('Natural'));
+    expect(host(fixture)).not.toContain('Representante del menor');
+    fixture.componentInstance['birthDate'].set('2014-02-10');
+    fixture.componentInstance['reason'].set('Es menor');
+    await texto(fixture, (host) => {
+      expect(host).toContain('Representante del menor');
+      expect(host).toContain('Un menor de edad necesita un representante mayor de edad');
+    });
+    expect(fixture.componentInstance['canSave']()).toBe(false);
+    fixture.componentInstance['representativeId'].set('papa');
+    fixture.componentInstance['relation'].set('padre');
+    await texto(fixture, (host) => expect(host).not.toContain('necesita un representante'));
+    expect(fixture.componentInstance['canSave']()).toBe(true);
+    expect(host(fixture)).not.toMatch(/\bsig\.edit\.[A-Za-z]/);
+  });
+
+  it('busca candidatos entre las organizaciones del menor', async () => {
+    const fixture = abrir(ficha({ birthDate: '2014-02-10T00:00:00.000Z' }));
+    responder();
+    fixture.componentInstance['searchRepresentatives']({ filter: 'mor' } as never);
+    const pedido = http.expectOne((r) => r.url === '/platform/signers/s1/representatives');
+    expect(pedido.request.params.get('q')).toBe('mor');
+    pedido.flush([{ id: 'papa', fullName: 'Luis Mora', identification: '79856234' }]);
+    await texto(fixture, () =>
+      expect(fixture.componentInstance['representativeOptions']()).toEqual([
+        { id: 'papa', label: 'Luis Mora · 79856234' },
+      ]),
+    );
+  });
+
+  it('abre con el representante que ya tiene', async () => {
+    const fixture = abrir(
+      ficha({
+        birthDate: '2014-02-10T00:00:00.000Z',
+        representative: {
+          id: 'papa',
+          fullName: 'Luis Mora',
+          identification: '79856234',
+          relation: 'padre',
+        },
+      }),
+    );
+    responder();
+    await texto(fixture, (host) => expect(host).toContain('Representante del menor'));
+    expect(fixture.componentInstance['representativeId']()).toBe('papa');
+    expect(fixture.componentInstance['relation']()).toBe('padre');
+    expect(fixture.componentInstance['representativeOptions']()).toEqual([
+      { id: 'papa', label: 'Luis Mora · 79856234' },
+    ]);
+  });
 });

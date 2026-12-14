@@ -39,7 +39,11 @@ import { SignerLegalEntitiesTabComponent } from '../components/signer-legal-enti
 import { SignerOneTouchTabComponent } from '../components/signer-one-touch-tab.component';
 import { SignerOrganizationsTabComponent } from '../components/signer-organizations-tab.component';
 import { SIGNER_ERRORS, SignersApi } from '../data/signers.api';
-import type { PlatformSignerDetail, SignerChanges } from '../data/signers.models';
+import type {
+  PlatformSignerDetail,
+  SignerChanges,
+  SignerRepresentation,
+} from '../data/signers.models';
 import { safeDate } from '../../../shared/i18n/safe-date';
 
 type DetailTab =
@@ -142,6 +146,22 @@ const duplicateSignerOf = (error: unknown): string | null => {
             <dd>{{ expedition(item) }}</dd>
             <dt>{{ 'sig.detail.birthDate' | translate }}</dt>
             <dd class="dba-mono">{{ utcDay(item.birthDate) }}</dd>
+            @if (item.representative; as representative) {
+              <dt>{{ 'sig.detail.representative' | translate }}</dt>
+              <dd>
+                <a [routerLink]="[path, representative.id]">{{ representative.fullName }}</a>
+                {{ representationMeta(representative) }}
+              </dd>
+            }
+            @if (item.represents?.length) {
+              <dt>{{ 'sig.detail.represents' | translate }}</dt>
+              <dd>
+                @for (minor of item.represents; track minor.id; let last = $last) {
+                  <a [routerLink]="[path, minor.id]">{{ minor.fullName }}</a>
+                  {{ representationMeta(minor) }}{{ last ? '' : ';' }}
+                }
+              </dd>
+            }
             <dt>{{ 'sig.detail.legalRep' | translate }}</dt>
             <dd>{{ (item.isLegalRep ? 'sig.yes' : 'sig.no') | translate }}</dd>
             <dt>{{ 'sig.detail.created' | translate }}</dt>
@@ -316,6 +336,14 @@ export class SignerDetailComponent {
     } catch {
       return;
     }
+  }
+
+  protected representationMeta(person: SignerRepresentation): string {
+    const parts = [
+      person.identification,
+      person.relation ? this.label(`sig.relation.${person.relation}`) : undefined,
+    ].filter(Boolean);
+    return parts.length > 0 ? `· ${parts.join(' · ')}` : '';
   }
 
   protected async save(value: { changes: SignerChanges; reason: string }): Promise<void> {

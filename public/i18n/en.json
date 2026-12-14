@@ -4733,7 +4733,9 @@
       "expedition": "Document issued",
       "birthDate": "Date of birth",
       "legalRep": "Legal representative",
-      "created": "Created"
+      "created": "Created",
+      "representative": "Represented by",
+      "represents": "Represents"
     },
     "autoSign": {
       "title": "Automatic signing",
@@ -4865,7 +4867,13 @@
       "birthDate": "Date of birth",
       "dateHint": "YYYY-MM-DD",
       "confirm": "Save changes",
-      "done": "Details updated."
+      "done": "Details updated.",
+      "representative": "Minor's representative",
+      "representativePlaceholder": "Search by name or document",
+      "representativeEmpty": "No adult with that name in their organizations",
+      "relation": "Relationship",
+      "relationPlaceholder": "Choose the relationship",
+      "representativeRequired": "A minor needs an adult representative: choose who and the relationship. The representative signs with them on every document."
     },
     "error": {
       "generic": "We couldn't complete the action. Try again.",
@@ -4892,7 +4900,9 @@
       "FIRMANTE_EXISTE": "That number already belongs to another signer.",
       "TIPO_IDENTIFICACION_REP_LEGAL_INVALIDO": "The legal representative document must be for a natural person.",
       "SIN_WALLET": "This signer has no wallet: their record has no identification to sign in with.",
-      "WALLET_SIN_URL": "The wallet address is not set on the server. Ask whoever deploys to set it."
+      "WALLET_SIN_URL": "The wallet address is not set on the server. Ask whoever deploys to set it.",
+      "REPRESENTANTE_NO_VALIDO": "That representative can't be used: they must be a natural person, adult, with a birth date and in one of the minor's organizations.",
+      "RELACION_NO_VALIDA": "The relationship must be father, mother, guardian or other."
     },
     "legalEntities": {
       "loading": "Loading companies",
@@ -4928,6 +4938,12 @@
         "expeditionCity": "Issuing city",
         "expeditionDate": "Issue date"
       }
+    },
+    "relation": {
+      "padre": "Father",
+      "madre": "Mother",
+      "tutor": "Guardian",
+      "otro": "Other"
     }
   },
   "jur": {
