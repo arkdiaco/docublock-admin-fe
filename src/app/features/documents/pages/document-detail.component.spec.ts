@@ -18,6 +18,7 @@ import { sectionPath } from '../../../core/layout/console-nav';
 import { DialogService } from '../../../core/ui/dialog.service';
 import { NotificationService } from '../../../core/ui/notification.service';
 import type { ActionMenuItem } from '../../../shared/ui/action-menu.component';
+import { SignerCandidatePickerComponent } from '../components/signer-candidate-picker.component';
 import { DocumentSignersComponent } from '../components/document-signers.component';
 import type {
   PlatformDocumentDetail,
@@ -548,7 +549,7 @@ describe('Operación › Documentos › ficha', () => {
     const items = (fixture.componentInstance as unknown as { menuItems: () => { key: string }[] })
       .menuItems()
       .map((i) => i.key);
-    expect(items).toEqual(['finalize', 'cancel']);
+    expect(items).toEqual(['addSigner', 'finalize', 'cancel']);
   });
 
   const abrirPanel = (fixture: { detectChanges: () => void }, host: HTMLElement) => {
@@ -1845,6 +1846,166 @@ describe('Operación › Documentos › ficha', () => {
     tab(host, 'Versiones').click();
     fixture.detectChanges();
     expect(host.querySelector('.vs__comments')).toBeNull();
+  });
+
+  describe('agregar firmante', () => {
+    const enProceso = (over: Partial<PlatformDocumentDetail> = {}) =>
+      detail({
+        turn: { order: 2, onHold: false, pending: 1 },
+        signers: [
+          platformSigner({ identityId: 'i1', signerId: 's1', name: 'Ana Ruiz', checked: true }),
+          platformSigner({ identityId: 'i2', signerId: 's2', name: 'Luis Mora', order: 2 }),
+        ],
+        ...over,
+      });
+    const item = (fixture: ComponentFixture<DocumentDetailComponent>) =>
+      (fixture.componentInstance as unknown as { menuItems: () => ActionMenuItem[] })
+        .menuItems()
+        .find((entry) => entry.key === 'addSigner');
+    const abrir = (fixture: ComponentFixture<DocumentDetailComponent>, host: HTMLElement) => {
+      void (
+        fixture.componentInstance as unknown as { runDocument: (k: string) => Promise<void> }
+      ).runDocument('addSigner');
+      fixture.detectChanges();
+      return host.querySelector<HTMLElement>('dba-signer-add-form');
+    };
+    const buscar = async (fixture: ComponentFixture<DocumentDetailComponent>, text: string) => {
+      const picker = fixture.debugElement.query(By.directive(SignerCandidatePickerComponent))
+        .componentInstance as unknown as {
+        typed: (event: { filter: string }) => void;
+        options: () => { id: string; label: string; present: boolean }[];
+        pick: (id: string) => void;
+      };
+      picker.typed({ filter: text });
+      let req!: ReturnType<HttpTestingController['expectOne']>;
+      await vi.waitFor(() => {
+        req = http.expectOne((r) => r.url === '/platform/documents/signer-candidates');
+      });
+      return { picker, req };
+    };
+    const pedro = {
+      id: 's9',
+      name: 'Pedro Gil',
+      identification: '2000',
+      email: 'pedro@x.co',
+      minor: false,
+      autoSign: false,
+    };
+    const campo = (modal: HTMLElement, index: number, value: string) => {
+      const control = modal.querySelectorAll<HTMLInputElement>('dba-field input')[index];
+      control.value = value;
+      control.dispatchEvent(new Event('input'));
+    };
+
+    it('se ofrece en proceso, sale deshabilitado con la razón del core y no aparece en un documento firmado', async () => {
+      conPermisos(['platform:operations', 'platform:operations:manage']);
+      const abierto = await montar(enProceso());
+      expect(item(abierto.fixture)).toEqual({
+        key: 'addSigner',
+        labelKey: 'docs.act.addSigner.label',
+      });
+      abierto.fixture.destroy();
+
+      const bloque = await montar(
+        enProceso({
+          turn: { order: 2, onHold: false, pending: 1, addBlock: 'DOCUMENTO_EN_BLOQUE' },
+        }),
+      );
+      expect(item(bloque.fixture)).toEqual({
+        key: 'addSigner',
+        labelKey: 'docs.act.addSigner.label',
+        disabled: true,
+        hintKey: 'docs.error.DOCUMENTO_EN_BLOQUE',
+      });
+      expect(abrir(bloque.fixture, bloque.host)).toBeNull();
+      bloque.fixture.destroy();
+
+      const firmado = await montar(enProceso({ status: { progress: 3, state: 0, label: '' } }));
+      expect(item(firmado.fixture)).toBeUndefined();
+    });
+
+    it('busca a la persona, la agrega junto a quien está en turno, la invita y recarga', async () => {
+      conPermisos(['platform:operations', 'platform:operations:manage']);
+      const { fixture, host } = await montar(enProceso());
+      const ok = vi.spyOn(TestBed.inject(NotificationService), 'success');
+      const info = vi.spyOn(TestBed.inject(NotificationService), 'info');
+      const modal = abrir(fixture, host)!;
+      const confirmar = modal.querySelector<HTMLButtonElement>('.foot__go')!;
+      expect(modal.textContent).toContain('al mismo tiempo que Luis Mora');
+      expect(confirmar.disabled).toBe(true);
+
+      const { picker, req } = await buscar(fixture, ' gil ');
+      expect(req.request.params.get('search')).toBe('gil');
+      expect(req.request.params.get('organization')).toBe('o1');
+      req.flush([pedro, { ...pedro, id: 's2', name: 'Luis Mora' }]);
+      await vi.waitFor(() => expect(picker.options()).toHaveLength(2));
+      expect(picker.options().map((o) => o.present)).toEqual([false, true]);
+      picker.pick('s9');
+      campo(modal, 0, ' Codeudor ');
+      campo(modal, 1, ' faltaba el codeudor ');
+      fixture.detectChanges();
+      sinLlaves(host);
+      expect(confirmar.disabled).toBe(false);
+      confirmar.click();
+
+      let post!: ReturnType<HttpTestingController['expectOne']>;
+      await vi.waitFor(() => {
+        post = http.expectOne(
+          (r) => r.method === 'POST' && r.url === '/platform/documents/d1/signers',
+        );
+      });
+      expect(post.request.body).toEqual({
+        signerId: 's9',
+        atTurn: 2,
+        typeSign: 'Codeudor',
+        notify: true,
+        reason: 'faltaba el codeudor',
+      });
+      post.flush({
+        identityId: 'i9',
+        order: 2,
+        joins: true,
+        invitable: true,
+        notice: { invited: 1, mailed: 1, whatsapp: 1, autoSigned: 0 },
+      });
+      await recargar();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(host.querySelector('dba-signer-add-form')).toBeNull();
+      });
+      expect(ok).toHaveBeenCalledWith('Pedro Gil quedó como firmante en el turno 2.');
+      expect(info).toHaveBeenCalledWith('Invitaciones: 1 · por correo: 1 · por WhatsApp: 1');
+    });
+
+    it('si el core lo rechaza dice por qué y deja el formulario abierto con lo escrito', async () => {
+      conPermisos(['platform:operations', 'platform:operations:manage']);
+      const { fixture, host } = await montar(enProceso());
+      const mal = vi.spyOn(TestBed.inject(NotificationService), 'error');
+      const modal = abrir(fixture, host)!;
+      const { picker, req } = await buscar(fixture, 'gil');
+      req.flush([pedro]);
+      await vi.waitFor(() => expect(picker.options()).toHaveLength(1));
+      picker.pick('s9');
+      campo(modal, 1, 'faltaba el codeudor');
+      fixture.detectChanges();
+      modal.querySelector<HTMLButtonElement>('.foot__go')!.click();
+      await vi.waitFor(() =>
+        http
+          .expectOne((r) => r.url === '/platform/documents/d1/signers')
+          .flush({ code: 'FIRMANTE_YA_ESTA' }, { status: 409, statusText: 'Conflict' }),
+      );
+      await vi.waitFor(() => http.expectOne('/platform/documents/d1').flush(enProceso()));
+      http
+        .expectOne('/platform/documents/d1/traceability')
+        .flush({ documentId: 'd1', total: 0, events: [] });
+      await vi.waitFor(() =>
+        expect(mal).toHaveBeenCalledWith('Esa persona ya es firmante de este documento.'),
+      );
+      fixture.detectChanges();
+      expect(
+        host.querySelectorAll<HTMLInputElement>('dba-signer-add-form dba-field input')[1].value,
+      ).toBe('faltaba el codeudor');
+    });
   });
 
   describe('rehabilitar un documento rechazado', () => {

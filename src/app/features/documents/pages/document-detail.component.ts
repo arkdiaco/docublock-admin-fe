@@ -52,6 +52,10 @@ import {
   SignerReactivateFormComponent,
   type ReactivationRequest,
 } from '../components/signer-reactivate-form.component';
+import {
+  SignerAddFormComponent,
+  type SignerAdditionRequest,
+} from '../components/signer-add-form.component';
 import { SignerRemoveFormComponent } from '../components/signer-remove-form.component';
 import { DocumentReopenFormComponent } from '../components/document-reopen-form.component';
 import { TurnFixFormComponent } from '../components/turn-fix-form.component';
@@ -72,7 +76,13 @@ import type {
   TurnNotice,
 } from '../data/documents.models';
 import { canReopen, reopenReportOf } from '../data/document-reopen';
-import { currentVersionId, documentActionsOf, statusViewOf } from '../data/document-view';
+import {
+  awaitingSignatures,
+  currentVersionId,
+  documentActionsOf,
+  statusViewOf,
+} from '../data/document-view';
+import { additionDoneOf } from '../data/signer-addition';
 import type { Phrase } from '../data/signer-changes';
 import { REASON_MIN } from '../data/reason';
 import type { RemovedSigner } from '../data/trace-reading';
@@ -90,6 +100,7 @@ import { safeDate } from '../../../shared/i18n/safe-date';
 const TAB_KEYS = ['summary', 'signers', 'versions', 'trace'] as const;
 
 const MENU_KEYS: readonly string[] = [
+  'addSigner',
   'reopen',
   'finalize',
   'cancel',
@@ -133,6 +144,7 @@ const REASON: DialogReason = {
     DocumentVersionsComponent,
     DocumentTraceComponent,
     RawDataComponent,
+    SignerAddFormComponent,
     SignerFeaturesFormComponent,
     SignerReactivateFormComponent,
     SignerRemoveFormComponent,
@@ -317,6 +329,15 @@ const REASON: DialogReason = {
           (dismissed)="closeReplace()"
         />
       }
+      @if (adding()) {
+        <dba-signer-add-form
+          [document]="doc"
+          [busy]="pending.key() === 'addSigner'"
+          [waiting]="waitingFor('addSigner')"
+          (submitted)="addSigner($event)"
+          (dismissed)="closeAdd()"
+        />
+      }
       @if (reopening()) {
         <dba-document-reopen-form
           [document]="doc"
@@ -399,6 +420,7 @@ export class DocumentDetailComponent {
   protected readonly editing = signal<SignerEdit | null>(null);
   protected readonly fixingTurn = signal(false);
   protected readonly reopening = signal(false);
+  protected readonly adding = signal(false);
   protected readonly replacing = signal<DocumentVersion | null>(null);
   protected readonly currentVersion = computed(() => {
     const versions = this.detail()?.versions ?? [];
@@ -439,6 +461,14 @@ export class DocumentDetailComponent {
     const allowed = documentActionsOf(doc, doc.signers);
     const items: ActionMenuItem[] = [];
     if (canReopen(doc)) items.push({ key: 'reopen', labelKey: 'docs.act.reopen.label' });
+    if (awaitingSignatures(doc))
+      items.push({
+        key: 'addSigner',
+        labelKey: 'docs.act.addSigner.label',
+        ...(doc.turn.addBlock
+          ? { disabled: true, hintKey: `docs.error.${doc.turn.addBlock}` }
+          : {}),
+      });
     if (allowed.finalize) items.push({ key: 'finalize', labelKey: 'docs.act.finalize.label' });
     if (allowed.register) items.push({ key: 'register', labelKey: 'docs.act.register.label' });
     if (allowed.regenerate)
@@ -583,6 +613,9 @@ export class DocumentDetailComponent {
       case 'reopen':
         this.reopening.set(true);
         return;
+      case 'addSigner':
+        if (awaitingSignatures(doc) && !doc.turn.addBlock) this.adding.set(true);
+        return;
       case 'fixTurn':
         if (doc.turn.fix) this.fixingTurn.set(true);
         return;
@@ -685,6 +718,31 @@ export class DocumentDetailComponent {
     });
     if (outcome && !outcome.access && doc.id === this.id())
       await this.retryCut(doc.id, signer, reason);
+  }
+
+  protected closeAdd(): void {
+    if (this.pending.key() !== 'addSigner') this.adding.set(false);
+  }
+
+  protected async addSigner({ name, addition }: SignerAdditionRequest): Promise<void> {
+    const doc = this.detail();
+    if (!doc || this.pending.key()) return;
+    await this.pending.run('addSigner', async () => {
+      try {
+        const outcome = await firstValueFrom(this.api.addSigner(doc.id, addition));
+        this.notify.success(this.phrase(additionDoneOf(name, outcome)));
+        if (outcome.notice) this.report(outcome.notice);
+        this.adding.set(false);
+      } catch (error) {
+        if (errorCodeOf(error) === 'FIRMANTE_INVALIDO')
+          this.notify.error(this.label('docs.addSigner.unknown'));
+        else this.fail(error);
+      }
+      await this.load(doc.id, false);
+      const current = this.detail();
+      if (current && (!awaitingSignatures(current) || current.turn.addBlock))
+        this.adding.set(false);
+    });
   }
 
   protected closeReopen(): void {

@@ -18,6 +18,9 @@ import type {
   RawSigner,
   ReactivationChoice,
   ReactivationOutcome,
+  SignerAddition,
+  SignerAdditionOutcome,
+  SignerCandidate,
   SignerChange,
   SignerChangeOutcome,
   SignerFileKind,
@@ -212,6 +215,19 @@ export class DocumentsApi {
       { reason, ...change },
       { context: silent() },
     );
+  }
+
+  signerCandidates(organization: string, search: string): Observable<SignerCandidate[]> {
+    return this.http.get<SignerCandidate[]>(`${BASE}/signer-candidates`, {
+      params: toParams({ organization, search }),
+      context: silent(),
+    });
+  }
+
+  addSigner(id: string, addition: SignerAddition): Observable<SignerAdditionOutcome> {
+    return this.http.post<SignerAdditionOutcome>(`${BASE}/${id}/signers`, addition, {
+      context: silent(),
+    });
   }
 
   removeSigner(

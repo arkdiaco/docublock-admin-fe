@@ -598,6 +598,38 @@ describe('Documentos: lo que dice cada evento', () => {
     expect(reading.cut).toBeUndefined();
   });
 
+  it('agregar a un firmante dice a quién, en qué turno, con qué rol y qué se le pide', () => {
+    const reading = traceReadingOf(
+      event('admin.signer_added', {
+        reason: 'faltaba el codeudor',
+        identityId: 'i9',
+        name: 'Pedro Gil',
+        identification: '10',
+        email: 'p@x.co',
+        typeSign: 'Codeudor',
+        order: 3,
+        joins: false,
+        validations: {
+          biometricValid: true,
+          basicIdentityValid: true,
+          identityValid: false,
+          skipEmail: true,
+        },
+      }),
+    );
+    expect(reading.lines).toEqual([
+      { key: 'docs.traceUi.reason', params: { reason: 'faltaba el codeudor' }, failed: false },
+      { key: 'docs.traceUi.removal.signer', params: { who: 'Pedro Gil · 10 · p@x.co' } },
+      { key: 'docs.traceUi.added.turn', params: { order: 3, role: 'Codeudor' } },
+      {
+        key: 'docs.traceUi.added.validations',
+        terms: [{ key: 'docs.feat.biometricValid' }, { key: 'docs.feat.fullIdentity' }],
+      },
+    ]);
+    expect(reading.failed).toBe(false);
+    expect(reading.copy).toBeUndefined();
+  });
+
   it('un retiro sin corte de acceso ni copia lo marca como falla y ofrece cortar lo que quedó vivo', () => {
     const reading = traceReadingOf(
       event('admin.signer_removed', { identityId: 'i9', nobodyPending: true }),

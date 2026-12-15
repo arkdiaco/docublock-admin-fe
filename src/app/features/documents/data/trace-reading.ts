@@ -381,17 +381,46 @@ const turnLine = (details: Details): Entry => {
     : { key: 'docs.traceUi.turn.moved', params: { from, to } };
 };
 
+const signerLine = (details: Details): Entry => {
+  const who = [text(details['name']), text(details['identification']), text(details['email'])]
+    .filter((part) => part !== '')
+    .join(' · ');
+  return who ? { key: 'docs.traceUi.removal.signer', params: { who } } : null;
+};
+
+const ADDED_VALIDATIONS: readonly (readonly [string, string])[] = [
+  ['identityValid', 'docs.feat.identityValid'],
+  ['biometricValid', 'docs.feat.biometricValid'],
+  ['checkDataRegistry', 'docs.feat.checkDataRegistry'],
+  ['basicIdentityValid', 'docs.feat.fullIdentity'],
+  ['reqDocument', 'docs.feat.reqDocument'],
+];
+
+const signerAdded = (details: Details): Part => {
+  const order = amount(details['order']);
+  const asked = record(details['validations']) ?? {};
+  const terms = ADDED_VALIDATIONS.filter(([field]) => asked[field] === true).map(([, key]) => ({
+    key,
+  }));
+  return {
+    lines: [
+      signerLine(details),
+      order === null
+        ? null
+        : { key: 'docs.traceUi.added.turn', params: { order, role: text(details['typeSign']) } },
+      terms.length > 0 ? { key: 'docs.traceUi.added.validations', terms } : null,
+    ],
+  };
+};
+
 const signerRemoved = (details: Details): Part => {
   const name = text(details['name']);
   const identityId = text(details['identityId']);
-  const who = [name, text(details['identification']), text(details['email'])]
-    .filter((part) => part !== '')
-    .join(' · ');
   const access = record(details['access']);
   const person = identityId ? { identityId, name: name || identityId } : null;
   return {
     lines: [
-      who ? { key: 'docs.traceUi.removal.signer', params: { who } } : null,
+      signerLine(details),
       turnLine(record(details['turn']) ?? {}),
       details['nobodyPending'] === true ? { key: 'docs.traceUi.removal.nobody' } : null,
       details['formLeftPending'] === true ? { key: 'docs.traceUi.removal.form' } : null,
@@ -466,6 +495,7 @@ const READERS: ReadonlyMap<string, (details: Details) => Part> = new Map([
   ['admin.blockchain_register_requested', anchorRequested],
   ['admin.validations_reactivated', reactivated],
   ['admin.signer_features_changed', featuresChanged],
+  ['admin.signer_added', signerAdded],
   ['admin.signer_removed', signerRemoved],
   ['admin.signer_links_revoked', linksRevoked],
   ['admin.turn_fixed', turnFixed],

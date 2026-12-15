@@ -4,6 +4,7 @@ export const TRACE_KEYS: ReadonlySet<string> = new Set([
   'admin_document_reopened',
   'admin_document_regenerated',
   'admin_signature_applied',
+  'admin_signer_added',
   'admin_signer_features_changed',
   'admin_signer_links_revoked',
   'admin_signer_removed',
