@@ -2713,6 +2713,10 @@
         "moved": "El turno abierto pasó del {{from}} al {{to}}",
         "pending": "Pendientes en el turno nuevo: {{total}}"
       },
+      "added": {
+        "turn": "Turno {{order}}, en calidad de {{role}}",
+        "validations": "Se le pide:"
+      },
       "removal": {
         "signer": "Firmante: {{who}}",
         "nobody": "No quedó nadie por firmar",
@@ -2835,6 +2839,7 @@
       "consent_accepted": "Consentimiento aceptado",
       "admin_signer_features_changed": "Características del firmante cambiadas por administración",
       "admin_validations_reactivated": "Validaciones reactivadas por administración",
+      "admin_signer_added": "Firmante agregado por administración",
       "admin_signer_removed": "Firmante quitado por administración",
       "admin_signer_links_revoked": "Enlaces del firmante revocados por administración",
       "admin_turn_fixed": "Turno corregido por administración",
@@ -2896,6 +2901,9 @@
       "pdfError": "No se pudo abrir el PDF",
       "fileError": "No se pudo abrir el archivo",
       "bundleError": "No se pudo descargar el expediente",
+      "addSigner": {
+        "label": "Agregar firmante"
+      },
       "fixTurn": {
         "label": "Corregir turno"
       },
@@ -2960,6 +2968,8 @@
       "PDF_DANADO": "El PDF {{filename}} está incompleto o dañado. Ábrelo en tu computador para revisarlo y vuelve a subirlo.",
       "NO_ES_PDF": "El archivo {{filename}} no es un PDF.",
       "ARCHIVO_VACIO": "Falta el archivo PDF.",
+      "FIRMANTE_YA_ESTA": "Esa persona ya es firmante de este documento.",
+      "TURNO_INVALIDO": "Ese turno ya no recibe firmantes. Elige otro.",
       "VERSION_FIRMADA": "Esta versión es el documento ya firmado y sellado; su archivo no se puede cambiar porque dejaría de coincidir con el sello."
     },
     "bulk": {
@@ -3138,6 +3148,45 @@
         "message": "{{name}} ya no está en el documento, pero sus enlaces pueden seguir vivos. Reintenta para cortarlos.",
         "retry": "Reintentar"
       }
+    },
+    "addSigner": {
+      "title": "Agregar firmante",
+      "lead": "Se suma a los firmantes del documento. Lo que ya firmaron los demás no cambia.",
+      "who": "Firmante",
+      "whoPlaceholder": "Busca por nombre, identificación o correo",
+      "filter": "Nombre, identificación o correo",
+      "type": "Escribe al menos 2 letras para buscar.",
+      "searching": "Buscando…",
+      "none": "No hay firmantes registrados con esa búsqueda.",
+      "searchError": "No se pudo buscar. Inténtalo de nuevo.",
+      "present": "Ya está en el documento",
+      "when": "Cuándo firma",
+      "choice": {
+        "now": "Ahora, junto a {{names}} (turno {{order}})",
+        "later": "En el turno {{order}}, junto a {{names}}",
+        "end": "Al final, en el turno {{order}}"
+      },
+      "turn": {
+        "now": "Firma en el turno abierto, el {{order}}, al mismo tiempo que {{names}}.",
+        "later": "Firma en el turno {{order}}, junto a {{names}}. La invitación le llega cuando se abra ese turno.",
+        "end": "Firma de último, en el turno {{order}}. La invitación le llega cuando se abra ese turno.",
+        "fix": "En el turno abierto ya no hay nadie por firmar: después de agregarlo, usa «Corregir turno» para abrir el siguiente y enviar la invitación."
+      },
+      "notify": {
+        "label": "Enviarle la invitación al agregarlo",
+        "hint": "Recibe la invitación normal: correo, WhatsApp y enlace para firmar."
+      },
+      "role": "En calidad de (opcional)",
+      "rolePlaceholder": "Firmante",
+      "warn": {
+        "minor": "Es menor de edad: su representante no se agrega solo. Agrégalo también como firmante.",
+        "noEmail": "No tiene correo registrado: la invitación solo puede llegarle por WhatsApp.",
+        "quiet": "Sin la invitación no se entera de que debe firmar. Puedes enviársela después con «Reenviar invitación».",
+        "integration": "Es un documento de integración: el sistema del cliente no recibe aviso de que se agregó este firmante."
+      },
+      "confirm": "Agregar firmante",
+      "done": "{{name}} quedó como firmante en el turno {{order}}.",
+      "unknown": "Ese firmante ya no está registrado. Búscalo de nuevo."
     },
     "turnNotice": {
       "label": "Avisar a quien queda libre",

@@ -2713,6 +2713,10 @@
         "moved": "The open turn moved from {{from}} to {{to}}",
         "pending": "Pending in the new turn: {{total}}"
       },
+      "added": {
+        "turn": "Turn {{order}}, signing as {{role}}",
+        "validations": "They are asked for:"
+      },
       "removal": {
         "signer": "Signer: {{who}}",
         "nobody": "Nobody was left to sign",
@@ -2835,6 +2839,7 @@
       "consent_accepted": "Consent accepted",
       "admin_signer_features_changed": "Signer features changed by admin",
       "admin_validations_reactivated": "Validations reactivated by admin",
+      "admin_signer_added": "Signer added by admin",
       "admin_signer_removed": "Signer removed by admin",
       "admin_signer_links_revoked": "Signer links revoked by admin",
       "admin_turn_fixed": "Turn fixed by admin",
@@ -2896,6 +2901,9 @@
       "pdfError": "The PDF could not be opened",
       "fileError": "The file could not be opened",
       "bundleError": "The evidence file could not be downloaded",
+      "addSigner": {
+        "label": "Add signer"
+      },
       "fixTurn": {
         "label": "Fix turn"
       },
@@ -2960,6 +2968,8 @@
       "PDF_DANADO": "The PDF {{filename}} is incomplete or damaged. Open it on your computer to check it and upload it again.",
       "NO_ES_PDF": "The file {{filename}} is not a PDF.",
       "ARCHIVO_VACIO": "The PDF file is missing.",
+      "FIRMANTE_YA_ESTA": "That person is already a signer of this document.",
+      "TURNO_INVALIDO": "That turn no longer takes signers. Choose another one.",
       "VERSION_FIRMADA": "This version is the signed and sealed document; its file cannot be changed because it would no longer match the seal."
     },
     "bulk": {
@@ -3138,6 +3148,45 @@
         "message": "{{name}} is no longer in the document, but their links may still be live. Retry to cut them.",
         "retry": "Retry"
       }
+    },
+    "addSigner": {
+      "title": "Add signer",
+      "lead": "They join the document's signers. What the others already signed doesn't change.",
+      "who": "Signer",
+      "whoPlaceholder": "Search by name, ID or email",
+      "filter": "Name, ID or email",
+      "type": "Type at least 2 letters to search.",
+      "searching": "Searching…",
+      "none": "No registered signers match that search.",
+      "searchError": "The search failed. Try again.",
+      "present": "Already in the document",
+      "when": "When they sign",
+      "choice": {
+        "now": "Now, with {{names}} (turn {{order}})",
+        "later": "In turn {{order}}, with {{names}}",
+        "end": "Last, in turn {{order}}"
+      },
+      "turn": {
+        "now": "They sign in the open turn, {{order}}, at the same time as {{names}}.",
+        "later": "They sign in turn {{order}}, with {{names}}. The invitation goes out when that turn opens.",
+        "end": "They sign last, in turn {{order}}. The invitation goes out when that turn opens.",
+        "fix": "Nobody is left to sign in the open turn: after adding them, use “Fix turn” to open the next one and send the invitation."
+      },
+      "notify": {
+        "label": "Send them the invitation when added",
+        "hint": "They get the regular invitation: email, WhatsApp and a signing link."
+      },
+      "role": "Signing as (optional)",
+      "rolePlaceholder": "Firmante",
+      "warn": {
+        "minor": "They are a minor: their representative isn't added automatically. Add the representative as a signer too.",
+        "noEmail": "They have no registered email: the invitation can only reach them by WhatsApp.",
+        "quiet": "Without the invitation they won't know they have to sign. You can send it later with “Resend invitation”.",
+        "integration": "It's an integration document: the client's system gets no notice that this signer was added."
+      },
+      "confirm": "Add signer",
+      "done": "{{name}} is now a signer in turn {{order}}.",
+      "unknown": "That signer is no longer registered. Search again."
     },
     "turnNotice": {
       "label": "Notify whoever is freed",

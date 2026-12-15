@@ -443,6 +443,7 @@ export interface DocumentTurn {
   pending: number;
   fix?: TurnFix;
   fixBlock?: TurnFixBlock;
+  addBlock?: OutOfScope;
 }
 
 export interface ReminderRule {
@@ -602,6 +603,36 @@ export interface SignerRemovalOutcome extends RemovalEffect {
   identityId: string;
   orders: number[];
   access?: SignerAccessCut;
+  notice?: TurnNotice;
+}
+
+export interface SignerCandidate {
+  id: string;
+  name: string;
+  identification?: string;
+  email?: string;
+  minor: boolean;
+  autoSign: boolean;
+}
+
+export type AdditionValidation =
+  Exclude<SignerFeature, 'fullIdentity'> | 'basicIdentityValid';
+
+export type AdditionValidations = Partial<Record<AdditionValidation, boolean>>;
+
+export interface SignerAddition extends AdditionValidations {
+  signerId: string;
+  atTurn?: number;
+  typeSign?: string;
+  reason: string;
+  notify: boolean;
+}
+
+export interface SignerAdditionOutcome {
+  identityId: string;
+  order: number;
+  joins: boolean;
+  invitable: boolean;
   notice?: TurnNotice;
 }
 
