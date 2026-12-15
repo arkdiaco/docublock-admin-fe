@@ -4969,6 +4969,7 @@
       "done": "Datos actualizados.",
       "representative": "Representante del menor",
       "representativePlaceholder": "Busca por nombre o documento",
+      "representativeUndated": "Sin fecha de nacimiento",
       "representativeEmpty": "Nadie mayor de edad con ese nombre en sus organizaciones",
       "relation": "Relación",
       "relationPlaceholder": "Elige la relación",

@@ -29,7 +29,7 @@ import type {
   PlatformSignerDetail,
   SignerChanges,
   SignerIdentificationImpact,
-  SignerRepresentation,
+  RepresentativeCandidate,
 } from '../data/signers.models';
 import {
   isMinorBirth,
@@ -63,11 +63,18 @@ export interface RepresentativeOption {
   label: string;
 }
 
-export const representativeOptionOf = (candidate: SignerRepresentation): RepresentativeOption => ({
+export const representativeOptionOf = (
+  candidate: RepresentativeCandidate,
+  undated: string,
+): RepresentativeOption => ({
   id: candidate.id,
-  label: candidate.identification
-    ? `${candidate.fullName} · ${candidate.identification}`
-    : candidate.fullName,
+  label: [
+    candidate.fullName,
+    candidate.identification,
+    candidate.withoutBirthDate ? undated : undefined,
+  ]
+    .filter(Boolean)
+    .join(' · '),
 });
 
 const representationChangesOf = (
@@ -438,7 +445,7 @@ export class SignerEditFormComponent implements OnInit {
   protected readonly reason = signal('');
   protected readonly representativeId = signal<string | null>(null);
   protected readonly relation = signal<RepresentativeRelation | null>(null);
-  private readonly candidates = signal<SignerRepresentation[]>([]);
+  private readonly candidates = signal<RepresentativeCandidate[]>([]);
   protected readonly countries = signal<CountryOption[]>([]);
   protected readonly kinds = signal<KindPersonOption[]>([]);
   private readonly types = signal<IdentificationTypeOption[]>([]);
@@ -487,7 +494,8 @@ export class SignerEditFormComponent implements OnInit {
     const found = this.candidates();
     const keep =
       current && !found.some((candidate) => candidate.id === current.id) ? [current] : [];
-    return [...keep, ...found].map(representativeOptionOf);
+    const undated = this.translate.instant('sig.edit.representativeUndated') as string;
+    return [...keep, ...found].map((candidate) => representativeOptionOf(candidate, undated));
   });
   protected readonly relationOptions = computed(() =>
     REPRESENTATIVE_RELATIONS.map((id) => ({

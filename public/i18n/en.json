@@ -4969,6 +4969,7 @@
       "done": "Details updated.",
       "representative": "Minor's representative",
       "representativePlaceholder": "Search by name or document",
+      "representativeUndated": "No date of birth",
       "representativeEmpty": "No adult with that name in their organizations",
       "relation": "Relationship",
       "relationPlaceholder": "Choose the relationship",
