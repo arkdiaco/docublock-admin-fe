@@ -256,6 +256,12 @@ describe('Visión general: frases de la actividad', () => {
   it('una acción desconocida no tiene llave: se muestra su código', () => {
     expect(activityKeyOf('organization.suspend')).toBe('act.organization.suspend');
     expect(activityKeyOf('algo.nuevo')).toBeNull();
+    for (const action of [
+      'documents.signer_add',
+      'documents.return',
+      'documents.previous_closing_view',
+    ])
+      expect(activityKeyOf(action)).toBe(`act.${action}`);
     expect(activityKeyOf('resellers.model_set')).toBe('act.resellers.model_set');
     expect(activityKeyOf('users.support_session')).toBe('act.users.support_session');
     expect(activityKeyOf('signers.wallet_session')).toBe('act.signers.wallet_session');

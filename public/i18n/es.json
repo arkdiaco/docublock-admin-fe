@@ -472,7 +472,10 @@
       "signer_links_revoke": "revocó los enlaces de un firmante",
       "turn_fix": "corrigió el turno de un documento",
       "filing_certificate_view": "descargó la constancia de radicación de un documento",
-      "version_file_replace": "reemplazó el archivo de una versión de un documento"
+      "version_file_replace": "reemplazó el archivo de una versión de un documento",
+      "return": "devolvió un documento firmado a en proceso",
+      "signer_add": "agregó un firmante a un documento",
+      "previous_closing_view": "vio un archivo de un cierre anterior de un documento"
     },
     "invoices": {
       "create": "creó una factura",
@@ -2732,11 +2735,18 @@
         "folios": "Folios: {{total}}",
         "annexes": "Anexos: {{total}}",
         "charged": "Radicación descontada",
-        "notCharged": "No se descontó: la organización no tenía saldo"
+        "notCharged": "No se descontó: la organización no tenía saldo",
+        "restamped": "No se descontó otra radicación: el documento se había devuelto"
       },
       "reopen": {
         "kept": "Firmas conservadas: {{total}}",
         "rejected": "Motivo del rechazo: «{{reason}}»"
+      },
+      "returned": {
+        "versions": "Pasaron al historial: {{versions}}",
+        "chain": "Registro en blockchain anterior: {{hash}}",
+        "filing": "Conserva el radicado {{number}}",
+        "deadline": "Se quitó el plazo para firmar, que ya había vencido"
       }
     },
     "trace": {
@@ -2847,7 +2857,8 @@
       "document_filed": "Documento radicado",
       "signature_stuck": "La firma aprobada no se pudo aplicar; soporte fue avisado",
       "admin_signature_applied": "Soporte aplicó la firma aprobada",
-      "admin_version_file_replaced": "Archivo de versión reemplazado por administración"
+      "admin_version_file_replaced": "Archivo de versión reemplazado por administración",
+      "admin_document_returned": "Documento firmado devuelto a en proceso por administración"
     },
     "act": {
       "reasonLabel": "Razón (queda en la trazabilidad)",
@@ -2908,7 +2919,10 @@
         "label": "Corregir turno"
       },
       "reasonMin": "Mínimo 3 caracteres.",
-      "waiting": "Espera a que termine la acción que está en curso."
+      "waiting": "Espera a que termine la acción que está en curso.",
+      "return": {
+        "label": "Devolver a en proceso"
+      }
     },
     "error": {
       "YA_FINALIZADO": "El documento ya está finalizado.",
@@ -2970,7 +2984,10 @@
       "ARCHIVO_VACIO": "Falta el archivo PDF.",
       "FIRMANTE_YA_ESTA": "Esa persona ya es firmante de este documento.",
       "TURNO_INVALIDO": "Ese turno ya no recibe firmantes. Elige otro.",
-      "VERSION_FIRMADA": "Esta versión es el documento ya firmado y sellado; su archivo no se puede cambiar porque dejaría de coincidir con el sello."
+      "VERSION_FIRMADA": "Esta versión es el documento ya firmado y sellado; su archivo no se puede cambiar porque dejaría de coincidir con el sello.",
+      "SIN_PDF_BASE": "No se conserva el PDF sin la hoja de firmas: sin él no se puede volver a cerrar el documento.",
+      "PDF_BASE_ILEGIBLE": "El PDF sin la hoja de firmas no se pudo leer: sin él no se puede volver a cerrar el documento.",
+      "CIERRE_NO_ENCONTRADO": "Ese cierre ya no está en el historial del documento."
     },
     "bulk": {
       "lead": "Solo documentos firmados. Se rehace el PDF con la hoja de firmas y se vuelve a registrar en blockchain. No se avisa a los firmantes ni se descuenta del plan.",
@@ -3322,6 +3339,39 @@
       "confirm": "Reemplazar archivo",
       "done": "Archivo de la versión {{index}} reemplazado",
       "pickLabel": "PDF que reemplaza al de la versión"
+    },
+    "return": {
+      "title": "Devolver a en proceso",
+      "lead": "Para incluir a una persona que faltó en un documento ya firmado.",
+      "sum": {
+        "kept": "Se conservan las {{signed}} firmas: nadie vuelve a firmar.",
+        "keptOne": "Se conserva la firma que ya está: esa persona no vuelve a firmar.",
+        "turn": "La persona nueva firma de última, en el turno {{order}}. Mientras tanto, el documento queda «En progreso».",
+        "history": "El PDF final actual pasa al historial, en la pestaña «Versiones».",
+        "historyCert": "El PDF final y el certificado actuales pasan al historial, en la pestaña «Versiones».",
+        "close": "Cuando firme, sale un PDF final con todas las firmas y se avisa otra vez a los firmantes y al responsable."
+      },
+      "who": "Persona que faltó",
+      "notify": "Enviarle la invitación al devolverlo",
+      "warn": {
+        "copies": "Las copias del PDF que ya se enviaron se siguen reconociendo al verificarlas, pero dejan de ser la versión final.",
+        "chain": "Ya está registrado en blockchain: ese registro queda en el historial. Al cerrarse de nuevo se hace otro registro, con un certificado nuevo.",
+        "filing": "Está radicado con el número {{number}}: conserva el número, pero cambia la fecha y el sello al cerrarse. No se descuenta otra radicación.",
+        "archived": "Está archivado: al devolverlo queda activo otra vez.",
+        "integration": "Es un documento de integración: el sistema del cliente no recibe aviso de que el documento se devolvió.",
+        "deadline": "El plazo para firmar venció el {{date}}: se quita, para que el documento no pase a «Vencido»."
+      },
+      "confirm": "Devolver y agregar",
+      "done": "Documento devuelto. {{name}} quedó como firmante en el turno {{order}}.",
+      "deadlineRemoved": "Se quitó el plazo para firmar, que ya había vencido.",
+      "notSigned": "El documento ya no está firmado: otra persona pudo devolverlo. Revisa la ficha."
+    },
+    "closings": {
+      "title": "Cierres anteriores ({{total}})",
+      "lead": "El documento se devolvió para incluir a alguien más. Estos son los archivos que tenía.",
+      "returned": "Devuelto el {{date}}",
+      "filing": "Radicado {{number}}",
+      "chain": "Ver en blockchain"
     }
   },
   "orgPicker": {

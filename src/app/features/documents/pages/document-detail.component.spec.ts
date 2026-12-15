@@ -2133,4 +2133,255 @@ describe('Operación › Documentos › ficha', () => {
       );
     });
   });
+
+  describe('devolver un documento firmado', () => {
+    const firmado = (over: Partial<PlatformDocumentDetail> = {}) =>
+      detail({
+        status: { progress: 3, state: 0, label: 'firmado' },
+        anchored: true,
+        turn: { order: 2, onHold: false, pending: 0 },
+        signers: [
+          platformSigner({ identityId: 'i1', signerId: 's1', name: 'Ana Ruiz', checked: true }),
+          platformSigner({
+            identityId: 'i2',
+            signerId: 's2',
+            name: 'Luis Mora',
+            order: 2,
+            checked: true,
+          }),
+        ],
+        signedReturn: { allowed: true },
+        previousClosings: [],
+        ...over,
+      });
+    const item = (fixture: ComponentFixture<DocumentDetailComponent>) =>
+      (fixture.componentInstance as unknown as { menuItems: () => ActionMenuItem[] })
+        .menuItems()
+        .find((entry) => entry.key === 'return');
+    const abrir = (fixture: ComponentFixture<DocumentDetailComponent>, host: HTMLElement) => {
+      void (
+        fixture.componentInstance as unknown as { runDocument: (k: string) => Promise<void> }
+      ).runDocument('return');
+      fixture.detectChanges();
+      return host.querySelector<HTMLElement>('dba-document-return-form');
+    };
+    const elegir = async (fixture: ComponentFixture<DocumentDetailComponent>) => {
+      const picker = fixture.debugElement.query(By.directive(SignerCandidatePickerComponent))
+        .componentInstance as unknown as {
+        typed: (event: { filter: string }) => void;
+        options: () => unknown[];
+        pick: (id: string) => void;
+      };
+      picker.typed({ filter: 'gil' });
+      await vi.waitFor(() =>
+        http
+          .expectOne((r) => r.url === '/platform/documents/signer-candidates')
+          .flush([
+            { id: 's9', name: 'Pedro Gil', email: 'pedro@x.co', minor: false, autoSign: false },
+          ]),
+      );
+      await vi.waitFor(() => expect(picker.options()).toHaveLength(1));
+      picker.pick('s9');
+    };
+    const campo = (modal: HTMLElement, index: number, value: string) => {
+      const control = modal.querySelectorAll<HTMLInputElement>('dba-field input')[index];
+      control.value = value;
+      control.dispatchEvent(new Event('input'));
+    };
+    const enviado = async () => {
+      let post!: ReturnType<HttpTestingController['expectOne']>;
+      await vi.waitFor(() => {
+        post = http.expectOne(
+          (r) => r.method === 'POST' && r.url === '/platform/documents/d1/return',
+        );
+      });
+      return post;
+    };
+    const responderFicha = async (body: PlatformDocumentDetail) => {
+      await vi.waitFor(() => http.expectOne('/platform/documents/d1').flush(body));
+      http
+        .expectOne('/platform/documents/d1/traceability')
+        .flush({ documentId: 'd1', total: 0, events: [] });
+    };
+
+    it('se ofrece si el core lo permite, sale deshabilitado con su razón y pide permiso de gestionar', async () => {
+      conPermisos(['platform:operations', 'platform:operations:manage']);
+      const listo = await montar(firmado());
+      expect(item(listo.fixture)).toEqual({ key: 'return', labelKey: 'docs.act.return.label' });
+      conPermisos(['platform:operations']);
+      listo.fixture.detectChanges();
+      expect(item(listo.fixture)).toBeUndefined();
+      listo.fixture.destroy();
+
+      conPermisos(['platform:operations', 'platform:operations:manage']);
+      const sinBase = await montar(
+        firmado({ signedReturn: { allowed: false, block: 'SIN_PDF_BASE' } }),
+      );
+      expect(item(sinBase.fixture)).toEqual({
+        key: 'return',
+        labelKey: 'docs.act.return.label',
+        disabled: true,
+        hintKey: 'docs.error.SIN_PDF_BASE',
+      });
+      expect(abrir(sinBase.fixture, sinBase.host)).toBeNull();
+      sinBase.fixture.destroy();
+
+      const abierto = await montar();
+      expect(item(abierto.fixture)).toBeUndefined();
+    });
+
+    it('explica lo que implica, agrega a la persona, la invita y recarga', async () => {
+      conPermisos(['platform:operations', 'platform:operations:manage']);
+      const { fixture, host } = await montar(
+        firmado({ signing: { deadline: '2026-01-01T00:00:00.000Z' } }),
+      );
+      const ok = vi.spyOn(TestBed.inject(NotificationService), 'success');
+      const info = vi.spyOn(TestBed.inject(NotificationService), 'info');
+      const modal = abrir(fixture, host)!;
+      const texto = () => modal.textContent?.replace(/\s+/g, ' ') ?? '';
+      for (const parte of [
+        'Devolver a en proceso',
+        'Se conservan las 2 firmas: nadie vuelve a firmar.',
+        'en el turno 3',
+        'blockchain',
+        'dejan de ser la versión final',
+      ])
+        expect(texto(), parte).toContain(parte);
+      const confirmar = modal.querySelector<HTMLButtonElement>('.foot__go')!;
+      expect(confirmar.disabled).toBe(true);
+      await elegir(fixture);
+      campo(modal, 0, ' Codeudor ');
+      campo(modal, 1, ' faltaba el codeudor ');
+      fixture.detectChanges();
+      modal.querySelector<HTMLElement>('p-toggleswitch:has(#val-identityValid)')!.click();
+      fixture.detectChanges();
+      sinLlaves(host);
+      expect(confirmar.disabled).toBe(false);
+      confirmar.click();
+      const post = await enviado();
+      expect(post.request.body).toEqual({
+        signerId: 's9',
+        typeSign: 'Codeudor',
+        identityValid: true,
+        notify: true,
+        reason: 'faltaba el codeudor',
+      });
+      post.flush({
+        identityId: 'i9',
+        order: 3,
+        withdrawnVersions: [2],
+        wasAnchored: true,
+        removedDeadline: '2026-01-01T00:00:00.000Z',
+        notice: { invited: 1, mailed: 1, whatsapp: 0, autoSigned: 0 },
+      });
+      await recargar();
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(host.querySelector('dba-document-return-form')).toBeNull();
+      });
+      expect(ok).toHaveBeenCalledWith(
+        'Documento devuelto. Pedro Gil quedó como firmante en el turno 3. Se quitó el plazo para firmar, que ya había vencido.',
+      );
+      expect(info).toHaveBeenCalledWith('Invitaciones: 1 · por correo: 1 · por WhatsApp: 0');
+    });
+
+    it('si el core lo rechaza dice por qué y deja lo escrito; si ya no está firmado, cierra el formulario', async () => {
+      conPermisos(['platform:operations', 'platform:operations:manage']);
+      const { fixture, host } = await montar(firmado());
+      const mal = vi.spyOn(TestBed.inject(NotificationService), 'error');
+      const modal = abrir(fixture, host)!;
+      await elegir(fixture);
+      campo(modal, 1, 'faltaba el codeudor');
+      fixture.detectChanges();
+      const confirmar = modal.querySelector<HTMLButtonElement>('.foot__go')!;
+      confirmar.click();
+      (await enviado()).flush(
+        { code: 'PDF_BASE_ILEGIBLE' },
+        { status: 409, statusText: 'Conflict' },
+      );
+      await responderFicha(firmado());
+      await vi.waitFor(() =>
+        expect(mal).toHaveBeenCalledWith(
+          'El PDF sin la hoja de firmas no se pudo leer: sin él no se puede volver a cerrar el documento.',
+        ),
+      );
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(confirmar.disabled).toBe(false);
+      });
+      expect(modal.querySelectorAll<HTMLInputElement>('dba-field input')[1].value).toBe(
+        'faltaba el codeudor',
+      );
+
+      confirmar.click();
+      (await enviado()).flush(
+        { code: 'DOCUMENTO_NO_FIRMADO' },
+        { status: 400, statusText: 'Bad Request' },
+      );
+      await responderFicha(detail());
+      await vi.waitFor(() => {
+        fixture.detectChanges();
+        expect(host.querySelector('dba-document-return-form')).toBeNull();
+      });
+      expect(mal).toHaveBeenLastCalledWith(
+        'El documento ya no está firmado: otra persona pudo devolverlo. Revisa la ficha.',
+      );
+    });
+
+    it('Versiones lista los cierres anteriores y abre su PDF y su certificado, también con solo lectura', async () => {
+      conPermisos(['platform:operations']);
+      const restaurar = stubObjectUrls();
+      vi.spyOn(window, 'open').mockReturnValue(null);
+      const { fixture, host } = await montar(
+        detail({
+          previousClosings: [
+            {
+              index: 0,
+              returnedAt: '2026-12-15T15:00:00.000Z',
+              reason: 'Faltaba el codeudor',
+              version: 2,
+              checksum: 'c'.repeat(64),
+              blockchainUrl: 'https://cadena/0xabc',
+              certificate: { sha256: 's', issuedAt: '2026-12-01T00:00:00.000Z' },
+              filing: { requested: true, number: 'R-7' },
+            },
+          ],
+        }),
+      );
+      tab(host, 'Versiones').click();
+      fixture.detectChanges();
+      const historial = host.querySelector<HTMLElement>('dba-previous-closings')!;
+      const texto = historial.textContent?.replace(/\s+/g, ' ') ?? '';
+      for (const parte of ['Cierres anteriores', 'v2', 'Faltaba el codeudor', 'R-7'])
+        expect(texto, parte).toContain(parte);
+      expect(historial.querySelector('a')?.getAttribute('href')).toBe('https://cadena/0xabc');
+      sinLlaves(host);
+      const botones = [...historial.querySelectorAll<HTMLButtonElement>('button')];
+      expect(botones).toHaveLength(2);
+      for (const [boton, archivo] of [
+        [botones[0], 'document'],
+        [botones[1], 'certificate'],
+      ] as const) {
+        boton.click();
+        await vi.waitFor(() =>
+          http
+            .expectOne(`/platform/documents/d1/previous-closings/0/${archivo}`)
+            .flush(new Blob(['%PDF'])),
+        );
+        await vi.waitFor(() => {
+          fixture.detectChanges();
+          expect(boton.getAttribute('aria-busy')).not.toBe('true');
+        });
+      }
+      restaurar();
+    });
+
+    it('sin cierres anteriores no pinta la sección', async () => {
+      conPermisos(['platform:operations']);
+      const { fixture, host } = await montar();
+      tab(host, 'Versiones').click();
+      fixture.detectChanges();
+      expect(host.querySelector('dba-previous-closings section')).toBeNull();
+    });
+  });
 });

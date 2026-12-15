@@ -13,8 +13,14 @@ import { ButtonComponent } from '../../../shared/ui/button.component';
 import { DataTableComponent, type DataColumn } from '../../../shared/ui/data-table.component';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state.component';
 import { IconComponent } from '../../../shared/ui/icon.component';
-import type { DocumentVersion, PlatformSigner } from '../data/documents.models';
+import type {
+  ClosingFileRef,
+  DocumentVersion,
+  PlatformSigner,
+  PreviousClosing,
+} from '../data/documents.models';
 import { currentVersionId, shortHash } from '../data/document-view';
+import { PreviousClosingsComponent } from './previous-closings.component';
 import { safeDate } from '../../../shared/i18n/safe-date';
 
 const COLUMNS: readonly DataColumn[] = [
@@ -51,6 +57,7 @@ interface CommentView {
     DataTableComponent,
     EmptyStateComponent,
     IconComponent,
+    PreviousClosingsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -128,6 +135,11 @@ interface CommentView {
         </section>
       }
     }
+    <dba-previous-closings
+      [closings]="closings()"
+      [busy]="busy()"
+      (opened)="closingOpened.emit($event)"
+    />
   `,
   styles: `
     .vs__panel {
@@ -182,10 +194,12 @@ export class DocumentVersionsComponent {
 
   readonly versions = input.required<readonly DocumentVersion[]>();
   readonly signers = input<readonly PlatformSigner[]>([]);
+  readonly closings = input<readonly PreviousClosing[]>();
   readonly canManage = input(false);
   readonly cancelled = input(false);
   readonly busy = input<string | null>(null);
   readonly viewed = output<DocumentVersion>();
+  readonly closingOpened = output<ClosingFileRef>();
   readonly detached = output<DocumentVersion>();
   readonly replaced = output<DocumentVersion>();
 

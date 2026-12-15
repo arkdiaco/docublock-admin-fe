@@ -472,7 +472,10 @@
       "signer_links_revoke": "revoked a signer's links",
       "turn_fix": "fixed a document's turn",
       "filing_certificate_view": "downloaded a document's filing certificate",
-      "version_file_replace": "replaced the file of a document version"
+      "version_file_replace": "replaced the file of a document version",
+      "return": "returned a signed document to in progress",
+      "signer_add": "added a signer to a document",
+      "previous_closing_view": "viewed a file from a document's previous closing"
     },
     "invoices": {
       "create": "created an invoice",
@@ -2732,11 +2735,18 @@
         "folios": "Folios: {{total}}",
         "annexes": "Annexes: {{total}}",
         "charged": "Filing credit deducted",
-        "notCharged": "Not deducted: the organization had no balance"
+        "notCharged": "Not deducted: the organization had no balance",
+        "restamped": "No other filing was charged: the document had been returned"
       },
       "reopen": {
         "kept": "Signatures kept: {{total}}",
         "rejected": "Rejection reason: “{{reason}}”"
+      },
+      "returned": {
+        "versions": "Moved to the history: {{versions}}",
+        "chain": "Previous blockchain record: {{hash}}",
+        "filing": "Keeps filing number {{number}}",
+        "deadline": "The signing deadline, which had already passed, was removed"
       }
     },
     "trace": {
@@ -2847,7 +2857,8 @@
       "document_filed": "Document filed",
       "signature_stuck": "The approved signature could not be applied; support was notified",
       "admin_signature_applied": "Support applied the approved signature",
-      "admin_version_file_replaced": "Version file replaced by admin"
+      "admin_version_file_replaced": "Version file replaced by admin",
+      "admin_document_returned": "Signed document returned to in progress by admin"
     },
     "act": {
       "reasonLabel": "Reason (kept in the traceability)",
@@ -2908,7 +2919,10 @@
         "label": "Fix turn"
       },
       "reasonMin": "At least 3 characters.",
-      "waiting": "Wait for the action in progress to finish."
+      "waiting": "Wait for the action in progress to finish.",
+      "return": {
+        "label": "Return to in progress"
+      }
     },
     "error": {
       "YA_FINALIZADO": "The document is already finalized.",
@@ -2970,7 +2984,10 @@
       "ARCHIVO_VACIO": "The PDF file is missing.",
       "FIRMANTE_YA_ESTA": "That person is already a signer of this document.",
       "TURNO_INVALIDO": "That turn no longer takes signers. Choose another one.",
-      "VERSION_FIRMADA": "This version is the signed and sealed document; its file cannot be changed because it would no longer match the seal."
+      "VERSION_FIRMADA": "This version is the signed and sealed document; its file cannot be changed because it would no longer match the seal.",
+      "SIN_PDF_BASE": "The PDF without the signature sheet wasn't kept: without it the document can't be closed again.",
+      "PDF_BASE_ILEGIBLE": "The PDF without the signature sheet couldn't be read: without it the document can't be closed again.",
+      "CIERRE_NO_ENCONTRADO": "That closing is no longer in the document's history."
     },
     "bulk": {
       "lead": "Signed documents only. The PDF is rebuilt with the signature sheet and registered on blockchain again. Signers are not notified and nothing is counted against the plan.",
@@ -3322,6 +3339,39 @@
       "confirm": "Replace file",
       "done": "File of version {{index}} replaced",
       "pickLabel": "PDF that replaces the version's file"
+    },
+    "return": {
+      "title": "Return to in progress",
+      "lead": "To include someone who was missing from an already signed document.",
+      "sum": {
+        "kept": "The {{signed}} signatures are kept: nobody signs again.",
+        "keptOne": "The existing signature is kept: that person doesn't sign again.",
+        "turn": "The new person signs last, in turn {{order}}. Meanwhile, the document stays in progress.",
+        "history": "The current final PDF moves to the history, in the “Versions” tab.",
+        "historyCert": "The current final PDF and certificate move to the history, in the “Versions” tab.",
+        "close": "Once they sign, a final PDF with every signature is issued, and the signers and the owner are notified again."
+      },
+      "who": "Missing person",
+      "notify": "Send them the invitation when returning it",
+      "warn": {
+        "copies": "Copies of the PDF already sent are still recognized when verified, but they're no longer the final version.",
+        "chain": "It's already registered on blockchain: that record stays in the history. When it closes again, a new record is made, with a new certificate.",
+        "filing": "It's filed under number {{number}}: it keeps the number, but the date and stamp change when it closes. No other filing is charged.",
+        "archived": "It's archived: returning it makes it active again.",
+        "integration": "It's an integration document: the client's system gets no notice that the document was returned.",
+        "deadline": "The signing deadline passed on {{date}}: it's removed so the document doesn't expire."
+      },
+      "confirm": "Return and add",
+      "done": "Document returned. {{name}} is now a signer in turn {{order}}.",
+      "deadlineRemoved": "The signing deadline, which had already passed, was removed.",
+      "notSigned": "The document is no longer signed: someone else may have returned it. Check the record."
+    },
+    "closings": {
+      "title": "Previous closings ({{total}})",
+      "lead": "The document was returned to include someone else. These are the files it had.",
+      "returned": "Returned on {{date}}",
+      "filing": "Filing {{number}}",
+      "chain": "View on blockchain"
     }
   },
   "orgPicker": {
