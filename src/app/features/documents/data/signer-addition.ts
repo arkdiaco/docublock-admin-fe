@@ -74,16 +74,21 @@ export const candidateOptionsOf = (
   }));
 };
 
+export const personWarningsOf = (candidate: SignerCandidate, notify: boolean): Phrase[] => {
+  const warnings: Phrase[] = candidate.minor ? [{ key: 'docs.addSigner.warn.minor' }] : [];
+  if (!notify) return [...warnings, { key: 'docs.addSigner.warn.quiet' }];
+  if (candidate.autoSign)
+    warnings.push({ key: 'docs.turnNotice.warn.autoSign', params: { names: candidate.name } });
+  if (!candidate.email) warnings.push({ key: 'docs.addSigner.warn.noEmail' });
+  return warnings;
+};
+
 const invitationWarningsOf = (
   doc: PlatformDocumentDetail,
-  candidate: SignerCandidate,
   now: Date,
   stamp: (iso: string) => string,
 ): Phrase[] => {
   const warnings: Phrase[] = [];
-  if (candidate.autoSign)
-    warnings.push({ key: 'docs.turnNotice.warn.autoSign', params: { names: candidate.name } });
-  if (!candidate.email) warnings.push({ key: 'docs.addSigner.warn.noEmail' });
   if (isIntegration(doc)) warnings.push({ key: 'docs.turnNotice.warn.integration' });
   const deadline = deadlinePassed(doc, now);
   if (deadline)
@@ -99,10 +104,14 @@ export const additionWarningsOf = (
   now: Date,
   stamp: (iso: string) => string,
 ): Phrase[] => {
-  const warnings: Phrase[] = candidate.minor ? [{ key: 'docs.addSigner.warn.minor' }] : [];
   if (choice.kind === 'now' && notify)
-    return [...warnings, ...invitationWarningsOf(doc, candidate, now, stamp)];
-  if (choice.kind === 'now') warnings.push({ key: 'docs.addSigner.warn.quiet' });
+    return [...personWarningsOf(candidate, true), ...invitationWarningsOf(doc, now, stamp)];
+  const warnings: Phrase[] =
+    choice.kind === 'now'
+      ? personWarningsOf(candidate, false)
+      : candidate.minor
+        ? [{ key: 'docs.addSigner.warn.minor' }]
+        : [];
   if (isIntegration(doc)) warnings.push({ key: 'docs.addSigner.warn.integration' });
   return warnings;
 };

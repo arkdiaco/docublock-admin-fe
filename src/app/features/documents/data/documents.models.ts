@@ -23,6 +23,13 @@ export type RemovalBlock = EditBlock | OutOfScope | 'UNICO_FIRMANTE';
 
 export type TurnFixBlock = 'DOCUMENTO_NO_PENDIENTE' | OutOfScope;
 
+export type ReturnBlock = 'SIN_PDF_BASE' | OutOfScope;
+
+export interface SignedReturn {
+  allowed: boolean;
+  block?: ReturnBlock;
+}
+
 export interface TurnMove {
   from: number;
   to: number;
@@ -437,6 +444,25 @@ export interface DocumentCertificate {
   issuedAt: string;
 }
 
+export interface PreviousClosing {
+  index: number;
+  returnedAt: string;
+  reason: string;
+  version?: number;
+  checksum?: string;
+  anchor?: DocumentAnchor;
+  blockchainUrl?: string;
+  certificate?: DocumentCertificate;
+  filing?: DocumentFiling;
+}
+
+export type ClosingFile = 'document' | 'certificate';
+
+export interface ClosingFileRef {
+  index: number;
+  file: ClosingFile;
+}
+
 export interface DocumentTurn {
   order: number;
   onHold: boolean;
@@ -505,6 +531,8 @@ export interface PlatformDocumentDetail extends PlatformDocumentSummary {
   versions: DocumentVersion[];
   anchor?: DocumentAnchor;
   certificate?: DocumentCertificate;
+  signedReturn?: SignedReturn;
+  previousClosings?: PreviousClosing[];
   turn: DocumentTurn;
   signing?: SigningPolicy;
   reminderBaseline?: ReminderRule;
@@ -615,8 +643,7 @@ export interface SignerCandidate {
   autoSign: boolean;
 }
 
-export type AdditionValidation =
-  Exclude<SignerFeature, 'fullIdentity'> | 'basicIdentityValid';
+export type AdditionValidation = Exclude<SignerFeature, 'fullIdentity'> | 'basicIdentityValid';
 
 export type AdditionValidations = Partial<Record<AdditionValidation, boolean>>;
 
@@ -633,6 +660,17 @@ export interface SignerAdditionOutcome {
   order: number;
   joins: boolean;
   invitable: boolean;
+  notice?: TurnNotice;
+}
+
+export type DocumentReturn = Omit<SignerAddition, 'atTurn'>;
+
+export interface DocumentReturnOutcome {
+  identityId: string;
+  order: number;
+  withdrawnVersions: number[];
+  wasAnchored: boolean;
+  removedDeadline?: string;
   notice?: TurnNotice;
 }
 

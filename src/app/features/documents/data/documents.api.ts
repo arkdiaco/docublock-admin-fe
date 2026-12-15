@@ -7,7 +7,10 @@ import { toParams } from '../../../shared/http/query-params';
 import type {
   BlockchainRegistration,
   BulkRegenerationResult,
+  ClosingFileRef,
   DocumentIssues,
+  DocumentReturn,
+  DocumentReturnOutcome,
   DocumentsPage,
   DocumentsQuery,
   DocumentTrace,
@@ -96,6 +99,13 @@ export class DocumentsApi {
 
   certificateFile(id: string): Observable<Blob> {
     return this.http.get(`${BASE}/${id}/certificate/file`, {
+      responseType: 'blob',
+      context: silent(),
+    });
+  }
+
+  previousClosingFile(id: string, { index, file }: ClosingFileRef): Observable<Blob> {
+    return this.http.get(`${BASE}/${id}/previous-closings/${index}/${file}`, {
       responseType: 'blob',
       context: silent(),
     });
@@ -226,6 +236,12 @@ export class DocumentsApi {
 
   addSigner(id: string, addition: SignerAddition): Observable<SignerAdditionOutcome> {
     return this.http.post<SignerAdditionOutcome>(`${BASE}/${id}/signers`, addition, {
+      context: silent(),
+    });
+  }
+
+  returnToSigning(id: string, change: DocumentReturn): Observable<DocumentReturnOutcome> {
+    return this.http.post<DocumentReturnOutcome>(`${BASE}/${id}/return`, change, {
       context: silent(),
     });
   }

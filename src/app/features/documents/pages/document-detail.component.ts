@@ -56,6 +56,10 @@ import {
   SignerAddFormComponent,
   type SignerAdditionRequest,
 } from '../components/signer-add-form.component';
+import {
+  DocumentReturnFormComponent,
+  type DocumentReturnRequest,
+} from '../components/document-return-form.component';
 import { SignerRemoveFormComponent } from '../components/signer-remove-form.component';
 import { DocumentReopenFormComponent } from '../components/document-reopen-form.component';
 import { TurnFixFormComponent } from '../components/turn-fix-form.component';
@@ -66,6 +70,7 @@ import {
 import { DocumentsApi } from '../data/documents.api';
 import { DOCUMENT_ERRORS } from '../data/document-errors';
 import type {
+  ClosingFileRef,
   DocumentVersion,
   IntegrationAttachment,
   PlatformDocumentDetail,
@@ -76,6 +81,7 @@ import type {
   TurnNotice,
 } from '../data/documents.models';
 import { canReopen, reopenReportOf } from '../data/document-reopen';
+import { canReturn, returnBlockOf, returnReportOf } from '../data/document-return';
 import {
   awaitingSignatures,
   currentVersionId,
@@ -100,6 +106,7 @@ import { safeDate } from '../../../shared/i18n/safe-date';
 const TAB_KEYS = ['summary', 'signers', 'versions', 'trace'] as const;
 
 const MENU_KEYS: readonly string[] = [
+  'return',
   'addSigner',
   'reopen',
   'finalize',
@@ -150,6 +157,7 @@ const REASON: DialogReason = {
     SignerRemoveFormComponent,
     TurnFixFormComponent,
     DocumentReopenFormComponent,
+    DocumentReturnFormComponent,
     VersionFileFormComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -252,10 +260,12 @@ const REASON: DialogReason = {
             <dba-document-versions
               [versions]="doc.versions"
               [signers]="doc.signers"
+              [closings]="doc.previousClosings"
               [canManage]="canManage()"
               [cancelled]="doc.status.state === 4"
               [busy]="pending.key()"
               (viewed)="viewVersion($event)"
+              (closingOpened)="viewClosing($event)"
               (detached)="detach($event)"
               (replaced)="replacing.set($event)"
             />
@@ -336,6 +346,15 @@ const REASON: DialogReason = {
           [waiting]="waitingFor('addSigner')"
           (submitted)="addSigner($event)"
           (dismissed)="closeAdd()"
+        />
+      }
+      @if (returning()) {
+        <dba-document-return-form
+          [document]="doc"
+          [busy]="pending.key() === 'return'"
+          [waiting]="waitingFor('return')"
+          (submitted)="returnToSigning($event)"
+          (dismissed)="closeReturn()"
         />
       }
       @if (reopening()) {
@@ -421,6 +440,7 @@ export class DocumentDetailComponent {
   protected readonly fixingTurn = signal(false);
   protected readonly reopening = signal(false);
   protected readonly adding = signal(false);
+  protected readonly returning = signal(false);
   protected readonly replacing = signal<DocumentVersion | null>(null);
   protected readonly currentVersion = computed(() => {
     const versions = this.detail()?.versions ?? [];
@@ -461,6 +481,13 @@ export class DocumentDetailComponent {
     const allowed = documentActionsOf(doc, doc.signers);
     const items: ActionMenuItem[] = [];
     if (canReopen(doc)) items.push({ key: 'reopen', labelKey: 'docs.act.reopen.label' });
+    const returnBlock = returnBlockOf(doc);
+    if (canReturn(doc) || returnBlock)
+      items.push({
+        key: 'return',
+        labelKey: 'docs.act.return.label',
+        ...(returnBlock ? { disabled: true, hintKey: `docs.error.${returnBlock}` } : {}),
+      });
     if (awaitingSignatures(doc))
       items.push({
         key: 'addSigner',
@@ -613,6 +640,9 @@ export class DocumentDetailComponent {
       case 'reopen':
         this.reopening.set(true);
         return;
+      case 'return':
+        if (canReturn(doc)) this.returning.set(true);
+        return;
       case 'addSigner':
         if (awaitingSignatures(doc) && !doc.turn.addBlock) this.adding.set(true);
         return;
@@ -745,6 +775,32 @@ export class DocumentDetailComponent {
     });
   }
 
+  protected closeReturn(): void {
+    if (this.pending.key() !== 'return') this.returning.set(false);
+  }
+
+  protected async returnToSigning({ name, change }: DocumentReturnRequest): Promise<void> {
+    const doc = this.detail();
+    if (!doc || this.pending.key()) return;
+    await this.pending.run('return', async () => {
+      try {
+        const outcome = await firstValueFrom(this.api.returnToSigning(doc.id, change));
+        this.notify.success(
+          returnReportOf(name, outcome)
+            .map((phrase) => this.phrase(phrase))
+            .join(' '),
+        );
+        if (outcome.notice) this.report(outcome.notice);
+        this.returning.set(false);
+      } catch (error) {
+        this.failReturn(error);
+      }
+      await this.load(doc.id, false);
+      const current = this.detail();
+      if (current && !canReturn(current)) this.returning.set(false);
+    });
+  }
+
   protected closeReopen(): void {
     if (this.pending.key() !== 'reopen') this.reopening.set(false);
   }
@@ -815,6 +871,16 @@ export class DocumentDetailComponent {
     return this.openFile(
       `view:${version.id}`,
       this.api.versionFile(doc.id, version.id),
+      'docs.act.pdfError',
+    );
+  }
+
+  protected viewClosing(ref: ClosingFileRef): Promise<void> {
+    const doc = this.detail();
+    if (!doc) return Promise.resolve();
+    return this.openFile(
+      `closing:${ref.index}:${ref.file}`,
+      this.api.previousClosingFile(doc.id, ref),
       'docs.act.pdfError',
     );
   }
@@ -1067,6 +1133,16 @@ export class DocumentDetailComponent {
         known ? { detail: '', what: '', ...errorParamsOf(error) } : undefined,
       ),
     );
+  }
+
+  private failReturn(error: unknown): void {
+    const own: Readonly<Record<string, string>> = {
+      DOCUMENTO_NO_FIRMADO: 'docs.return.notSigned',
+      FIRMANTE_INVALIDO: 'docs.addSigner.unknown',
+    };
+    const key = own[errorCodeOf(error) ?? ''];
+    if (key) this.notify.error(this.label(key));
+    else this.fail(error);
   }
 
   private async load(id: string, initial: boolean): Promise<void> {

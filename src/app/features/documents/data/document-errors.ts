@@ -58,4 +58,7 @@ export const DOCUMENT_ERRORS: readonly string[] = [
   'VERSION_FIRMADA',
   'FIRMANTE_YA_ESTA',
   'TURNO_INVALIDO',
+  'SIN_PDF_BASE',
+  'PDF_BASE_ILEGIBLE',
+  'CIERRE_NO_ENCONTRADO',
 ];

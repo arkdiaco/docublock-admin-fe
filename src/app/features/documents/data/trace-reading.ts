@@ -1,4 +1,4 @@
-import { traceReasonOf } from './document-view';
+import { shortHash, traceReasonOf } from './document-view';
 import type { TraceEvent } from './documents.models';
 
 export interface TraceText {
@@ -464,19 +464,43 @@ const reopened = (details: Details): Part => {
   };
 };
 
+const returned = (details: Details): Part => {
+  const versions = (Array.isArray(details['versions']) ? details['versions'] : [])
+    .map((version) => amount(record(version)?.['index']))
+    .filter((index) => index !== null)
+    .map((index) => `v${index}`);
+  const hash = text(details['commitmentHash']);
+  const number = text(details['number']);
+  return {
+    lines: [
+      versions.length > 0
+        ? { key: 'docs.traceUi.returned.versions', params: { versions: versions.join(', ') } }
+        : null,
+      hash ? { key: 'docs.traceUi.returned.chain', params: { hash: shortHash(hash) } } : null,
+      number ? { key: 'docs.traceUi.returned.filing', params: { number } } : null,
+      details['removedDeadline'] ? { key: 'docs.traceUi.returned.deadline' } : null,
+    ],
+  };
+};
+
+const filingChargeOf = (details: Details): Entry => {
+  if (details['restamped'] === true) return { key: 'docs.traceUi.filing.restamped' };
+  const charged = details['charged'];
+  return typeof charged === 'boolean'
+    ? { key: charged ? 'docs.traceUi.filing.charged' : 'docs.traceUi.filing.notCharged' }
+    : null;
+};
+
 const filed = (details: Details): Part => {
   const number = text(details['number']);
   const folios = amount(details['folios']);
   const annexes = amount(details['annexes']);
-  const charged = details['charged'];
   return {
     lines: [
       number ? { key: 'docs.traceUi.filing.number', params: { number } } : null,
       folios === null ? null : { key: 'docs.traceUi.filing.folios', params: { total: folios } },
       annexes === null ? null : { key: 'docs.traceUi.filing.annexes', params: { total: annexes } },
-      typeof charged === 'boolean'
-        ? { key: charged ? 'docs.traceUi.filing.charged' : 'docs.traceUi.filing.notCharged' }
-        : null,
+      filingChargeOf(details),
     ],
   };
 };
@@ -500,6 +524,7 @@ const READERS: ReadonlyMap<string, (details: Details) => Part> = new Map([
   ['admin.signer_links_revoked', linksRevoked],
   ['admin.turn_fixed', turnFixed],
   ['admin.document_reopened', reopened],
+  ['admin.document_returned', returned],
   ['document.filed', filed],
 ]);
 

@@ -19,7 +19,6 @@ import type {
   PlatformDocumentDetail,
   SignerAddition,
   SignerCandidate,
-  SignerFeature,
 } from '../data/documents.models';
 import { reasonReady } from '../data/reason';
 import {
@@ -29,21 +28,14 @@ import {
   additionWarningsOf,
   turnChoicesOf,
 } from '../data/signer-addition';
-import {
-  IDENTITY_FEATURES,
-  VALIDATION_FEATURES,
-  isLocked,
-  registryCostOf,
-  type FeatureValues,
-} from '../data/signer-changes';
+import type { FeatureValues } from '../data/signer-changes';
 import { SignerCandidatePickerComponent } from './signer-candidate-picker.component';
+import { SignerValidationSwitchesComponent } from './signer-validation-switches.component';
 
 export interface SignerAdditionRequest {
   name: string;
   addition: SignerAddition;
 }
-
-const INVERTED: ReadonlySet<SignerFeature> = new Set(['skipEmail']);
 
 @Component({
   selector: 'dba-signer-add-form',
@@ -55,6 +47,7 @@ const INVERTED: ReadonlySet<SignerFeature> = new Set(['skipEmail']);
     FieldComponent,
     ModalShellComponent,
     SignerCandidatePickerComponent,
+    SignerValidationSwitchesComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -124,31 +117,10 @@ const INVERTED: ReadonlySet<SignerFeature> = new Set(['skipEmail']);
           <p class="notice" role="note">{{ warning.key | translate: warning.params }}</p>
         }
 
-        @for (group of groups(); track group.titleKey) {
-          <h3 class="dba-eyebrow form__section">{{ group.titleKey | translate }}</h3>
-          @for (row of group.rows; track row.feature) {
-            <div class="form__switch">
-              <p-toggleswitch
-                [inputId]="'add-' + row.feature"
-                [ngModel]="row.on"
-                [disabled]="row.locked"
-                (ngModelChange)="set(row.feature, $event)"
-              />
-              <span class="form__switchCopy">
-                <label class="form__label" [for]="'add-' + row.feature">{{
-                  'docs.feat.' + row.feature | translate
-                }}</label>
-                <span class="dba-meta">{{
-                  (row.locked ? 'docs.feat.notEnabled' : 'docs.feat.hint.' + row.feature)
-                    | translate
-                }}</span>
-              </span>
-            </div>
-          }
-        }
-        @if (registryCost(); as cost) {
-          <p class="notice" role="note">{{ cost.key | translate: cost.params }}</p>
-        }
+        <dba-signer-validation-switches
+          [enabled]="document().enabledValidations"
+          [(values)]="features"
+        />
 
         <dba-field
           label="docs.addSigner.role"
@@ -189,7 +161,7 @@ export class SignerAddFormComponent {
   protected readonly notify = signal(true);
   protected readonly role = signal('');
   protected readonly reason = signal('');
-  private readonly features = signal<FeatureValues>({ ...NO_FEATURES });
+  protected readonly features = signal<FeatureValues>({ ...NO_FEATURES });
 
   private readonly choices = computed(() => turnChoicesOf(this.document()));
   protected readonly choice = computed(
@@ -217,21 +189,7 @@ export class SignerAddFormComponent {
       (iso) => safeDate(iso, 'd/MM/y HH:mm', this.locale),
     );
   });
-  protected readonly groups = computed(() => [
-    { titleKey: 'docs.feat.validations', rows: this.rowsOf(VALIDATION_FEATURES) },
-    { titleKey: 'docs.feat.identity', rows: this.rowsOf(IDENTITY_FEATURES) },
-  ]);
-  protected readonly registryCost = computed(() =>
-    this.features().checkDataRegistry
-      ? registryCostOf(this.document().enabledValidations.registryCredits)
-      : null,
-  );
   protected readonly valid = computed(() => !!this.candidate() && reasonReady(this.reason()));
-
-  protected set(feature: SignerFeature, shown: boolean): void {
-    const value = INVERTED.has(feature) ? !shown : shown;
-    this.features.update((current) => ({ ...current, [feature]: value }));
-  }
 
   protected submit(): void {
     const candidate = this.candidate();
@@ -249,15 +207,5 @@ export class SignerAddFormComponent {
         reason: this.reason().trim(),
       },
     });
-  }
-
-  private rowsOf(features: readonly SignerFeature[]) {
-    const values = this.features();
-    const enabled = this.document().enabledValidations;
-    return features.map((feature) => ({
-      feature,
-      on: INVERTED.has(feature) ? !values[feature] : values[feature],
-      locked: isLocked(feature, NO_FEATURES, enabled),
-    }));
   }
 }

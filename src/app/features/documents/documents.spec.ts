@@ -338,7 +338,9 @@ describe('Documentos: panel del firmante', () => {
     const req = { identityValid: false, biometricValid: true };
     expect(documentCheckRequested({ ...req, photoMode: 'document' })).toBe(true);
     expect(documentCheckRequested({ ...req, photoMode: 'holding' })).toBe(false);
-    expect(documentCheckRequested({ ...req, biometricValid: false, photoMode: 'document' })).toBe(false);
+    expect(documentCheckRequested({ ...req, biometricValid: false, photoMode: 'document' })).toBe(
+      false,
+    );
     expect(documentCheckRequested({ identityValid: true, biometricValid: false })).toBe(true);
   });
 
@@ -628,6 +630,35 @@ describe('Documentos: lo que dice cada evento', () => {
     ]);
     expect(reading.failed).toBe(false);
     expect(reading.copy).toBeUndefined();
+  });
+
+  it('devolver un documento firmado dice qué versión salió, el registro, el radicado y el plazo que se quitó', () => {
+    const lectura = traceReadingOf(
+      event('admin.document_returned', {
+        reason: 'faltaba el codeudor',
+        versions: [{ index: 2, checksum: 'a' }, { index: 3 }],
+        commitmentHash: `0x${'a'.repeat(64)}`,
+        certificateSha256: 'c',
+        number: 'R-7',
+        removedDeadline: '2026-12-01T00:00:00Z',
+      }),
+    );
+    expect(lectura.failed).toBe(false);
+    expect(lectura.lines).toEqual([
+      { key: 'docs.traceUi.reason', params: { reason: 'faltaba el codeudor' }, failed: false },
+      { key: 'docs.traceUi.returned.versions', params: { versions: 'v2, v3' } },
+      { key: 'docs.traceUi.returned.chain', params: { hash: '0xaaaaaa…aaaaaaaa' } },
+      { key: 'docs.traceUi.returned.filing', params: { number: 'R-7' } },
+      { key: 'docs.traceUi.returned.deadline' },
+    ]);
+    for (const { key } of lectura.lines) {
+      expect(typeof leaf(es, key), key).toBe('string');
+      expect(typeof leaf(en, key), key).toBe('string');
+    }
+    expect(traceKeyOf('admin.document_returned', TRACE_KEYS)).toBe(
+      'docs.trace.admin_document_returned',
+    );
+    expect(traceReadingOf(event('admin.document_returned', {})).lines).toEqual([]);
   });
 
   it('un retiro sin corte de acceso ni copia lo marca como falla y ofrece cortar lo que quedó vivo', () => {
@@ -1715,14 +1746,29 @@ describe('Documentos: radicación', () => {
     });
 
     expect(traceReadingOf(event('document.filed', {})).lines).toEqual([]);
+
+    const otraVez = traceReadingOf(
+      event('document.filed', {
+        number: 'NT-2026-000123',
+        folios: 5,
+        annexes: 1,
+        charged: false,
+        restamped: true,
+      }),
+    );
+    expect(otraVez.lines.at(-1)).toEqual({ key: 'docs.traceUi.filing.restamped' });
   });
 
   it('los errores de radicación del core tienen frase y las frases del evento existen', () => {
     expect(DOCUMENT_ERRORS).toContain('DOCUMENTO_RADICADO');
     expect(DOCUMENT_ERRORS).toContain('DOCUMENTO_SIN_RADICADO');
-    const usadas = [true, false].flatMap((charged) =>
+    const usadas = [
+      { charged: true },
+      { charged: false },
+      { charged: false, restamped: true },
+    ].flatMap((cobro) =>
       traceReadingOf(
-        event('document.filed', { number: 'X', folios: 1, annexes: 1, charged }),
+        event('document.filed', { number: 'X', folios: 1, annexes: 1, ...cobro }),
       ).lines.map((line) => line.key),
     );
     for (const key of usadas) {
