@@ -4,7 +4,7 @@ import { sectionPath } from '../../../core/layout/console-nav';
 import { UnderlineTabsComponent, type UnderlineTab } from '../../../shared/ui/underline-tabs.component';
 import { ORG_PARAM } from '../data/filter-url';
 
-export type IntegrationsTab = 'deliveries' | 'keys' | 'endpoints';
+export type IntegrationsTab = 'deliveries' | 'keys' | 'endpoints' | 'requests';
 
 @Component({
   selector: 'dba-integrations-tabs',
@@ -29,6 +29,12 @@ export class IntegrationsTabsComponent {
         key: 'endpoints',
         label: this.translate.instant('dlv.tab.endpoints') as string,
         link: [this.path, 'destinos'],
+        query,
+      },
+      {
+        key: 'requests',
+        label: this.translate.instant('dlv.tab.requests') as string,
+        link: [this.path, 'peticiones'],
         query,
       },
     ];

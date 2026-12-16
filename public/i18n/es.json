@@ -689,7 +689,8 @@
       "replay": "reenvió una entrega de webhook",
       "retry_failed": "reintentó entregas de webhook fallidas",
       "key_revoke": "revocó una clave de integración",
-      "endpoint_toggle": "cambió el estado de un destino de webhook"
+      "endpoint_toggle": "cambió el estado de un destino de webhook",
+      "request_view": "abrió una petición de la integración v1"
     },
     "config": {
       "change": "cambió un ajuste de la plataforma",
@@ -6161,7 +6162,8 @@
     "tab": {
       "deliveries": "Entregas",
       "keys": "Claves",
-      "endpoints": "Destinos"
+      "endpoints": "Destinos",
+      "requests": "Peticiones"
     },
     "retry": {
       "action": "Reintentar fallidas",
@@ -6220,6 +6222,102 @@
         "gone": "Esta clave ya no existe.",
         "failed": "No pudimos revocar la clave. Inténtalo de nuevo."
       }
+    }
+  },
+  "ireq": {
+    "lead": "Cómo llega la información cuando una integración crea documentos por la versión 1. Cada petición se borra sola a los 30 días.",
+    "loading": "Cargando peticiones…",
+    "loadingDetail": "Cargando la petición…",
+    "tableLabel": "Peticiones de la versión 1",
+    "errorTitle": "No pudimos cargar las peticiones",
+    "empty": "Todavía no hay peticiones",
+    "emptyLead": "Aparecen aquí cuando una integración crea un documento por la versión 1.",
+    "emptyFiltered": "Ninguna petición con estos filtros",
+    "unknownOrg": "Sin identificar",
+    "unverified": "No verificada",
+    "unverifiedNote": "No verificada: la llave fue rechazada",
+    "noName": "Sin nombre",
+    "createdCount": "{{n}} documentos creados",
+    "noStatus": "Sin respuesta",
+    "noDocuments": "No se creó ningún documento",
+    "received": "Lo que llegó",
+    "answered": "Lo que se respondió",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "truncated": "El contenido era muy largo. Se guardó solo una parte.",
+    "unread": "No se pudo leer el contenido que llegó.",
+    "emptyBody": "Llegó sin contenido.",
+    "emptyResponse": "No hubo respuesta.",
+    "detailProblem": {
+      "gone": "Esta petición ya se borró. Solo se guardan las de los últimos 30 días.",
+      "failed": "No pudimos cargar esta petición. Ciérrala e inténtalo de nuevo."
+    },
+    "col": {
+      "organization": "Organización",
+      "document": "Documento",
+      "outcome": "Resultado",
+      "file": "Archivo",
+      "duration": "Tiempo",
+      "received": "Recibida"
+    },
+    "field": {
+      "status": "Código de respuesta",
+      "credential": "Llave usada",
+      "operation": "Tipo",
+      "path": "Ruta",
+      "size": "Tamaño",
+      "origin": "Dirección IP",
+      "userAgent": "Programa que llamó",
+      "requestId": "Id de la petición",
+      "documents": "Documentos creados",
+      "files": "Archivos recibidos"
+    },
+    "outcome": {
+      "created": "Creada",
+      "partial": "Creada en parte",
+      "rejected": "Rechazada",
+      "failed": "Error del servicio",
+      "aborted": "Cortada"
+    },
+    "filter": {
+      "all": "Todas",
+      "created": "Creadas",
+      "partial": "Creadas en parte",
+      "rejected": "Rechazadas",
+      "failed": "Error del servicio",
+      "aborted": "Cortadas",
+      "anyOperation": "Todos los tipos"
+    },
+    "operation": {
+      "pdf": "PDF",
+      "word": "Word",
+      "classic": "Forma antigua",
+      "blocks": "Bloque",
+      "massive_pdf": "Masiva en PDF",
+      "massive_word": "Masiva en Word",
+      "massive_blocks": "Masiva de bloques",
+      "link": "Por enlace"
+    },
+    "kind": {
+      "pdf": "PDF",
+      "word": "Word",
+      "zip": "ZIP",
+      "image": "Imagen",
+      "empty": "Vacío",
+      "unknown": "No reconocido"
+    },
+    "problem": {
+      "empty": "Llegó vacío.",
+      "encoding": "No llegó bien codificado en base64.",
+      "incomplete": "El PDF llegó incompleto.",
+      "unknown": "No es un PDF ni un Word."
+    },
+    "credential": {
+      "none": "No llegó ninguna",
+      "api_key": "Llave de la organización",
+      "integration_key": "Clave de la versión 2, que no sirve en la versión 1",
+      "property_token": "Token de propiedad",
+      "unknown": "Llegó una que no se puede leer"
     }
   },
   "iep": {

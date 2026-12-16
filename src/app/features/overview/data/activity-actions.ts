@@ -156,6 +156,7 @@ export const ACTIVITY_ACTIONS = [
   'integrations.retry_failed',
   'integrations.key_revoke',
   'integrations.endpoint_toggle',
+  'integrations.request_view',
   'intelligence.organizations_export',
   'intelligence.signatures_export',
   'transactions.invoiced_set',

@@ -689,7 +689,8 @@
       "replay": "resent a webhook delivery",
       "retry_failed": "retried failed webhook deliveries",
       "key_revoke": "revoked an integration key",
-      "endpoint_toggle": "changed the status of a webhook destination"
+      "endpoint_toggle": "changed the status of a webhook destination",
+      "request_view": "opened a v1 integration request"
     },
     "config": {
       "change": "changed a platform setting",
@@ -6161,7 +6162,8 @@
     "tab": {
       "deliveries": "Deliveries",
       "keys": "Keys",
-      "endpoints": "Destinations"
+      "endpoints": "Destinations",
+      "requests": "Requests"
     },
     "retry": {
       "action": "Retry failed",
@@ -6220,6 +6222,102 @@
         "gone": "This key no longer exists.",
         "failed": "We could not revoke the key. Try again."
       }
+    }
+  },
+  "ireq": {
+    "lead": "How data arrives when an integration creates documents through version 1. Each request is deleted automatically after 30 days.",
+    "loading": "Loading requests…",
+    "loadingDetail": "Loading the request…",
+    "tableLabel": "Version 1 requests",
+    "errorTitle": "We couldn't load the requests",
+    "empty": "No requests yet",
+    "emptyLead": "They appear here when an integration creates a document through version 1.",
+    "emptyFiltered": "No requests match these filters",
+    "unknownOrg": "Unidentified",
+    "unverified": "Not verified",
+    "unverifiedNote": "Not verified: the key was rejected",
+    "noName": "No name",
+    "createdCount": "{{n}} documents created",
+    "noStatus": "No response",
+    "noDocuments": "No document was created",
+    "received": "What arrived",
+    "answered": "What was answered",
+    "copy": "Copy",
+    "copied": "Copied",
+    "truncated": "The content was very long. Only part of it was stored.",
+    "unread": "The content that arrived couldn't be read.",
+    "emptyBody": "It arrived with no content.",
+    "emptyResponse": "There was no response.",
+    "detailProblem": {
+      "gone": "This request was already deleted. Only the last 30 days are kept.",
+      "failed": "We couldn't load this request. Close it and try again."
+    },
+    "col": {
+      "organization": "Organization",
+      "document": "Document",
+      "outcome": "Result",
+      "file": "File",
+      "duration": "Time",
+      "received": "Received"
+    },
+    "field": {
+      "status": "Response code",
+      "credential": "Key used",
+      "operation": "Type",
+      "path": "Path",
+      "size": "Size",
+      "origin": "IP address",
+      "userAgent": "Calling program",
+      "requestId": "Request id",
+      "documents": "Documents created",
+      "files": "Files received"
+    },
+    "outcome": {
+      "created": "Created",
+      "partial": "Partly created",
+      "rejected": "Rejected",
+      "failed": "Service error",
+      "aborted": "Cut off"
+    },
+    "filter": {
+      "all": "All",
+      "created": "Created",
+      "partial": "Partly created",
+      "rejected": "Rejected",
+      "failed": "Service error",
+      "aborted": "Cut off",
+      "anyOperation": "All types"
+    },
+    "operation": {
+      "pdf": "PDF",
+      "word": "Word",
+      "classic": "Old format",
+      "blocks": "Block",
+      "massive_pdf": "Bulk PDF",
+      "massive_word": "Bulk Word",
+      "massive_blocks": "Bulk blocks",
+      "link": "By link"
+    },
+    "kind": {
+      "pdf": "PDF",
+      "word": "Word",
+      "zip": "ZIP",
+      "image": "Image",
+      "empty": "Empty",
+      "unknown": "Not recognized"
+    },
+    "problem": {
+      "empty": "It arrived empty.",
+      "encoding": "It wasn't properly base64 encoded.",
+      "incomplete": "The PDF arrived incomplete.",
+      "unknown": "It's neither a PDF nor a Word file."
+    },
+    "credential": {
+      "none": "None arrived",
+      "api_key": "Organization key",
+      "integration_key": "Version 2 key, which doesn't work in version 1",
+      "property_token": "Property token",
+      "unknown": "One arrived that can't be read"
     }
   },
   "iep": {

@@ -353,6 +353,11 @@ const SECTION_PAGES: Partial<Record<ConsoleSection, Routes>> = {
           (m) => m.EndpointsComponent,
         ),
     },
+    {
+      path: 'peticiones',
+      loadComponent: () =>
+        import('./features/integrations/pages/requests.component').then((m) => m.RequestsComponent),
+    },
   ],
   codeDeliveries: [
     {
