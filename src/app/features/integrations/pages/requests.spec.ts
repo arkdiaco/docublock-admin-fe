@@ -189,6 +189,15 @@ describe('Integraciones: peticiones', () => {
     expect(texto).not.toMatch(LLAVE_CRUDA);
   });
 
+  it('solo dice que la llave fue rechazada cuando la respuesta fue por la llave', async () => {
+    const rechazada = await abrir(await montar(), { organizationVerified: false, status: 401 });
+    expect(rechazada).toContain('No verificada: la llave fue rechazada');
+    TestBed.resetTestingModule();
+    const malEscrita = await abrir(await montar(), { organizationVerified: false, status: 400 });
+    expect(malEscrita).toContain('No verificada: no se alcanzó a revisar la llave');
+    expect(malEscrita).not.toContain('la llave fue rechazada');
+  });
+
   it('cada documento creado abre su ficha', async () => {
     const montado = await montar([{ ...FILA, outcome: 'created', status: 201 }]);
     await abrir(montado, { documents: [{ id: DOC, name: 'Contrato', code: 'GR-1' }] });

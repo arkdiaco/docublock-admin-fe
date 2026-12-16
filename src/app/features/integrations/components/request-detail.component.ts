@@ -55,7 +55,7 @@ export type RequestDetailProblem = 'gone' | 'failed' | null;
               {{ request.organizationName || ('ireq.unknownOrg' | translate) }}
             }
             @if (request.organizationId && !request.organizationVerified) {
-              <span class="dba-meta">· {{ 'ireq.unverifiedNote' | translate }}</span>
+              <span class="dba-meta">· {{ (request.status === 401 ? 'ireq.unverifiedNote' : 'ireq.uncheckedNote') | translate }}</span>
             }
           </dd>
           <dt>{{ 'ireq.field.credential' | translate }}</dt>

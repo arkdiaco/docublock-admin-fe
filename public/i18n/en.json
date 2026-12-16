@@ -6236,6 +6236,7 @@
     "unknownOrg": "Unidentified",
     "unverified": "Not verified",
     "unverifiedNote": "Not verified: the key was rejected",
+    "uncheckedNote": "Not verified: the key was never checked",
     "noName": "No name",
     "createdCount": "{{n}} documents created",
     "noStatus": "No response",
