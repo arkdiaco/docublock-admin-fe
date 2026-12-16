@@ -77,6 +77,11 @@ export interface SignerRepresentation {
   relation?: RepresentativeRelation;
 }
 
+export interface RepresentativeCandidate extends SignerRepresentation {
+  withoutBirthDate?: boolean;
+  outsideOrganization?: boolean;
+}
+
 export interface SignerChanges {
   firstName?: string;
   lastName?: string;

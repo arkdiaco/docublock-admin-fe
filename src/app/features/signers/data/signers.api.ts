@@ -17,7 +17,7 @@ import type {
   SignerIntegrationChange,
   SignerLegalEntity,
   SignerOneTouch,
-  SignerRepresentation,
+  RepresentativeCandidate,
   SignerView,
   SignersPage,
   WalletSessionLink,
@@ -81,8 +81,8 @@ export class SignersApi {
     );
   }
 
-  representativeCandidates(id: string, q: string): Observable<SignerRepresentation[]> {
-    return this.http.get<SignerRepresentation[]>(`${BASE}/${id}/representatives`, {
+  representativeCandidates(id: string, q: string): Observable<RepresentativeCandidate[]> {
+    return this.http.get<RepresentativeCandidate[]>(`${BASE}/${id}/representatives`, {
       params: toParams({ q }),
       context: silent(),
     });
