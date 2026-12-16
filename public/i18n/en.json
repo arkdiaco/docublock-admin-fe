@@ -4971,7 +4971,8 @@
       "representative": "Minor's representative",
       "representativePlaceholder": "Search by name or document",
       "representativeUndated": "No date of birth",
-      "representativeEmpty": "No adult with that name in their organizations",
+      "representativeOutside": "From another organization",
+      "representativeEmpty": "No adult matches. If they belong to another organization, type their full ID.",
       "relation": "Relationship",
       "relationPlaceholder": "Choose the relationship",
       "representativeRequired": "A minor needs an adult representative: choose who and the relationship. The representative signs with them on every document."

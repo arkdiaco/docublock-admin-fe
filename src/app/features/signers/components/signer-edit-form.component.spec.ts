@@ -425,11 +425,13 @@ describe('Firmantes › Formulario con datos incompletos', () => {
     pedido.flush([
       { id: 'papa', fullName: 'Luis Mora', identification: '79856234' },
       { id: 'tio', fullName: 'Iván Mora', identification: '1234567890', withoutBirthDate: true },
+      { id: 'tia', fullName: 'Eva Gil', identification: '52111222', outsideOrganization: true },
     ]);
     await texto(fixture, () =>
       expect(fixture.componentInstance['representativeOptions']()).toEqual([
         { id: 'papa', label: 'Luis Mora · 79856234' },
         { id: 'tio', label: 'Iván Mora · 1234567890 · Sin fecha de nacimiento' },
+        { id: 'tia', label: 'Eva Gil · 52111222 · De otra organización' },
       ]),
     );
   });

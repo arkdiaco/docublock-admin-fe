@@ -66,12 +66,14 @@ export interface RepresentativeOption {
 export const representativeOptionOf = (
   candidate: RepresentativeCandidate,
   undated: string,
+  outside: string,
 ): RepresentativeOption => ({
   id: candidate.id,
   label: [
     candidate.fullName,
     candidate.identification,
     candidate.withoutBirthDate ? undated : undefined,
+    candidate.outsideOrganization ? outside : undefined,
   ]
     .filter(Boolean)
     .join(' · '),
@@ -495,7 +497,10 @@ export class SignerEditFormComponent implements OnInit {
     const keep =
       current && !found.some((candidate) => candidate.id === current.id) ? [current] : [];
     const undated = this.translate.instant('sig.edit.representativeUndated') as string;
-    return [...keep, ...found].map((candidate) => representativeOptionOf(candidate, undated));
+    const outside = this.translate.instant('sig.edit.representativeOutside') as string;
+    return [...keep, ...found].map((candidate) =>
+      representativeOptionOf(candidate, undated, outside),
+    );
   });
   protected readonly relationOptions = computed(() =>
     REPRESENTATIVE_RELATIONS.map((id) => ({

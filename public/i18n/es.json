@@ -4971,7 +4971,8 @@
       "representative": "Representante del menor",
       "representativePlaceholder": "Busca por nombre o documento",
       "representativeUndated": "Sin fecha de nacimiento",
-      "representativeEmpty": "Nadie mayor de edad con ese nombre en sus organizaciones",
+      "representativeOutside": "De otra organización",
+      "representativeEmpty": "Nadie mayor de edad coincide. Si es de otra organización, escribe su identificación completa.",
       "relation": "Relación",
       "relationPlaceholder": "Elige la relación",
       "representativeRequired": "Un menor de edad necesita un representante mayor de edad: elige quién y la relación. El representante firma con él en cada documento."
