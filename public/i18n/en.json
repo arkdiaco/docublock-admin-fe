@@ -254,7 +254,7 @@
       "textAreaHint": "Shown in the store.",
       "textAreaNote": "Text area with a counter when there's a limit; same border and focus as the single-line field.",
       "orgPicker": "Organization picker · server search",
-      "orgPickerNote": "Searches the platform by name or tax ID and shows 8 results. «All» clears the filter.",
+      "orgPickerNote": "Searches the platform by name or tax ID and shows 20 at a time with «Load more». «All» clears the filter.",
       "choices": "Exclusive choice",
       "choiceMonthly": "Monthly billing",
       "choiceMonthlyLead": "Billed on the first day of each month.",
@@ -3380,7 +3380,12 @@
     "any": "All organizations",
     "filter": "Name or tax ID",
     "empty": "No matches",
-    "choose": "Choose an organization"
+    "choose": "Choose an organization",
+    "searching": "Searching organizations…",
+    "failed": "The search failed.",
+    "retry": "Try again",
+    "count": "{{shown}} of {{total}}",
+    "more": "Load more"
   },
   "support": {
     "section": {

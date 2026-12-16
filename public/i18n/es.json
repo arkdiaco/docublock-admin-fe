@@ -254,7 +254,7 @@
       "textAreaHint": "Se muestra en la tienda.",
       "textAreaNote": "Área de texto con contador cuando hay límite; mismo borde y foco que el campo de una línea.",
       "orgPicker": "Selector de organización · búsqueda en el servidor",
-      "orgPickerNote": "Busca por nombre o NIT contra la plataforma y muestra 8 resultados. «Todas» limpia el filtro.",
+      "orgPickerNote": "Busca por nombre o NIT contra la plataforma y muestra de a 20 con «Cargar más». «Todas» limpia el filtro.",
       "choices": "Opción excluyente",
       "choiceMonthly": "Cobro mensual",
       "choiceMonthlyLead": "Se factura el primer día de cada mes.",
@@ -3380,7 +3380,12 @@
     "any": "Todas las organizaciones",
     "filter": "Nombre o NIT",
     "empty": "Sin coincidencias",
-    "choose": "Elige una organización"
+    "choose": "Elige una organización",
+    "searching": "Buscando organizaciones…",
+    "failed": "No se pudo buscar.",
+    "retry": "Reintentar",
+    "count": "{{shown}} de {{total}}",
+    "more": "Cargar más"
   },
   "support": {
     "section": {
