@@ -1260,7 +1260,7 @@
     },
     "legalRep": {
       "onTitle": "Make {{name}} the legal representative?",
-      "onMessage": "They sign for the organization when a template asks for it, and their seal is generated. There is only one legal representative per organization: if there was one, they stop being it. Automatic signing is not turned on; the person turns it on with their code from Settings › Users.",
+      "onMessage": "They sign for the organization when a template asks for it, and their seal is generated. An organization can have several legal representatives: making this person one does not remove anyone else. The others stay as they are. Automatic signing is not turned on; the person turns it on with their code from Settings › Users.",
       "offTitle": "Remove {{name}} as legal representative?",
       "offMessage": "They stop signing for this organization and their automatic signing is turned off here. If they are also legal representative of another organization, they remain so there."
     },
@@ -1306,7 +1306,7 @@
       "deactivate": "{{name}} is inactive",
       "activate": "{{name}} is active",
       "remove": "{{name}} is no longer a member",
-      "legalRepOn": "{{name}} is the legal representative",
+      "legalRepOn": "{{name}} is now a legal representative",
       "legalRepOff": "{{name}} is no longer legal representative",
       "autoSignOff": "Automatic signing for {{name}} turned off"
     },
@@ -5131,7 +5131,7 @@
       "noCountry": "Choose the country first",
       "representative": "Representative (optional)",
       "representativeMissing": "The signer states document {{number}}, but no person is registered with that number.",
-      "isLegalRep": "Is the legal representative"
+      "isLegalRep": "Is a legal representative"
     },
     "detail": {
       "loading": "Loading entity",

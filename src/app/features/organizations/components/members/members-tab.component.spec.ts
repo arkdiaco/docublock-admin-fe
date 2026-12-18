@@ -274,6 +274,37 @@ describe('MembersTabComponent', () => {
     await vi.waitFor(() => responder());
   });
 
+  it('nombrar a un segundo representante avisa que los demás siguen igual', async () => {
+    const { fixture } = await montar(undefined, [ANA, LUIS]);
+    const abrir = vi
+      .spyOn(TestBed.inject(DialogService), 'open')
+      .mockResolvedValue({ answer: 'confirm', reason: 'Segundo gerente' });
+    const avisos = vi.spyOn(TestBed.inject(MessageService), 'add');
+    (
+      fixture.componentInstance as unknown as { acting: { set: (m: OrgMember) => void } }
+    ).acting.set(ANA);
+    accion(fixture, 'legalRepOn');
+    await vi.waitFor(() => expect(abrir).toHaveBeenCalled());
+    const translate = TestBed.inject(TranslateService);
+    const mensaje = translate.instant(abrir.mock.calls[0][0].message as string) as string;
+    expect(mensaje).toContain('Puede haber varios representantes legales');
+    expect(mensaje).toContain('Los demás siguen igual');
+    expect(mensaje).not.toContain('deja de serlo');
+    let req!: ReturnType<HttpTestingController['expectOne']>;
+    await vi.waitFor(() => {
+      req = http.expectOne((r) => r.method === 'PATCH' && r.url.endsWith('/members/u1/signer'));
+    });
+    req.flush({ ...ANA, signer: { signerId: 's1', isLegalRep: true, autoSign: false } });
+    await vi.waitFor(() =>
+      responder([{ ...ANA, signer: { signerId: 's1', isLegalRep: true, autoSign: false } }, LUIS]),
+    );
+    await vi.waitFor(() =>
+      expect(avisos).toHaveBeenCalledWith(
+        expect.objectContaining({ detail: 'Ana ahora es representante legal' }),
+      ),
+    );
+  });
+
   it('apagar la firma automática solo se ofrece si está encendida y nunca la enciende', async () => {
     const { fixture } = await montar(undefined, [LUIS]);
     vi.spyOn(TestBed.inject(DialogService), 'open').mockResolvedValue({
