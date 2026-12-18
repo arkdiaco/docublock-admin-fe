@@ -43,6 +43,30 @@ describe('Firmantes › Lista', () => {
     expect(host.textContent).not.toMatch(/\bsig\.[a-z]/);
   });
 
+  it('una empresa con dos representantes sale dos veces con la razón social y el representante de cada fila', async () => {
+    const empresa = { businessName: 'Constructora SAS', identification: '900123456' };
+    primerPedido().flush({
+      total: 2,
+      counts: COUNTS,
+      items: [
+        firmante({ ...empresa, id: 'e1' }),
+        firmante({ ...empresa, id: 'e2', fullName: 'Carlos Mora', email: 'carlos@correo.co' }),
+      ],
+    });
+    const host = fixture.nativeElement as HTMLElement;
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(host.textContent).toContain('Constructora SAS');
+    });
+    const texto = (el: Element) => el.textContent?.replace(/\s+/g, ' ').trim();
+    expect([...host.querySelectorAll('.cell__label')].map(texto)).toEqual(['Constructora SAS', 'Constructora SAS']);
+    expect([...host.querySelectorAll('.cell__meta')].map(texto)).toEqual([
+      'rep. Ana Ruiz · ana@correo.co',
+      'rep. Carlos Mora · carlos@correo.co',
+    ]);
+    expect(host.textContent).not.toMatch(/\bsig\.[a-z]/);
+  });
+
   it('elegir una vista vuelve a la primera página y filtra', async () => {
     primerPedido().flush({ total: 1, counts: COUNTS, items: [firmante()] });
     const host = fixture.nativeElement as HTMLElement;

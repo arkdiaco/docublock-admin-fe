@@ -73,6 +73,26 @@ describe('Firmantes › Ficha', () => {
     expect(host.textContent).not.toContain('Representa a');
   });
 
+  it('una persona jurídica se titula con la razón social y muestra a su representante con su documento', async () => {
+    const host = await abrir(['platform:clients:read'], {
+      businessName: 'Constructora SAS',
+      identification: '900123456',
+      kindPersonName: 'Jurídica',
+      identificationTypeName: 'NIT',
+      identificationRepLegal: '52111222',
+    });
+    expect(host.querySelector('.rec__name')?.textContent?.trim()).toBe('Constructora SAS');
+    const texto = (host.textContent ?? '').replace(/\s+/g, ' ');
+    expect(texto).toMatch(/Representante de la empresa\s*Ana Ruiz · 52111222/);
+    expect(host.textContent).not.toMatch(/\bsig\.[a-z]/);
+  });
+
+  it('una persona natural no muestra la fila del representante de la empresa', async () => {
+    const host = await abrir(['platform:clients:read']);
+    expect(host.querySelector('.rec__name')?.textContent?.trim()).toBe('Ana Ruiz');
+    expect(host.textContent).not.toContain('Representante de la empresa');
+  });
+
   it('las pestañas dependen del permiso, sin pedidos que den 403', async () => {
     const host = await abrir(['platform:clients:read']);
     const pestanas = host.querySelector('db-underline-tabs')?.textContent ?? '';

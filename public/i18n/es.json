@@ -4796,6 +4796,7 @@
     "emptyTitle": "Sin firmantes con esos filtros.",
     "emptyLead": "Cambia la búsqueda, la vista o el país.",
     "noName": "Sin nombre",
+    "repOf": "rep. {{name}}",
     "yes": "Sí",
     "no": "No",
     "view": {
@@ -4837,6 +4838,7 @@
       "country": "País",
       "expedition": "Expedición del documento",
       "birthDate": "Fecha de nacimiento",
+      "companyRep": "Representante de la empresa",
       "legalRep": "Representante legal",
       "created": "Creado",
       "representative": "Representado por",

@@ -30,6 +30,7 @@ import type {
   SignerView,
 } from '../data/signers.models';
 import { safeDate } from '../../../shared/i18n/safe-date';
+import { signerDisplayOf, type SignerDisplay } from '../domain/signer-display';
 
 const LIMIT = 20;
 const DEBOUNCE_MS = 350;
@@ -133,10 +134,14 @@ const COLUMNS: readonly DataColumn[] = [
           @for (row of items(); track row.id) {
             <a class="dba-tr bl-row" [routerLink]="[path, row.id]">
               <span class="dba-td cell">
-                <span class="cell__label">{{
-                  row.fullName || row.businessName || ('sig.noName' | translate)
-                }}</span>
-                <span class="cell__meta">{{ row.email || row.cellphone || '—' }}</span>
+                @let shown = display(row);
+                <span class="cell__label">{{ shown.name || ('sig.noName' | translate) }}</span>
+                <span class="cell__meta">
+                  @if (shown.repName) {
+                    {{ 'sig.repOf' | translate: { name: shown.repName } }} ·
+                  }
+                  {{ row.email || row.cellphone || '—' }}</span
+                >
               </span>
               <span class="dba-td cell">
                 <span class="cell__muted dba-mono">{{ row.identification || '—' }}</span>
@@ -233,6 +238,10 @@ export class SignersComponent {
   protected goPage(page: number): void {
     this.page.set(page);
     void this.reload();
+  }
+
+  protected display(row: PlatformSigner): SignerDisplay {
+    return signerDisplayOf(row);
   }
 
   protected day(value?: string): string {

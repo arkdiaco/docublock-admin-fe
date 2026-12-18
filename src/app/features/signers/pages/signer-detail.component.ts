@@ -45,6 +45,7 @@ import type {
   SignerRepresentation,
 } from '../data/signers.models';
 import { safeDate } from '../../../shared/i18n/safe-date';
+import { signerDisplayOf } from '../domain/signer-display';
 
 type DetailTab =
   'organizations' | 'legalEntities' | 'documents' | 'oneTouch' | 'integrationChanges' | 'history';
@@ -128,6 +129,11 @@ const duplicateSignerOf = (error: unknown): string | null => {
             @if (item.businessName) {
               <dt>{{ 'sig.detail.businessName' | translate }}</dt>
               <dd>{{ item.businessName }}</dd>
+              <dt>{{ 'sig.detail.companyRep' | translate }}</dt>
+              <dd>
+                {{ item.fullName || '—'
+                }}{{ item.identificationRepLegal ? ' · ' + item.identificationRepLegal : '' }}
+              </dd>
             }
             <dt>{{ 'sig.detail.document' | translate }}</dt>
             <dd class="dba-mono">
@@ -277,7 +283,7 @@ export class SignerDetailComponent {
   protected readonly displayName = computed(() => {
     const signer = this.signer();
     if (!signer) return '';
-    return signer.fullName || signer.businessName || this.label('sig.noName');
+    return signerDisplayOf(signer).name || this.label('sig.noName');
   });
   protected readonly initials = computed(() => initialsOf(this.displayName()));
   protected readonly history = computed<TargetHistoryLoader>(() => {

@@ -4796,6 +4796,7 @@
     "emptyTitle": "No signers match these filters.",
     "emptyLead": "Change the search, the view or the country.",
     "noName": "No name",
+    "repOf": "rep. {{name}}",
     "yes": "Yes",
     "no": "No",
     "view": {
@@ -4837,6 +4838,7 @@
       "country": "Country",
       "expedition": "Document issued",
       "birthDate": "Date of birth",
+      "companyRep": "Company representative",
       "legalRep": "Legal representative",
       "created": "Created",
       "representative": "Represented by",
