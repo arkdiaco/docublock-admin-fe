@@ -14,7 +14,12 @@ export interface OrganizationOption {
 
 export type LookupScope = 'clients' | 'commercial' | 'resellers';
 
-export const LOOKUP_LIMIT = 8;
+export interface OrganizationMatches {
+  total: number;
+  items: OrganizationOption[];
+}
+
+export const LOOKUP_LIMIT = 20;
 
 const ROUTES: Record<LookupScope, string> = {
   clients: '/platform/organizations',
@@ -26,14 +31,19 @@ const ROUTES: Record<LookupScope, string> = {
 export class OrganizationLookup {
   private readonly http = inject(HttpClient);
 
-  search(term: string, scope: LookupScope = 'clients'): Observable<OrganizationOption[]> {
+  search(term: string, scope: LookupScope = 'clients', page = 1): Observable<OrganizationMatches> {
     return this.http
-      .get<{ items: OrganizationOption[] }>(ROUTES[scope], {
-        params: toParams({ search: term || undefined, limit: LOOKUP_LIMIT }),
+      .get<{ total?: number; items: OrganizationOption[] }>(ROUTES[scope], {
+        params: toParams({
+          search: term || undefined,
+          limit: LOOKUP_LIMIT,
+          page: page > 1 ? page : undefined,
+        }),
       })
       .pipe(
-        map((page) =>
-          page.items.map(
+        map((found) => ({
+          total: found.total ?? found.items.length,
+          items: found.items.map(
             ({ id, businessName, tributaryNumber, isReseller, resellerId, resellerName }) => ({
               id,
               businessName,
@@ -43,7 +53,7 @@ export class OrganizationLookup {
               resellerName,
             }),
           ),
-        ),
+        })),
       );
   }
 

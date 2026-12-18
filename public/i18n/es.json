@@ -254,7 +254,7 @@
       "textAreaHint": "Se muestra en la tienda.",
       "textAreaNote": "Área de texto con contador cuando hay límite; mismo borde y foco que el campo de una línea.",
       "orgPicker": "Selector de organización · búsqueda en el servidor",
-      "orgPickerNote": "Busca por nombre o NIT contra la plataforma y muestra 8 resultados. «Todas» limpia el filtro.",
+      "orgPickerNote": "Busca por nombre o NIT contra la plataforma y muestra de a 20 con «Cargar más». «Todas» limpia el filtro.",
       "choices": "Opción excluyente",
       "choiceMonthly": "Cobro mensual",
       "choiceMonthlyLead": "Se factura el primer día de cada mes.",
@@ -1260,7 +1260,7 @@
     },
     "legalRep": {
       "onTitle": "¿Nombrar a {{name}} representante legal?",
-      "onMessage": "Firma por la organización cuando una plantilla lo pide y se le genera el sello. Solo hay un representante legal por organización: si ya había uno, deja de serlo. La firma automática no se enciende; la activa la persona con su código desde Configuración › Usuarios.",
+      "onMessage": "Firma por la organización cuando una plantilla lo pide y se le genera el sello. Puede haber varios representantes legales por organización: nombrar a esta persona no le quita la marca a nadie. Los demás siguen igual. La firma automática no se enciende; la activa la persona con su código desde Configuración › Usuarios.",
       "offTitle": "¿Quitar a {{name}} como representante legal?",
       "offMessage": "Deja de firmar por esta organización y su firma automática se apaga aquí. Si también es representante legal de otra organización, allá lo sigue siendo."
     },
@@ -1306,7 +1306,7 @@
       "deactivate": "{{name}} quedó inactivo",
       "activate": "{{name}} quedó activo",
       "remove": "{{name}} ya no es miembro",
-      "legalRepOn": "{{name}} es el representante legal",
+      "legalRepOn": "{{name}} ahora es representante legal",
       "legalRepOff": "{{name}} ya no es representante legal",
       "autoSignOff": "Firma automática de {{name}} apagada"
     },
@@ -3380,7 +3380,12 @@
     "any": "Todas las organizaciones",
     "filter": "Nombre o NIT",
     "empty": "Sin coincidencias",
-    "choose": "Elige una organización"
+    "choose": "Elige una organización",
+    "searching": "Buscando organizaciones…",
+    "failed": "No se pudo buscar.",
+    "retry": "Reintentar",
+    "count": "{{shown}} de {{total}}",
+    "more": "Cargar más"
   },
   "support": {
     "section": {
@@ -4791,6 +4796,7 @@
     "emptyTitle": "Sin firmantes con esos filtros.",
     "emptyLead": "Cambia la búsqueda, la vista o el país.",
     "noName": "Sin nombre",
+    "repOf": "rep. {{name}}",
     "yes": "Sí",
     "no": "No",
     "view": {
@@ -4832,6 +4838,7 @@
       "country": "País",
       "expedition": "Expedición del documento",
       "birthDate": "Fecha de nacimiento",
+      "companyRep": "Representante de la empresa",
       "legalRep": "Representante legal",
       "created": "Creado",
       "representative": "Representado por",

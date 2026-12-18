@@ -254,7 +254,7 @@
       "textAreaHint": "Shown in the store.",
       "textAreaNote": "Text area with a counter when there's a limit; same border and focus as the single-line field.",
       "orgPicker": "Organization picker · server search",
-      "orgPickerNote": "Searches the platform by name or tax ID and shows 8 results. «All» clears the filter.",
+      "orgPickerNote": "Searches the platform by name or tax ID and shows 20 at a time with «Load more». «All» clears the filter.",
       "choices": "Exclusive choice",
       "choiceMonthly": "Monthly billing",
       "choiceMonthlyLead": "Billed on the first day of each month.",
@@ -1260,7 +1260,7 @@
     },
     "legalRep": {
       "onTitle": "Make {{name}} the legal representative?",
-      "onMessage": "They sign for the organization when a template asks for it, and their seal is generated. There is only one legal representative per organization: if there was one, they stop being it. Automatic signing is not turned on; the person turns it on with their code from Settings › Users.",
+      "onMessage": "They sign for the organization when a template asks for it, and their seal is generated. An organization can have several legal representatives: making this person one does not remove anyone else. The others stay as they are. Automatic signing is not turned on; the person turns it on with their code from Settings › Users.",
       "offTitle": "Remove {{name}} as legal representative?",
       "offMessage": "They stop signing for this organization and their automatic signing is turned off here. If they are also legal representative of another organization, they remain so there."
     },
@@ -1306,7 +1306,7 @@
       "deactivate": "{{name}} is inactive",
       "activate": "{{name}} is active",
       "remove": "{{name}} is no longer a member",
-      "legalRepOn": "{{name}} is the legal representative",
+      "legalRepOn": "{{name}} is now a legal representative",
       "legalRepOff": "{{name}} is no longer legal representative",
       "autoSignOff": "Automatic signing for {{name}} turned off"
     },
@@ -3380,7 +3380,12 @@
     "any": "All organizations",
     "filter": "Name or tax ID",
     "empty": "No matches",
-    "choose": "Choose an organization"
+    "choose": "Choose an organization",
+    "searching": "Searching organizations…",
+    "failed": "The search failed.",
+    "retry": "Try again",
+    "count": "{{shown}} of {{total}}",
+    "more": "Load more"
   },
   "support": {
     "section": {
@@ -4791,6 +4796,7 @@
     "emptyTitle": "No signers match these filters.",
     "emptyLead": "Change the search, the view or the country.",
     "noName": "No name",
+    "repOf": "rep. {{name}}",
     "yes": "Yes",
     "no": "No",
     "view": {
@@ -4832,6 +4838,7 @@
       "country": "Country",
       "expedition": "Document issued",
       "birthDate": "Date of birth",
+      "companyRep": "Company representative",
       "legalRep": "Legal representative",
       "created": "Created",
       "representative": "Represented by",
@@ -5126,7 +5133,7 @@
       "noCountry": "Choose the country first",
       "representative": "Representative (optional)",
       "representativeMissing": "The signer states document {{number}}, but no person is registered with that number.",
-      "isLegalRep": "Is the legal representative"
+      "isLegalRep": "Is a legal representative"
     },
     "detail": {
       "loading": "Loading entity",
