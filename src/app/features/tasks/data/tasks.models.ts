@@ -65,6 +65,7 @@ export const JOB_KEYS = [
   'digestWeekly',
   'organizationActivity',
   'inactiveExports',
+  'documentsDeliveries',
   'marketStudies',
   'legacyFiles',
 ] as const;

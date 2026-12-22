@@ -5973,6 +5973,11 @@
         "schedule": "Cada 2 minutos",
         "notice": "Retoma las descargas de Clientes inactivos que quedaron a medias, por ejemplo tras un reinicio del servidor. No envía mensajes ni cambia documentos."
       },
+      "documentsDeliveries": {
+        "name": "Envío de documentos a clientes",
+        "schedule": "Cada minuto",
+        "notice": "Manda al cliente el correo con el enlace de descarga cuando sus documentos ya están preparados. Solo atiende los envíos pedidos desde el detalle de una organización."
+      },
       "marketStudies": {
         "name": "Análisis de mercado de consignaciones",
         "schedule": "Cada 30 segundos",
