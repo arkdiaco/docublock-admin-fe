@@ -327,6 +327,119 @@
       "person": "People"
     }
   },
+  "deliv": {
+    "title": "Documents sent to the client",
+    "lead": "Emails with the link to download all of the organization’s documents.",
+    "open": "Send documents",
+    "new": "New delivery",
+    "view": "View",
+    "loading": "Loading deliveries…",
+    "errorTitle": "We couldn’t load the deliveries",
+    "errorLead": "Try again.",
+    "emptyTitle": "No documents have been sent yet",
+    "emptyLead": "Write an email and the client gets a link to download all their documents.",
+    "col": {
+      "date": "Requested",
+      "mail": "Email",
+      "state": "Status",
+      "link": "Link"
+    },
+    "state": {
+      "preparing": "Preparing",
+      "sending": "Sending",
+      "sent": "Sent",
+      "failed": "Not sent",
+      "revoked": "Revoked"
+    },
+    "progress": {
+      "queued": "Waiting for another download to finish",
+      "running": "{{processed}} of {{total}} documents",
+      "leaving": "The email is about to go out"
+    },
+    "link": {
+      "until": "Until {{date}}",
+      "expired": "Expired on {{date}}"
+    },
+    "error": {
+      "PREPARACION_FALLIDA": "The documents could not be prepared",
+      "SIN_DOCUMENTOS": "No document could be included",
+      "ENLACE_VENCIDO": "The link expired before sending",
+      "CORREO_NO_ENVIADO": "The email could not be delivered"
+    },
+    "omitted": {
+      "MUY_GRANDE": "its file is over 100 MB",
+      "NO_DISPONIBLE": "its file could not be built"
+    },
+    "retried": "The delivery is being retried.",
+    "revoke": {
+      "action": "Revoke",
+      "title": "Revoke the link?",
+      "message": "The link stops opening right away, even if the email has already arrived. What the client already downloaded cannot be recovered.",
+      "confirm": "Revoke link",
+      "done": "The link was revoked."
+    },
+    "cancel": {
+      "action": "Cancel delivery",
+      "title": "Cancel the delivery?",
+      "message": "The email has not gone out yet. If you cancel it, the client receives nothing.",
+      "confirm": "Cancel delivery",
+      "done": "The delivery was canceled."
+    },
+    "actionError": {
+      "ENVIO_EN_CURSO": "The email is going out. Wait a moment and try again.",
+      "ENVIO_NO_REINTENTABLE": "This delivery no longer needs a retry.",
+      "ENVIO_NO_ENCONTRADO": "This delivery no longer exists.",
+      "generic": "We couldn’t complete the action. Try again."
+    },
+    "sendError": {
+      "ORGANIZACION_SIN_DOCUMENTOS": "The organization has no documents to send.",
+      "ORGANIZACION_NO_ENCONTRADA": "The organization no longer exists.",
+      "generic": "We couldn’t request the delivery. Try again."
+    },
+    "compose": {
+      "title": "Send documents to the client",
+      "lead": "The client gets an email with a link to download all their documents, including those still in progress. The files are prepared first; the email goes out only once the link works.",
+      "to": "To",
+      "toPlaceholder": "client@company.com",
+      "toHint": "Separate several addresses with commas. Everyone gets the same email and sees who else received it.",
+      "subject": "Subject",
+      "message": "Message",
+      "messageHint": "The email is automatic and can’t be replied to. If you want an answer, say where to write.",
+      "defaultSubject": "Tus documentos en Docublock",
+      "defaultMessage": "Te enviamos el enlace para descargar todos los documentos de {{name}} en Docublock.\n\nEl enlace sirve 30 días. Descárgalos y guárdalos antes de esa fecha.",
+      "notice": "Anyone with the link can download the documents for 30 days without signing in. Check the addresses carefully; if you make a mistake, you can revoke the link from Deliveries.",
+      "wrongEmail": "Check this address: {{emails}}",
+      "tooMany": "You can send to {{max}} addresses at most.",
+      "send": "Send email",
+      "done": "We’re preparing the documents. The email goes out on its own once they’re ready."
+    },
+    "preview": {
+      "title": "How the email arrives",
+      "eyebrow": "Entrega de documentos",
+      "hello": "Hola, {{name}}",
+      "noSubject": "No subject",
+      "noMessage": "Write the message",
+      "button": "Descargar documentos",
+      "note": "The email also says how many documents are included and how long the link works. It is always in Spanish."
+    },
+    "detail": {
+      "to": "To",
+      "asked": "Requested",
+      "sent": "Sent",
+      "revoked": "Revoked",
+      "reason": "Reason",
+      "message": "Message",
+      "link": "Download link",
+      "copy": "Copy link",
+      "copied": "Link copied",
+      "omitted": "{{n}} documents could not be included",
+      "omittedOne": "1 document could not be included",
+      "incomplete": "{{n}} documents are missing some of their files",
+      "incompleteOne": "1 document is missing some of its files",
+      "missing": "missing {{files}}",
+      "missingOne": "missing {{files}}"
+    }
+  },
   "orgd": {
     "loading": "Loading organization…",
     "errorTitle": "Couldn't load",
@@ -374,6 +487,7 @@
       "validations": "Validations",
       "settings": "Settings",
       "marketplace": "Marketplace",
+      "deliveries": "Deliveries",
       "documents": "Documents",
       "audit": "Audit",
       "support": "Support",

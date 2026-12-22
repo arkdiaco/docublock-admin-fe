@@ -77,13 +77,13 @@ describe('OrganizationDetailComponent', () => {
     return { fixture, host: fixture.nativeElement as HTMLElement };
   };
 
-  it('pinta la cabecera con nombre, estado y meta, y siete pestañas con Resumen activa (sin Auditoría, Marketplace ni Documentos si no lee plataforma, comercial ni operación)', async () => {
+  it('pinta la cabecera con nombre, estado y meta, y ocho pestañas con Resumen activa (sin Auditoría, Marketplace ni Documentos si no lee plataforma, comercial ni operación)', async () => {
     const { host } = await montar();
     expect(host.querySelector('.rec__name')?.textContent?.trim()).toBe('Aeropuerto Sierra Norte');
     expect(host.querySelector('.rec__card .st--active')?.textContent).toContain('Activa');
     expect(host.querySelector('.rec__meta')?.textContent).toContain('900123456');
     expect(host.querySelector('.rec__meta')?.textContent).toContain('Corporativo');
-    expect(host.querySelectorAll('db-underline-tabs .tab').length).toBe(7);
+    expect(host.querySelectorAll('db-underline-tabs .tab').length).toBe(8);
     expect(host.querySelector('db-underline-tabs')?.textContent).not.toContain('Auditoría');
     expect(host.querySelector('db-underline-tabs')?.textContent).not.toContain('Documentos');
     expect(host.querySelector('db-underline-tabs')?.textContent).not.toContain('Marketplace');
@@ -179,6 +179,33 @@ describe('OrganizationDetailComponent', () => {
       platformStaff: true,
       platformPermissions: permisos,
     });
+
+  it('enviar documentos abre el correo y, al pedirlo, lleva al historial de envíos', async () => {
+    conPermisos(['platform:clients:manage']);
+    const { fixture, host } = await montar();
+    const pulsar = (nombre: string) =>
+      [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === nombre)!.click();
+    pulsar('Enviar documentos');
+    fixture.detectChanges();
+    expect(host.querySelector('dba-delivery-composer')).not.toBeNull();
+    pulsar('Enviar correo');
+    const url = '/platform/organizations/org-1/documents-deliveries';
+    http.expectOne({ method: 'POST', url }).flush({ id: 'd-1', state: 'sent', recipients: [], package: null });
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(host.querySelector('dba-org-deliveries-tab')).not.toBeNull();
+    });
+    expect(host.querySelector('dba-delivery-composer')).toBeNull();
+    expect(host.querySelector('.tab--on')?.textContent).toContain('Envíos');
+    http.expectOne({ method: 'GET', url }).flush([]);
+  });
+
+  it('con solo lectura ve los envíos pero no el botón de enviar', async () => {
+    conPermisos(['platform:clients']);
+    const { host } = await montar();
+    expect(host.textContent).not.toContain('Enviar documentos');
+    expect(host.querySelector('db-underline-tabs')?.textContent).toContain('Envíos');
+  });
 
   it('sin platform:clients:manage no ofrece editar', async () => {
     conPermisos(['platform:clients']);
@@ -363,7 +390,7 @@ describe('OrganizationDetailComponent', () => {
     conPermisos(['platform:clients', 'platform:platform']);
     const { fixture, host } = await montar();
     const tabs = [...host.querySelectorAll<HTMLButtonElement>('db-underline-tabs .tab')];
-    expect(tabs.length).toBe(9);
+    expect(tabs.length).toBe(10);
     expect(tabs.at(-1)?.textContent?.trim()).toBe('Archivos en AWS');
     tabs.find((t) => t.textContent?.includes('Auditoría'))!.click();
     fixture.detectChanges();

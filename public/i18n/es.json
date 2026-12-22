@@ -327,6 +327,119 @@
       "person": "Personas"
     }
   },
+  "deliv": {
+    "title": "Documentos enviados al cliente",
+    "lead": "Correos con el enlace para descargar todos los documentos de la organización.",
+    "open": "Enviar documentos",
+    "new": "Nuevo envío",
+    "view": "Ver",
+    "loading": "Cargando los envíos…",
+    "errorTitle": "No pudimos cargar los envíos",
+    "errorLead": "Inténtalo de nuevo.",
+    "emptyTitle": "Todavía no se han enviado documentos",
+    "emptyLead": "Arma un correo y el cliente recibe un enlace para descargar todos sus documentos.",
+    "col": {
+      "date": "Pedido",
+      "mail": "Correo",
+      "state": "Estado",
+      "link": "Enlace"
+    },
+    "state": {
+      "preparing": "Preparando",
+      "sending": "Saliendo",
+      "sent": "Enviado",
+      "failed": "No salió",
+      "revoked": "Anulado"
+    },
+    "progress": {
+      "queued": "Espera a que termine otra descarga",
+      "running": "Van {{processed}} de {{total}} documentos",
+      "leaving": "El correo sale en un momento"
+    },
+    "link": {
+      "until": "Hasta el {{date}}",
+      "expired": "Venció el {{date}}"
+    },
+    "error": {
+      "PREPARACION_FALLIDA": "No se pudieron preparar los documentos",
+      "SIN_DOCUMENTOS": "Ningún documento se pudo incluir",
+      "ENLACE_VENCIDO": "El enlace venció antes de salir",
+      "CORREO_NO_ENVIADO": "No se pudo entregar el correo"
+    },
+    "omitted": {
+      "MUY_GRANDE": "su expediente pesa más de 100 MB",
+      "NO_DISPONIBLE": "su expediente no se pudo armar"
+    },
+    "retried": "El envío se está intentando de nuevo.",
+    "revoke": {
+      "action": "Anular",
+      "title": "¿Anular el enlace?",
+      "message": "El enlace deja de abrir de inmediato, aunque el correo ya haya llegado. Lo que el cliente ya descargó no se puede recuperar.",
+      "confirm": "Anular enlace",
+      "done": "El enlace quedó anulado."
+    },
+    "cancel": {
+      "action": "Cancelar envío",
+      "title": "¿Cancelar el envío?",
+      "message": "El correo todavía no ha salido. Si lo cancelas, el cliente no recibe nada.",
+      "confirm": "Cancelar envío",
+      "done": "El envío quedó cancelado."
+    },
+    "actionError": {
+      "ENVIO_EN_CURSO": "El correo está saliendo. Espera un momento y vuelve a intentarlo.",
+      "ENVIO_NO_REINTENTABLE": "Este envío ya no necesita reintentarse.",
+      "ENVIO_NO_ENCONTRADO": "Este envío ya no existe.",
+      "generic": "No pudimos completar la acción. Inténtalo de nuevo."
+    },
+    "sendError": {
+      "ORGANIZACION_SIN_DOCUMENTOS": "La organización no tiene documentos para enviar.",
+      "ORGANIZACION_NO_ENCONTRADA": "La organización ya no existe.",
+      "generic": "No pudimos pedir el envío. Inténtalo de nuevo."
+    },
+    "compose": {
+      "title": "Enviar documentos al cliente",
+      "lead": "El cliente recibe un correo con un enlace para descargar todos sus documentos, también los que siguen en proceso. Primero se preparan los archivos; el correo sale solo cuando el enlace ya funciona.",
+      "to": "Para",
+      "toPlaceholder": "cliente@empresa.com",
+      "toHint": "Si son varios, sepáralos con coma. Todos reciben el mismo correo y ven a quién más llegó.",
+      "subject": "Asunto",
+      "message": "Mensaje",
+      "messageHint": "El correo es automático y no admite respuesta. Si quieres que te contesten, escribe a dónde.",
+      "defaultSubject": "Tus documentos en Docublock",
+      "defaultMessage": "Te enviamos el enlace para descargar todos los documentos de {{name}} en Docublock.\n\nEl enlace sirve 30 días. Descárgalos y guárdalos antes de esa fecha.",
+      "notice": "Cualquiera que tenga el enlace puede descargar los documentos durante 30 días, sin iniciar sesión. Revisa bien los correos; si te equivocas, puedes anular el enlace desde Envíos.",
+      "wrongEmail": "Revisa este correo: {{emails}}",
+      "tooMany": "Puedes enviar a {{max}} correos como máximo.",
+      "send": "Enviar correo",
+      "done": "Estamos preparando los documentos. El correo sale solo cuando estén listos."
+    },
+    "preview": {
+      "title": "Así llega el correo",
+      "eyebrow": "Entrega de documentos",
+      "hello": "Hola, {{name}}",
+      "noSubject": "Sin asunto",
+      "noMessage": "Escribe el mensaje",
+      "button": "Descargar documentos",
+      "note": "El correo también dice cuántos documentos van y hasta cuándo sirve el enlace."
+    },
+    "detail": {
+      "to": "Para",
+      "asked": "Pedido",
+      "sent": "Enviado",
+      "revoked": "Anulado",
+      "reason": "Motivo",
+      "message": "Mensaje",
+      "link": "Enlace de descarga",
+      "copy": "Copiar enlace",
+      "copied": "Enlace copiado",
+      "omitted": "{{n}} documentos no se pudieron incluir",
+      "omittedOne": "1 documento no se pudo incluir",
+      "incomplete": "{{n}} documentos van sin alguno de sus archivos",
+      "incompleteOne": "1 documento va sin alguno de sus archivos",
+      "missing": "faltan {{files}}",
+      "missingOne": "falta {{files}}"
+    }
+  },
   "orgd": {
     "loading": "Cargando la organización…",
     "errorTitle": "No se pudo cargar",
@@ -374,6 +487,7 @@
       "validations": "Validaciones",
       "settings": "Ajustes",
       "marketplace": "Marketplace",
+      "deliveries": "Envíos",
       "documents": "Documentos",
       "audit": "Auditoría",
       "support": "Soporte",
