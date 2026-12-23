@@ -40,6 +40,9 @@ import { OrgBillingTabComponent } from '../components/billing/org-billing-tab.co
 import { OrgMarketplaceTabComponent } from '../components/marketplace/org-marketplace-tab.component';
 import { OrgFilingCardComponent } from '../components/filing/org-filing-card.component';
 import { OrgLegacyFilesTabComponent } from '../components/legacy-files/org-legacy-files-tab.component';
+import { DeliveryComposerComponent } from '../components/deliveries/delivery-composer.component';
+import { OrgDeliveriesTabComponent } from '../components/deliveries/org-deliveries-tab.component';
+import type { DeliveryDraft } from '../data/deliveries.models';
 import { OrganizationsApi } from '../data/organizations.api';
 import { organizationLegacyScope } from '../data/legacy-files.api';
 import type { LegacyFilesScope } from '../data/legacy-files.models';
@@ -60,6 +63,7 @@ const TAB_KEYS = [
   'settings',
   'marketplace',
   'documents',
+  'deliveries',
   'support',
   'audit',
   'legacyFiles',
@@ -104,6 +108,8 @@ const ORG_EDIT_ERRORS = ['TRIBUTARY_NUMBER_INVALID', 'NIT_EN_USO', 'CIUDAD_FUERA
     OrgMarketplaceTabComponent,
     OrgFilingCardComponent,
     OrgLegacyFilesTabComponent,
+    OrgDeliveriesTabComponent,
+    DeliveryComposerComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -131,6 +137,10 @@ const ORG_EDIT_ERRORS = ['TRIBUTARY_NUMBER_INVALID', 'NIT_EN_USO', 'CIUDAD_FUERA
               <dba-org-flag kind="test" />
             }
             @if (canEdit()) {
+              <button dba-button variant="secondary" (click)="delivering.set(true)">
+                <db-icon name="send" [size]="15" />
+                {{ 'deliv.open' | translate }}
+              </button>
               <button dba-button variant="secondary" (click)="editing.set(true)">
                 <db-icon name="pencil" [size]="15" />
                 {{ 'orgEdit.open' | translate }}
@@ -266,6 +276,8 @@ const ORG_EDIT_ERRORS = ['TRIBUTARY_NUMBER_INVALID', 'NIT_EN_USO', 'CIUDAD_FUERA
           @if (legacyScope(); as scope) {
             <dba-org-legacy-files-tab [scope]="scope" />
           }
+        } @else if (tab() === 'deliveries') {
+          <dba-org-deliveries-tab [org]="org" [refresh]="deliveries()" (composed)="delivering.set(true)" />
         } @else if (tab() === 'support') {
           <div class="od__panel">
             <dba-empty-state titleKey="support.orgTab.title" leadKey="support.orgTab.lead" />
@@ -292,6 +304,15 @@ const ORG_EDIT_ERRORS = ['TRIBUTARY_NUMBER_INVALID', 'NIT_EN_USO', 'CIUDAD_FUERA
           [busy]="saving()"
           (submitted)="assignReseller($event)"
           (dismissed)="pickingReseller.set(false)"
+        />
+      }
+
+      @if (delivering()) {
+        <dba-delivery-composer
+          [org]="org"
+          [draft]="deliveryDraft()"
+          (sent)="deliveryAsked()"
+          (dismissed)="keepDelivery($event)"
         />
       }
 
@@ -511,6 +532,9 @@ export class OrganizationDetailComponent {
   protected readonly pickingReseller = signal(false);
   protected readonly canPurge = computed(() => this.auth.canManage('platform'));
   protected readonly purging = signal(false);
+  protected readonly delivering = signal(false);
+  protected readonly deliveries = signal(0);
+  protected readonly deliveryDraft = signal<DeliveryDraft | null>(null);
   private readonly dialogs = inject(DialogService);
 
   constructor() {
@@ -599,6 +623,18 @@ export class OrganizationDetailComponent {
     }
   }
 
+  protected deliveryAsked(): void {
+    this.delivering.set(false);
+    this.deliveryDraft.set(null);
+    this.deliveries.update((count) => count + 1);
+    this.tab.set('deliveries');
+  }
+
+  protected keepDelivery(draft: DeliveryDraft): void {
+    this.deliveryDraft.set(draft);
+    this.delivering.set(false);
+  }
+
   protected async refresh(): Promise<void> {
     try {
       this.detail.set(await firstValueFrom(this.api.detail(this.id())));
@@ -630,6 +666,8 @@ export class OrganizationDetailComponent {
     const current = this.latest.start();
     this.loading.set(true);
     this.error.set(false);
+    this.delivering.set(false);
+    this.deliveryDraft.set(null);
     try {
       const detail = await firstValueFrom(this.api.detail(id));
       if (current()) this.detail.set(detail);
