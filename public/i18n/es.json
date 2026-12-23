@@ -1761,6 +1761,7 @@
       "push_subscriptions": "Suscripciones push",
       "org_invitations": "Invitaciones",
       "auto_sign_otps": "Códigos de firma automática",
+      "support_contact_proofs": "Códigos para liberar un contacto",
       "users": "Usuarios miembros",
       "signers": "Firmantes vinculados",
       "support_tickets": "Casos de soporte",
@@ -7069,7 +7070,8 @@
       "wallet_login": "Ingreso a la billetera",
       "signing": "Firma",
       "massive_signing": "Firma masiva",
-      "auto_sign": "Firma automática"
+      "auto_sign": "Firma automática",
+      "contact_release": "Liberar un contacto"
     },
     "channel": {
       "email": "Correo",

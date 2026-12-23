@@ -4,6 +4,7 @@ export const CODE_PURPOSES = [
   'signing',
   'massive_signing',
   'auto_sign',
+  'contact_release',
 ] as const;
 export type CodePurpose = (typeof CODE_PURPOSES)[number];
 

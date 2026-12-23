@@ -1761,6 +1761,7 @@
       "push_subscriptions": "Push subscriptions",
       "org_invitations": "Invitations",
       "auto_sign_otps": "Auto-sign codes",
+      "support_contact_proofs": "Contact release codes",
       "users": "Member users",
       "signers": "Linked signers",
       "support_tickets": "Support cases",
@@ -7069,7 +7070,8 @@
       "wallet_login": "Wallet login",
       "signing": "Signing",
       "massive_signing": "Bulk signing",
-      "auto_sign": "Automatic signing"
+      "auto_sign": "Automatic signing",
+      "contact_release": "Release a contact"
     },
     "channel": {
       "email": "Email",
