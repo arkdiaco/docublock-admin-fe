@@ -3643,7 +3643,8 @@
       "reopened": "Reabrió el ticket",
       "resolved": "Resolvió el ticket",
       "closed": "Cerró el ticket",
-      "escalated": "Pasó el ticket a una persona"
+      "escalated": "Pasó el ticket a una persona",
+      "assistant_action": "Cambio del asistente"
     },
     "col": {
       "number": "Número",
@@ -3924,6 +3925,14 @@
       "summary": "Lo que hizo el asistente",
       "escalation": "Por qué lo pasó a una persona",
       "reads": "Lo que consultó",
+      "actions": "Cambios que propuso",
+      "actionStatus": {
+        "proposed": "Sin confirmar",
+        "running": "En curso",
+        "done": "Hecho",
+        "declined": "El cliente no lo confirmó",
+        "failed": "No se pudo hacer"
+      },
       "readsEmpty": "No consultó datos de la organización.",
       "f": {
         "topic": "Tema",
@@ -3932,6 +3941,7 @@
         "first": "Primera respuesta",
         "reason": "Motivo",
         "case": "Caso",
+        "outcome": "Motivo de la falla",
         "escalatedAt": "Lo pasó"
       },
       "stage": {

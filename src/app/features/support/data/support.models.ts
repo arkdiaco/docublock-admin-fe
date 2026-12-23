@@ -92,11 +92,23 @@ export type EscalationReason =
   | 'session_needed'
   | 'assistant_unavailable';
 
+export type AssistantActionStatus = 'proposed' | 'running' | 'done' | 'declined' | 'failed';
+
+export interface ReviewedAction {
+  title: string;
+  status: AssistantActionStatus;
+  trail: string[];
+  at: string;
+  decidedAt: string | null;
+  outcome: string | null;
+}
+
 export interface AssistantReview {
   stage: AssistantStage;
   topic: AssistantTopic | null;
   level: AssistantLevel | null;
   reads: string[];
+  actions?: ReviewedAction[];
   replies: number;
   firstRespondedAt: string | null;
   escalation: { reason: EscalationReason; summary: string; at: string } | null;
@@ -168,6 +180,7 @@ export type TicketAuditAction =
   | 'assignment'
   | 'reopened'
   | 'escalated'
+  | 'assistant_action'
   | 'resolved'
   | 'closed';
 

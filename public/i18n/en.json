@@ -3643,7 +3643,8 @@
       "reopened": "Reopened the ticket",
       "resolved": "Resolved the ticket",
       "closed": "Closed the ticket",
-      "escalated": "Handed the ticket over to a person"
+      "escalated": "Handed the ticket over to a person",
+      "assistant_action": "Assistant change"
     },
     "col": {
       "number": "Number",
@@ -3924,6 +3925,14 @@
       "summary": "What the assistant did",
       "escalation": "Why it was handed over to a person",
       "reads": "What it looked up",
+      "actions": "Changes it proposed",
+      "actionStatus": {
+        "proposed": "Not confirmed",
+        "running": "In progress",
+        "done": "Done",
+        "declined": "The customer did not confirm it",
+        "failed": "Could not be done"
+      },
       "readsEmpty": "It did not look up any organization data.",
       "f": {
         "topic": "Topic",
@@ -3932,6 +3941,7 @@
         "first": "First reply",
         "reason": "Reason",
         "case": "Case",
+        "outcome": "Failure reason",
         "escalatedAt": "Handed over"
       },
       "stage": {

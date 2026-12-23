@@ -1,6 +1,7 @@
 import en from '../../../../public/i18n/en.json';
 import es from '../../../../public/i18n/es.json';
 import {
+  ACTION_STATUS_FAMILY,
   ASSISTANT_STAGE_FAMILY,
   ASSISTANT_TOPICS,
   ESCALATION_REASONS,
@@ -212,10 +213,13 @@ describe('Soporte: textos', () => {
         'assignment',
         'reopened',
         'escalated',
+        'assistant_action',
         'resolved',
         'closed',
       ].map((a) => `support.audit.${a}`),
       ...Object.keys(ASSISTANT_STAGE_FAMILY).map((s) => `support.assistant.stage.${s}`),
+      ...Object.keys(ACTION_STATUS_FAMILY).map((s) => `support.assistant.actionStatus.${s}`),
+      ...['actions', 'f.outcome'].map((k) => `support.assistant.${k}`),
       ...ASSISTANT_TOPICS.map((t) => `support.assistant.topic.${t}`),
       ...ESCALATION_REASONS.map((r) => `support.assistant.reason.${r}`),
       ...['IA_INFORMA', 'IA_CONSULTA', 'IA_ACCION', 'HUMANO_SESION', 'HUMANO_CRITICO'].map(

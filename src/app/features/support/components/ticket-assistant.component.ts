@@ -9,7 +9,12 @@ import {
 import { TranslatePipe } from '@ngx-translate/core';
 import { safeDate } from '../../../shared/i18n/safe-date';
 import { OrgStateComponent } from '../../../shared/ui/org-state.component';
-import { ASSISTANT_STAGE_FAMILY, reasonKeyOf, topicKeyOf } from '../data/assistant-review';
+import {
+  ACTION_STATUS_FAMILY,
+  ASSISTANT_STAGE_FAMILY,
+  reasonKeyOf,
+  topicKeyOf,
+} from '../data/assistant-review';
 import type { AssistantReview } from '../data/support.models';
 
 @Component({
@@ -57,6 +62,32 @@ import type { AssistantReview } from '../data/support.models';
             <dt>{{ 'support.assistant.f.escalatedAt' | translate }}</dt>
             <dd class="dba-mono">{{ stamp(escalation.at) }}</dd>
           </dl>
+        </section>
+      }
+
+      @if (review().actions?.length) {
+        <section class="ta__card">
+          <h2 class="dba-panel">{{ 'support.assistant.actions' | translate }}</h2>
+          @for (action of review().actions; track $index) {
+            <div class="ta__action">
+              <div class="ta__head">
+                <span class="ta__title">{{ action.title }}</span>
+                <dba-org-state
+                  [state]="actionFamily[action.status]"
+                  [labelKey]="'support.assistant.actionStatus.' + action.status"
+                />
+              </div>
+              <ul class="ta__reads">
+                @for (line of action.trail; track line) {
+                  <li>{{ line }}</li>
+                }
+                @if (action.outcome; as outcome) {
+                  <li>{{ 'support.assistant.f.outcome' | translate }}: {{ outcome }}</li>
+                }
+              </ul>
+              <span class="dba-meta dba-mono">{{ stamp(action.decidedAt ?? action.at) }}</span>
+            </div>
+          }
         </section>
       }
 
@@ -133,6 +164,19 @@ import type { AssistantReview } from '../data/support.models';
       overflow-wrap: anywhere;
     }
 
+    .ta__action {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ta__title {
+      font-size: var(--dba-text-cell);
+      font-weight: 600;
+      color: var(--dba-ink);
+      overflow-wrap: anywhere;
+    }
+
     .ta__empty {
       margin: 0;
     }
@@ -154,6 +198,7 @@ export class TicketAssistantComponent {
 
   readonly review = input.required<AssistantReview>();
 
+  protected readonly actionFamily = ACTION_STATUS_FAMILY;
   protected readonly stageFamily = computed(() => ASSISTANT_STAGE_FAMILY[this.review().stage]);
   protected readonly topicKey = computed(() => topicKeyOf(this.review().topic));
   protected readonly reasonKey = computed(() => reasonKeyOf(this.review().escalation?.reason));

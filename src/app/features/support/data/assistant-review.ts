@@ -1,5 +1,6 @@
 import type { StateFamily } from './ticket-view';
 import type {
+  AssistantActionStatus,
   AssistantStage,
   AssistantTopic,
   EscalationReason,
@@ -50,6 +51,19 @@ export const ESCALATION_REASONS: readonly EscalationReason[] = [
   'session_needed',
   'assistant_unavailable',
 ];
+
+export const ACTION_STATUS_FAMILY: Record<AssistantActionStatus, StateFamily> = {
+  proposed: 'trial',
+  running: 'warning',
+  done: 'active',
+  declined: 'closed',
+  failed: 'suspended',
+};
+
+export const actionStatusKeyOf = (status: unknown): string | null =>
+  typeof status === 'string' && status in ACTION_STATUS_FAMILY
+    ? `support.assistant.actionStatus.${status}`
+    : null;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
