@@ -41,7 +41,7 @@ const COLUMNS: readonly DataColumn[] = [
   { key: 'mail', labelKey: 'deliv.col.mail', width: 'minmax(200px, 1.8fr)' },
   { key: 'state', labelKey: 'deliv.col.state', width: 'minmax(190px, 1.4fr)' },
   { key: 'link', labelKey: 'deliv.col.link', width: 'minmax(120px, 0.8fr)' },
-  { key: 'actions', width: '230px', align: 'end' },
+  { key: 'actions', width: '300px', align: 'end' },
 ];
 
 @Component({
@@ -91,7 +91,7 @@ const COLUMNS: readonly DataColumn[] = [
             }
           </div>
         } @else {
-          <dba-data-table [columns]="columns" [label]="'deliv.title' | translate" [dense]="density.compact()" minWidth="1000px">
+          <dba-data-table [columns]="columns" [label]="'deliv.title' | translate" [dense]="density.compact()" minWidth="1070px">
             @for (row of items(); track row.id) {
               <div class="dba-tr">
                 <span class="dba-td cell">
@@ -117,7 +117,8 @@ const COLUMNS: readonly DataColumn[] = [
                     <button dba-button variant="secondary" [busy]="working() === row.id" [disabled]="!!working()" (click)="retry(row)">
                       {{ 'common.retry' | translate }}
                     </button>
-                  } @else if (canManage() && canRevoke(row)) {
+                  }
+                  @if (canManage() && canRevoke(row)) {
                     <button dba-button variant="secondary" [busy]="working() === row.id" [disabled]="!!working()" (click)="revoke(row)">
                       {{ (row.state === 'preparing' ? 'deliv.cancel.action' : 'deliv.revoke.action') | translate }}
                     </button>
@@ -205,13 +206,13 @@ export class OrgDeliveriesTabComponent {
 
   protected linkOf(row: OrgDelivery): string {
     const item = row.package;
-    if (row.state !== 'sent' || !item?.expiresAt) return '—';
+    if (!item?.expiresAt || (row.state !== 'sent' && !(row.state === 'failed' && canRevoke(row)))) return '—';
     const date = safeDate(item.expiresAt, 'dd/MM/y', this.locale);
     return this.label(item.expired ? 'deliv.link.expired' : 'deliv.link.until', { date });
   }
 
   protected retry(row: OrgDelivery): Promise<void> {
-    return this.act(row, this.api.retry(this.org().id, row.id), 'deliv.retried');
+    return this.act(row, this.api.retry(this.org().id, row.id), () => 'deliv.retried');
   }
 
   protected async revoke(row: OrgDelivery): Promise<void> {
@@ -222,11 +223,15 @@ export class OrgDeliveriesTabComponent {
       title: `deliv.${kind}.title`,
       message: `deliv.${kind}.message`,
       confirmLabel: `deliv.${kind}.confirm`,
+      cancelLabel: `deliv.${kind}.keep`,
     });
-    if (accepted) await this.act(row, this.api.revoke(this.org().id, row.id), `deliv.${kind}.done`);
+    if (!accepted) return;
+    await this.act(row, this.api.revoke(this.org().id, row.id), (next) =>
+      kind === 'cancel' && next.sentAt ? 'deliv.cancel.tooLate' : `deliv.${kind}.done`,
+    );
   }
 
-  private async act(row: OrgDelivery, request: Observable<OrgDelivery>, doneKey: string): Promise<void> {
+  private async act(row: OrgDelivery, request: Observable<OrgDelivery>, doneKey: (next: OrgDelivery) => string): Promise<void> {
     if (this.working()) return;
     this.working.set(row.id);
     this.latest.start();
@@ -234,7 +239,7 @@ export class OrgDeliveriesTabComponent {
     try {
       const next = await firstValueFrom(request);
       this.items.update((rows) => rows.map((item) => (item.id === next.id ? next : item)));
-      this.notify.success(this.label(doneKey));
+      this.notify.success(this.label(doneKey(next)));
       this.schedule();
     } catch (error) {
       const code = errorCodeOf(error);

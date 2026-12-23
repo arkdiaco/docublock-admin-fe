@@ -376,6 +376,7 @@
       "title": "Revoke the link?",
       "message": "The link stops opening right away, even if the email has already arrived. What the client already downloaded cannot be recovered.",
       "confirm": "Revoke link",
+      "keep": "Keep it active",
       "done": "The link was revoked."
     },
     "cancel": {
@@ -383,7 +384,9 @@
       "title": "Cancel the delivery?",
       "message": "The email has not gone out yet. If you cancel it, the client receives nothing.",
       "confirm": "Cancel delivery",
-      "done": "The delivery was canceled."
+      "keep": "Keep sending",
+      "done": "The delivery was canceled.",
+      "tooLate": "The email had already gone out. The link was revoked and no longer opens the documents."
     },
     "actionError": {
       "ENVIO_EN_CURSO": "The email is going out. Wait a moment and try again.",

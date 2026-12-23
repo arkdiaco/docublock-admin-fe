@@ -7,6 +7,7 @@ import { of, type Observable } from 'rxjs';
 import es from '../../../../../../public/i18n/es.json';
 import { AuthStore } from '../../../../core/auth/auth.store';
 import { DialogService } from '../../../../core/ui/dialog.service';
+import { NotificationService } from '../../../../core/ui/notification.service';
 import type { DeliveryDraft, OrgDelivery } from '../../data/deliveries.models';
 import type { PlatformOrgDetail } from '../../data/organizations.models';
 import { DELIVERY_POLL_MS, OrgDeliveriesTabComponent } from './org-deliveries-tab.component';
@@ -236,6 +237,39 @@ describe('Enviar documentos: historial', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(texto(host)).toContain('Enviado');
+  });
+
+  it('si el correo falló pero el enlace sigue vivo, dice hasta cuándo sirve y también deja anularlo', async () => {
+    const { host } = await montar([envio({ state: 'failed', error: 'CORREO_NO_ENVIADO', sentAt: null })]);
+    expect(boton(host, 'Reintentar')).toBeDefined();
+    expect(boton(host, 'Anular')).toBeDefined();
+    expect(texto(host.querySelector('.dba-tr')!)).toContain('21/01/2027');
+  });
+
+  it('si falló la preparación no hay enlace que anular', async () => {
+    const { host } = await montar([envio({ state: 'failed', error: 'PREPARACION_FALLIDA', sentAt: null, package: null })]);
+    expect(boton(host, 'Reintentar')).toBeDefined();
+    expect(boton(host, 'Anular')).toBeUndefined();
+  });
+
+  it('al cancelar un envío, las dos respuestas se distinguen', async () => {
+    const { host } = await montar([envio({ state: 'preparing', sentAt: null, package: null })]);
+    const confirmar = vi.spyOn(TestBed.inject(DialogService), 'confirm').mockResolvedValue(false);
+    boton(host, 'Cancelar envío')!.click();
+    expect(confirmar).toHaveBeenCalledWith(
+      expect.objectContaining({ confirmLabel: 'deliv.cancel.confirm', cancelLabel: 'deliv.cancel.keep' }),
+    );
+  });
+
+  it('si el correo salió mientras se confirmaba la cancelación, lo dice', async () => {
+    const { fixture, host } = await montar([envio({ state: 'preparing', sentAt: null, package: null })]);
+    vi.spyOn(TestBed.inject(DialogService), 'confirm').mockResolvedValue(true);
+    const aviso = vi.spyOn(TestBed.inject(NotificationService), 'success');
+    boton(host, 'Cancelar envío')!.click();
+    await fixture.whenStable();
+    http.expectOne({ method: 'POST', url: `${URL}/d-1/revoke` }).flush(envio({ state: 'revoked', revokedAt: '2026-12-22T19:00:00.000Z' }));
+    await fixture.whenStable();
+    expect(aviso).toHaveBeenCalledWith(expect.stringContaining('El correo ya había salido'));
   });
 
   it('mientras se prepara muestra el avance y se actualiza solo', async () => {

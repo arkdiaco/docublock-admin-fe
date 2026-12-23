@@ -376,6 +376,7 @@
       "title": "¿Anular el enlace?",
       "message": "El enlace deja de abrir de inmediato, aunque el correo ya haya llegado. Lo que el cliente ya descargó no se puede recuperar.",
       "confirm": "Anular enlace",
+      "keep": "Dejarlo activo",
       "done": "El enlace quedó anulado."
     },
     "cancel": {
@@ -383,7 +384,9 @@
       "title": "¿Cancelar el envío?",
       "message": "El correo todavía no ha salido. Si lo cancelas, el cliente no recibe nada.",
       "confirm": "Cancelar envío",
-      "done": "El envío quedó cancelado."
+      "keep": "Seguir con el envío",
+      "done": "El envío quedó cancelado.",
+      "tooLate": "El correo ya había salido. El enlace quedó anulado y no abre los documentos."
     },
     "actionError": {
       "ENVIO_EN_CURSO": "El correo está saliendo. Espera un momento y vuelve a intentarlo.",
