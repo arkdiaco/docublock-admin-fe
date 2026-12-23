@@ -120,17 +120,24 @@
     "sentTo": "Te enviamos un código de 6 dígitos a {{channel}}.",
     "sendCode": "Enviar código",
     "enter": "Entrar",
+    "or": "o",
+    "passkey": "Entrar con passkey",
     "changeEmail": "Cambiar correo",
     "resend": "Reenviar código",
     "resendIn": "Reenviar en {{seconds}} s",
     "signed": {
       "title": "Toda sesión queda firmada.",
-      "lead": "La IP, el dispositivo y el código usado quedan en la auditoría. Nada de lo que hagas aquí es anónimo."
+      "lead": "La IP, el dispositivo y la forma de entrar quedan en la auditoría. Nada de lo que hagas aquí es anónimo."
     },
     "err": {
       "notFound": "No encontramos personal de plataforma con ese correo.",
       "rateLimited": "Espera un momento antes de pedir otro código.",
       "invalidCode": "El código no es válido o ya expiró.",
+      "passkeyCancelled": "No se completó el ingreso con passkey. Inténtalo de nuevo o entra con tu correo.",
+      "passkeyRejected": "Esta passkey no abre la consola. Entra con tu correo y revisa tus passkeys en «Mi acceso».",
+      "passkeyOff": "El ingreso con passkey no está activo. Entra con tu correo.",
+      "passkeyRateLimited": "Demasiados intentos. Espera un minuto o entra con tu correo.",
+      "passkeyGeneric": "No pudimos entrar con tu passkey. Inténtalo de nuevo o entra con tu correo.",
       "network": "No se pudo conectar con el servidor.",
       "generic": "No pudimos continuar. Inténtalo de nuevo."
     }
@@ -685,6 +692,8 @@
     "session": {
       "login": "entró a la consola",
       "logout": "salió de la consola",
+      "passkey_add": "agregó una passkey a su cuenta",
+      "passkey_remove": "quitó una passkey de su cuenta",
       "revoke": "cerró una sesión del personal"
     },
     "sla_policies": {
@@ -921,6 +930,41 @@
       "ip": "IP",
       "started": "Inicio",
       "used": "Último uso"
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "lead": "Entra con la huella, el rostro o el PIN de tu equipo, sin esperar el código. El código por correo sigue disponible.",
+      "loading": "Cargando tus passkeys…",
+      "errorTitle": "No pudimos cargar tus passkeys",
+      "emptyTitle": "Aún no tienes passkeys",
+      "emptyLead": "Agrega la de este equipo y la próxima vez entras sin código.",
+      "unsupported": "Este navegador no permite crear passkeys. Usa otro para agregar la tuya.",
+      "col": {
+        "device": "Equipo",
+        "created": "Creada",
+        "used": "Último uso"
+      },
+      "unknownDevice": "Equipo sin identificar",
+      "neverUsed": "Sin usar",
+      "add": "Agregar passkey",
+      "added": "Passkey agregada. La próxima vez puedes entrar con ella.",
+      "remove": "Quitar",
+      "removeTitle": "¿Quitar esta passkey?",
+      "removeMessage": "La passkey de {{device}} dejará de abrir la consola. Podrás seguir entrando con el código. Bórrala también en ese equipo para que no la siga ofreciendo.",
+      "removed": "Passkey quitada",
+      "notice": {
+        "cancelled": "No se agregó la passkey: se canceló o se acabó el tiempo.",
+        "duplicated": "Este equipo ya tiene una passkey tuya.",
+        "gone": "Esa passkey ya no estaba. Actualizamos la lista."
+      },
+      "error": {
+        "device": "Este equipo no puede guardar una passkey con huella, rostro o PIN.",
+        "notConfirmed": "El equipo no confirmó la passkey. Inténtalo de nuevo.",
+        "off": "El ingreso con passkey no está activo.",
+        "rateLimited": "Demasiados intentos. Espera un minuto.",
+        "add": "No se pudo agregar la passkey. Inténtalo de nuevo.",
+        "remove": "No se pudo quitar la passkey. Inténtalo de nuevo."
+      }
     },
     "sessionsTitle": "Sesiones abiertas",
     "sessionsLead": "Cierra las que no reconozcas. La de este navegador se cierra con «Cerrar sesión».",

@@ -120,17 +120,24 @@
     "sentTo": "We sent a 6-digit code to {{channel}}.",
     "sendCode": "Send code",
     "enter": "Enter",
+    "or": "or",
+    "passkey": "Sign in with a passkey",
     "changeEmail": "Change email",
     "resend": "Resend code",
     "resendIn": "Resend in {{seconds}} s",
     "signed": {
       "title": "Every session is signed.",
-      "lead": "Your IP, device and the code used are kept in the audit log. Nothing you do here is anonymous."
+      "lead": "Your IP, device and the way you signed in are kept in the audit log. Nothing you do here is anonymous."
     },
     "err": {
       "notFound": "We couldn't find platform staff with that email.",
       "rateLimited": "Wait a moment before requesting another code.",
       "invalidCode": "The code is invalid or has expired.",
+      "passkeyCancelled": "The passkey sign-in wasn't completed. Try again or use your email.",
+      "passkeyRejected": "This passkey doesn't open the console. Sign in with your email and check your passkeys in «My access».",
+      "passkeyOff": "Passkey sign-in isn't active. Use your email.",
+      "passkeyRateLimited": "Too many attempts. Wait a minute or use your email.",
+      "passkeyGeneric": "We couldn't sign you in with your passkey. Try again or use your email.",
       "network": "Could not reach the server.",
       "generic": "We couldn't continue. Try again."
     }
@@ -685,6 +692,8 @@
     "session": {
       "login": "signed in to the console",
       "logout": "signed out of the console",
+      "passkey_add": "added a passkey to their account",
+      "passkey_remove": "removed a passkey from their account",
       "revoke": "closed a staff session"
     },
     "sla_policies": {
@@ -921,6 +930,41 @@
       "ip": "IP",
       "started": "Started",
       "used": "Last used"
+    },
+    "passkeys": {
+      "title": "Passkeys",
+      "lead": "Sign in with your device's fingerprint, face or PIN, without waiting for the code. The email code is still available.",
+      "loading": "Loading your passkeys…",
+      "errorTitle": "We couldn't load your passkeys",
+      "emptyTitle": "You don't have any passkeys yet",
+      "emptyLead": "Add this device's passkey and next time you won't need a code.",
+      "unsupported": "This browser can't create passkeys. Use another one to add yours.",
+      "col": {
+        "device": "Device",
+        "created": "Created",
+        "used": "Last used"
+      },
+      "unknownDevice": "Unidentified device",
+      "neverUsed": "Not used yet",
+      "add": "Add passkey",
+      "added": "Passkey added. You can sign in with it next time.",
+      "remove": "Remove",
+      "removeTitle": "Remove this passkey?",
+      "removeMessage": "The passkey from {{device}} will stop opening the console. You can still sign in with the code. Delete it on that device too, so it stops being offered.",
+      "removed": "Passkey removed",
+      "notice": {
+        "cancelled": "The passkey wasn't added: it was cancelled or timed out.",
+        "duplicated": "This device already has a passkey of yours.",
+        "gone": "That passkey was already gone. We refreshed the list."
+      },
+      "error": {
+        "device": "This device can't store a passkey with fingerprint, face or PIN.",
+        "notConfirmed": "The device didn't confirm the passkey. Try again.",
+        "off": "Passkey sign-in isn't active.",
+        "rateLimited": "Too many attempts. Wait a minute.",
+        "add": "The passkey couldn't be added. Try again.",
+        "remove": "The passkey couldn't be removed. Try again."
+      }
     },
     "sessionsTitle": "Open sessions",
     "sessionsLead": "Close the ones you don't recognise. This browser's session closes with «Sign out».",

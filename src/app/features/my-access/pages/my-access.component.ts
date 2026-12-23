@@ -24,6 +24,7 @@ import { IconComponent } from '../../../shared/ui/icon.component';
 import { RoleTagComponent } from '../../../shared/ui/role-tag.component';
 import { SectionLoaderComponent } from '../../../shared/ui/section-loader.component';
 import { errorCodeOf } from '../../../shared/http/error-code';
+import { MyPasskeysComponent } from '../components/my-passkeys.component';
 import { MyAccessApi, type MySession } from '../data/my-access.api';
 import { safeDate } from '../../../shared/i18n/safe-date';
 
@@ -56,6 +57,7 @@ interface SessionRow extends MySession {
     ButtonComponent,
     IconComponent,
     DataTableComponent,
+    MyPasskeysComponent,
     RoleTagComponent,
     EmptyStateComponent,
     SectionLoaderComponent,
@@ -95,6 +97,8 @@ interface SessionRow extends MySession {
           }
         </dba-data-table>
       </div>
+
+      <dba-my-passkeys />
 
       <div class="mine__block">
         <h2 class="dba-panel">{{ 'mine.sessionsTitle' | translate }}</h2>

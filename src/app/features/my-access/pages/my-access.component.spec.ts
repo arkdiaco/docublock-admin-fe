@@ -94,6 +94,7 @@ describe('MyAccessComponent', () => {
     const fixture = TestBed.createComponent(MyAccessComponent);
     fixture.detectChanges();
     http.expectOne('/platform/auth/sessions').flush({ items: SESIONES });
+    http.expectOne('/platform/auth/passkeys').flush({ enabled: false, items: [] });
     await fixture.whenStable();
     fixture.detectChanges();
     return { fixture, host: fixture.nativeElement as HTMLElement };
