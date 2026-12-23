@@ -126,6 +126,8 @@ export const ACTIVITY_ACTIONS = [
   'roles.sync',
   'session.login',
   'session.logout',
+  'session.passkey_add',
+  'session.passkey_remove',
   'session.revoke',
   'sla_policies.create',
   'sla_policies.deactivate',

@@ -2,7 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AuthApi } from './auth.api';
-import type { Me, RequestOtpResult } from './auth.models';
+import type { IssuedSession, Me, RequestOtpResult } from './auth.models';
 import { AuthStore } from './auth.store';
 
 export class NotPlatformStaffError extends Error {
@@ -29,7 +29,10 @@ export class SessionService {
   }
 
   async loginWithCode(email: string, code: string): Promise<void> {
-    const session = await firstValueFrom(this.api.login({ email, code }));
+    await this.open(await firstValueFrom(this.api.login({ email, code })));
+  }
+
+  async open(session: IssuedSession): Promise<void> {
     this.store.setTokens({ accessToken: session.accessToken, refreshToken: session.refreshToken });
     const me = await this.loadProfile();
     if (!isPlatformStaff(me)) {

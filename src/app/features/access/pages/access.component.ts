@@ -18,7 +18,11 @@ import {
   NotPlatformStaffError,
   SessionService,
 } from '../../../core/auth/session.service';
+import { isCeremonyCancelled } from '../../../core/auth/passkey-ceremony.service';
+import { PasskeyLogin } from '../../../core/auth/passkey-login.service';
 import { envLabelKey } from '../../../shared/domain/environment';
+import { errorCodeOf } from '../../../shared/http/error-code';
+import { ButtonComponent } from '../../../shared/ui/button.component';
 import { LogoComponent } from '../../../shared/ui/logo.component';
 
 type Step = 'email' | 'code';
@@ -35,9 +39,21 @@ const errorKeyOf = (error: unknown): string => {
   return 'access.err.generic';
 };
 
+const passkeyErrorKeyOf = (error: unknown): string => {
+  if (isCeremonyCancelled(error)) return 'access.err.passkeyCancelled';
+  const code = errorCodeOf(error);
+  if (code === 'PASSKEY_NO_VALIDA') return 'access.err.passkeyRejected';
+  if (code === 'PASSKEY_NO_DISPONIBLE') return 'access.err.passkeyOff';
+  if (error instanceof HttpErrorResponse && error.status === 429) {
+    return 'access.err.passkeyRateLimited';
+  }
+  const key = errorKeyOf(error);
+  return key === 'access.err.generic' ? 'access.err.passkeyGeneric' : key;
+};
+
 @Component({
   selector: 'dba-access',
-  imports: [TranslatePipe, LogoComponent],
+  imports: [TranslatePipe, ButtonComponent, LogoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="ac">
@@ -109,6 +125,25 @@ const errorKeyOf = (error: unknown): string => {
             }
             {{ (step() === 'email' ? 'access.sendCode' : 'access.enter') | translate }}
           </button>
+
+          @if (step() === 'email' && passkeyOffered()) {
+            <p class="ac__or">{{ 'access.or' | translate }}</p>
+            <button
+              type="button"
+              dba-button
+              variant="secondary"
+              block
+              class="ac__passkey"
+              [busy]="passkeyBusy()"
+              [disabled]="busy()"
+              (click)="enterWithPasskey()"
+            >
+              {{ 'access.passkey' | translate }}
+            </button>
+            @if (passkeyError(); as key) {
+              <p class="ac__error ac__passkeyError" role="alert">{{ key | translate }}</p>
+            }
+          }
 
           @if (step() === 'code') {
             <div class="ac__aux">
@@ -356,6 +391,27 @@ const errorKeyOf = (error: unknown): string => {
       }
     }
 
+    .ac__or {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      font-size: var(--dba-text-small);
+      color: var(--dba-text-muted);
+    }
+
+    .ac__or::before,
+    .ac__or::after {
+      content: '';
+      flex: 1;
+      border-top: 1px solid var(--dba-border-row);
+    }
+
+    .ac__passkey {
+      height: var(--dba-height-cta-access);
+      font-size: var(--dba-text-field);
+    }
+
     .ac__aux {
       display: flex;
       align-items: center;
@@ -408,6 +464,7 @@ const errorKeyOf = (error: unknown): string => {
 })
 export class AccessComponent {
   private readonly session = inject(SessionService);
+  private readonly passkeys = inject(PasskeyLogin);
   private readonly router = inject(Router);
   private readonly env = inject(APP_ENV);
   private readonly destroyRef = inject(DestroyRef);
@@ -418,6 +475,9 @@ export class AccessComponent {
   protected readonly channel = signal('');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
+  protected readonly passkeyOffered = signal(false);
+  protected readonly passkeyBusy = signal(false);
+  protected readonly passkeyError = signal('');
   protected readonly cooldown = signal(0);
   protected readonly envLabel = envLabelKey(this.env.name);
 
@@ -426,7 +486,7 @@ export class AccessComponent {
   private timer: ReturnType<typeof setInterval> | null = null;
 
   protected readonly canSubmit = computed(() => {
-    if (this.busy()) return false;
+    if (this.busy() || this.passkeyBusy()) return false;
     return this.step() === 'email'
       ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email().trim())
       : this.code().trim().length === 6;
@@ -438,11 +498,13 @@ export class AccessComponent {
       if (target) queueMicrotask(() => target.nativeElement.focus());
     });
     this.destroyRef.onDestroy(() => this.stopTimer());
+    void this.passkeys.available().then((available) => this.passkeyOffered.set(available));
   }
 
   protected onEmail(event: Event): void {
     this.email.set((event.target as HTMLInputElement).value);
     this.error.set('');
+    this.passkeyError.set('');
   }
 
   protected onCode(event: Event): void {
@@ -454,6 +516,21 @@ export class AccessComponent {
     event.preventDefault();
     if (!this.canSubmit()) return;
     void (this.step() === 'email' ? this.sendCode() : this.enter());
+  }
+
+  protected async enterWithPasskey(): Promise<void> {
+    if (this.busy() || this.passkeyBusy()) return;
+    this.passkeyBusy.set(true);
+    this.passkeyError.set('');
+    this.error.set('');
+    try {
+      await this.passkeys.enter();
+      await this.router.navigateByUrl(this.redirectTarget());
+    } catch (error) {
+      this.passkeyError.set(passkeyErrorKeyOf(error));
+    } finally {
+      this.passkeyBusy.set(false);
+    }
   }
 
   protected backToEmail(): void {
@@ -469,6 +546,7 @@ export class AccessComponent {
   }
 
   private async sendCode(): Promise<void> {
+    this.passkeyError.set('');
     const sent = await this.ask(false);
     if (sent) this.step.set('code');
   }

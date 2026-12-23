@@ -1,5 +1,9 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import type {
+  AuthenticationResponseJSON,
+  PublicKeyCredentialRequestOptionsJSON,
+} from '@simplewebauthn/browser';
 import type { Observable } from 'rxjs';
 import { SILENT_ERRORS, SKIP_AUTH } from '../http/http.interceptors';
 import type { IssuedSession, Me, RequestOtpResult } from './auth.models';
@@ -18,6 +22,25 @@ export class AuthApi {
 
   login(input: { email: string; code: string }): Observable<IssuedSession> {
     return this.http.post<IssuedSession>('/platform/auth/login', input, silentPublicContext());
+  }
+
+  passkeyStatus(): Observable<{ enabled: boolean }> {
+    return this.http.get<{ enabled: boolean }>('/platform/auth/passkey/status', silentPublicContext());
+  }
+
+  passkeyChallenge(): Observable<PublicKeyCredentialRequestOptionsJSON> {
+    return this.http.post<PublicKeyCredentialRequestOptionsJSON>(
+      '/platform/auth/passkey/challenge',
+      {},
+      silentPublicContext(),
+    );
+  }
+
+  passkeyLogin(input: {
+    challenge: string;
+    response: AuthenticationResponseJSON;
+  }): Observable<IssuedSession> {
+    return this.http.post<IssuedSession>('/platform/auth/passkey/login', input, silentPublicContext());
   }
 
   me(): Observable<Me> {
