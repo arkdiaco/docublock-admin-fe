@@ -116,7 +116,7 @@ interface PasskeyRow {
           <dba-data-table
             [columns]="columns"
             [label]="'mine.passkeys.title' | translate"
-            minWidth="600px"
+            minWidth="680px"
           >
             @for (row of rows(); track row.credentialId) {
               <div class="dba-tr">
