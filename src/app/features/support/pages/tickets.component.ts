@@ -25,6 +25,7 @@ import { OrgStateComponent } from '../../../shared/ui/org-state.component';
 import { SectionLoaderComponent } from '../../../shared/ui/section-loader.component';
 import { StatBandComponent, type StatCell } from '../../../shared/ui/stat-band.component';
 import { SupportNavComponent } from '../components/support-nav.component';
+import { assistantLineKeyOf } from '../data/assistant-review';
 import { SupportApi } from '../data/support.api';
 import {
   TICKET_CATEGORIES,
@@ -57,6 +58,12 @@ import { safeDate } from '../../../shared/i18n/safe-date';
 const LIMIT = 20;
 const DEBOUNCE_MS = 350;
 const ANY = '';
+const COUNTED_VIEWS: readonly TicketView[] = [
+  'vencidos',
+  'incumplidos',
+  'escalados-ia',
+  'atendidos-ia',
+];
 
 const COLUMNS: readonly DataColumn[] = [
   { key: 'number', labelKey: 'support.col.number', width: '150px' },
@@ -74,12 +81,15 @@ interface Counts {
   metrics: TicketMetrics | null;
   overdue: number;
   breached: number;
+  escalated: number;
+  attended: number;
 }
 
 interface RowView extends TicketSummary {
   requester: string;
   slaState: SlaState;
   createdText: string;
+  assistantKey: string | null;
 }
 
 interface Option {
@@ -236,12 +246,14 @@ interface Option {
               <span class="dba-td cell">
                 <span class="cell__label">{{ row.subject }}</span>
                 <span class="cell__meta"
-                  >{{ row.requester }} ·
-                  {{ 'support.channel.' + row.sourceChannel | translate
-                  }}@if (row.createdByType === 'system') {
+                  >{{ row.requester }} · {{ 'support.channel.' + row.sourceChannel | translate }}
+                  @if (row.createdByType === 'system') {
                     · {{ 'support.origin.automatic' | translate }}
-                  }</span
-                >
+                  }
+                  @if (row.assistantKey; as key) {
+                    · {{ 'support.assistant.short' | translate }}: {{ key | translate }}
+                  }
+                </span>
               </span>
               <span class="dba-td cell">
                 <span class="cell__text">{{ row.organization?.name || '—' }}</span>
@@ -435,12 +447,18 @@ export class TicketsComponent {
   protected readonly total = signal(0);
   private readonly items = signal<TicketSummary[]>([]);
   private readonly agents = signal<SupportAgent[]>([]);
-  private readonly counts = signal<Counts>({ metrics: null, overdue: 0, breached: 0 });
+  private readonly counts = signal<Counts>({
+    metrics: null,
+    overdue: 0,
+    breached: 0,
+    escalated: 0,
+    attended: 0,
+  });
   private search = '';
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   protected readonly cells = computed<StatCell[]>(() => {
-    const { metrics, overdue, breached } = this.counts();
+    const { metrics, overdue, breached, escalated, attended } = this.counts();
     const value = (n: number | undefined): string => (metrics ? String(n ?? 0) : '—');
     return [
       { key: 'todos', label: this.label('support.view.todos'), value: value(metrics?.total) },
@@ -450,6 +468,17 @@ export class TicketsComponent {
         label: this.label('support.view.sin-asignar'),
         value: value(metrics?.unassignedOpen),
         tone: (metrics?.unassignedOpen ?? 0) > 0 ? 'warn' : 'plain',
+      },
+      {
+        key: 'escalados-ia',
+        label: this.label('support.view.escalados-ia'),
+        value: value(escalated),
+        tone: escalated > 0 ? 'warn' : 'plain',
+      },
+      {
+        key: 'atendidos-ia',
+        label: this.label('support.view.atendidos-ia'),
+        value: value(attended),
       },
       {
         key: 'vencidos',
@@ -510,6 +539,7 @@ export class TicketsComponent {
       ...ticket,
       requester: ticket.requesterName || ticket.requesterEmail || '—',
       slaState: slaStateOf(ticket, now),
+      assistantKey: assistantLineKeyOf(ticket),
       createdText: ticket.createdAt ? safeDate(ticket.createdAt, 'd/MM/y', this.locale) : '—',
     }));
   });
@@ -588,18 +618,23 @@ export class TicketsComponent {
     const current = this.countsRequest.start();
     this.countsLoading.set(true);
     const organizationId = this.organization() ?? undefined;
-    const [metrics, overdue, breached] = await Promise.allSettled([
-      firstValueFrom(this.api.metrics(organizationId)),
-      firstValueFrom(this.api.list({ organizationId, overdue: true, page: 1, limit: 1 })),
-      firstValueFrom(this.api.list({ organizationId, breached: true, page: 1, limit: 1 })),
+    const [metrics, ...totals] = await Promise.all([
+      firstValueFrom(this.api.metrics(organizationId)).catch(() => null),
+      ...COUNTED_VIEWS.map((view) => this.totalOf(view, organizationId)),
     ]);
     if (!current()) return;
-    this.counts.set({
-      metrics: metrics.status === 'fulfilled' ? metrics.value : null,
-      overdue: overdue.status === 'fulfilled' ? overdue.value.total : 0,
-      breached: breached.status === 'fulfilled' ? breached.value.total : 0,
-    });
+    const [overdue = 0, breached = 0, escalated = 0, attended = 0] = totals;
+    this.counts.set({ metrics, overdue, breached, escalated, attended });
     this.countsLoading.set(false);
+  }
+
+  private totalOf(view: TicketView, organizationId?: string): Promise<number> {
+    return firstValueFrom(
+      this.api.list({ ...VIEW_QUERY[view], organizationId, page: 1, limit: 1 }),
+    ).then(
+      (page) => page.total,
+      () => 0,
+    );
   }
 
   private async loadAgents(): Promise<void> {

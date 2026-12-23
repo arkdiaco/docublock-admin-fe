@@ -1,5 +1,10 @@
 import en from '../../../../public/i18n/en.json';
 import es from '../../../../public/i18n/es.json';
+import {
+  ASSISTANT_STAGE_FAMILY,
+  ASSISTANT_TOPICS,
+  ESCALATION_REASONS,
+} from './data/assistant-review';
 import { SUPPORT_ERRORS } from './data/support-errors';
 import {
   TICKET_CATEGORIES,
@@ -195,7 +200,7 @@ describe('Soporte: textos', () => {
       ...TICKET_CHANNELS.map((c) => `support.channel.${c}`),
       ...TICKET_VIEWS.flatMap((v) => [`support.view.${v}`, `support.emptyLead.${v}`]),
       ...[...SUPPORT_ERRORS, 'generic'].map((code) => `support.error.${code}`),
-      ...['signer', 'user', 'agent', 'system'].map((a) => `support.author.${a}`),
+      ...['signer', 'user', 'agent', 'system', 'assistant'].map((a) => `support.author.${a}`),
       ...['breached', 'overdue', 'onTime', 'met'].map((s) => `support.sla.${s}`),
       ...['met', 'breached', 'overdue', 'pending'].map((s) => `support.goal.${s}`),
       ...[
@@ -206,9 +211,16 @@ describe('Soporte: textos', () => {
         'priority_change',
         'assignment',
         'reopened',
+        'escalated',
         'resolved',
         'closed',
       ].map((a) => `support.audit.${a}`),
+      ...Object.keys(ASSISTANT_STAGE_FAMILY).map((s) => `support.assistant.stage.${s}`),
+      ...ASSISTANT_TOPICS.map((t) => `support.assistant.topic.${t}`),
+      ...ESCALATION_REASONS.map((r) => `support.assistant.reason.${r}`),
+      ...['IA_INFORMA', 'IA_CONSULTA', 'IA_ACCION', 'HUMANO_SESION', 'HUMANO_CRITICO'].map(
+        (l) => `support.assistant.level.${l}`,
+      ),
     ];
     for (const key of keys) {
       expect(typeof leaf(es, key), `${key} en es`).toBe('string');

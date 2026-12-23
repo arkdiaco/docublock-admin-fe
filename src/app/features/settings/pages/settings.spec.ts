@@ -674,14 +674,69 @@ describe('Configuración: canales', () => {
     await asentar(fixture);
   });
 
-  it('la pestaña Canales va entre Textos y Credenciales', async () => {
+  it('la pestaña Canales va entre Textos y Soporte', async () => {
     const { root } = await montarCanales(VER);
     const pestañas = [...root.querySelectorAll('dba-settings-tabs a')].map((a) =>
       a.textContent?.trim(),
     );
     const posicion = pestañas.indexOf('Canales');
     expect(pestañas[posicion - 1]).toBe('Textos');
-    expect(pestañas[posicion + 1]).toBe('Credenciales');
+    expect(pestañas[posicion + 1]).toBe('Soporte');
+    expect(pestañas[posicion + 2]).toBe('Credenciales');
+  });
+});
+
+describe('Configuración: soporte', () => {
+  const ASISTENTE: SettingItem = {
+    ...CUPO,
+    key: 'support.assistant',
+    group: 'support',
+    kind: 'choice',
+    unit: 'option',
+    value: 'off',
+    defaultValue: 'off',
+    technical: { min: 1, max: 1 },
+    recommended: { min: 1, max: 1 },
+    options: ['off', 'on'],
+    version: 0,
+  };
+
+  it('el asistente se enciende con motivo desde su pestaña', async () => {
+    const http = await configurar();
+    conPermisos(ADMINISTRAR);
+    const fixture = TestBed.createComponent(SettingsComponent);
+    fixture.componentRef.setInput('group', 'support');
+    listar(http, [CUPO, ASISTENTE]);
+    await asentar(fixture);
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('.bl-row')).toHaveLength(1);
+    expect(root.querySelector('.bl-row')?.textContent).toContain('Apagado');
+    await abrir(fixture, root);
+    botonCon('Cambiar valor')?.click();
+    await asentar(fixture);
+    const modal = document.querySelector('dba-setting-edit');
+    expect(modal?.textContent).toContain('pasa a una persona lo que no puede resolver');
+    expect(modal?.textContent).not.toMatch(LLAVE_CRUDA);
+    [...document.querySelectorAll<HTMLInputElement>('dba-choice-list input')]
+      .find((radio) => radio.value === 'on')
+      ?.click();
+    const motivo = document.querySelector<HTMLInputElement>('dba-setting-edit dba-field input')!;
+    motivo.value = 'Muestra aprobada';
+    motivo.dispatchEvent(new Event('input'));
+    await asentar(fixture);
+    botonCon('Guardar cambio')?.click();
+    await asentar(fixture);
+    const put = http.expectOne((req) => req.method === 'PUT');
+    expect(put.request.url).toContain(`${BASE}/support.assistant`);
+    expect(put.request.body).toEqual({
+      value: 'on',
+      reason: 'Muestra aprobada',
+      expectedVersion: 0,
+    });
+    put.flush({ ...ASISTENTE, value: 'on', version: 1, isDefault: false });
+    await asentar(fixture);
+    listar(http, [CUPO, ASISTENTE]);
+    await asentar(fixture);
   });
 });
 
