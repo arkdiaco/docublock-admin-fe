@@ -3552,6 +3552,7 @@
   "support": {
     "section": {
       "tickets": "Tickets",
+      "assistant": "Asistente (IA)",
       "policies": "Políticas de SLA"
     },
     "count": "{{total}} tickets",
@@ -3943,7 +3944,8 @@
         "reason": "Motivo",
         "case": "Caso",
         "outcome": "Motivo de la falla",
-        "escalatedAt": "Lo pasó"
+        "escalatedAt": "Lo pasó",
+        "closure": "Cómo cerró"
       },
       "stage": {
         "attending": "Lo atiende el asistente",
@@ -3993,6 +3995,36 @@
         "FALLA_PLATAFORMA": "Error de la plataforma",
         "PRUEBA_O_DUPLICADO": "Prueba o repetido",
         "OTRO": "Otro tema"
+      },
+      "closure": {
+        "confirmed": "El cliente confirmó que quedó resuelto",
+        "inactivity": "El cliente no volvió a escribir"
+      }
+    },
+    "am": {
+      "lead": "Qué resuelve sola la IA y qué pasa a una persona",
+      "loading": "Cargando los resultados del asistente",
+      "errorTitle": "No pudimos cargar los resultados",
+      "emptyTitle": "La IA no atendió tickets en este periodo",
+      "emptyLead": "Cambia las fechas o la organización, o revisa en Configuración si el asistente está encendido.",
+      "attended": "Atendidos por la IA",
+      "solved": "Resueltos solo con IA",
+      "solvedNote": "{{total}} en total: {{confirmed}} confirmados, {{inactivity}} por inactividad",
+      "handed": "Pasados a una persona",
+      "ofTotal": "{{n}} de {{total}}",
+      "reopened": "Reabiertos",
+      "first": "Primera respuesta (promedio)",
+      "seconds": "{{n}} s",
+      "topics": "Por tema",
+      "topicNote": "{{solved}} resueltos solo con IA · {{handed}} pasados a una persona",
+      "noTopic": "Sin tema registrado",
+      "reasons": "Por qué pasaron a una persona",
+      "noReason": "Sin motivo registrado",
+      "actions": "Cambios que propuso",
+      "none": {
+        "topics": "No hay temas registrados.",
+        "reasons": "Ningún ticket pasó a una persona.",
+        "actions": "No propuso cambios."
       }
     }
   },
@@ -6144,7 +6176,8 @@
         "requeued": "Devueltos a la cola",
         "waiting": "En espera",
         "organizations": "Organizaciones",
-        "removed": "Retiradas"
+        "removed": "Retiradas",
+        "closed": "Cerrados"
       },
       "closing": {
         "name": "Cierre de documentos",
@@ -6231,6 +6264,11 @@
         "name": "Traslado de archivos de AWS a GCP",
         "schedule": "Cada 2 minutos",
         "notice": "Pasa a nuestro almacenamiento en GCP, por lotes de 50, los archivos que las organizaciones todavía tienen en AWS, cuando un administrador lanza el traslado desde la organización. Copia cada archivo y cambia la ruta en la base solo si sigue apuntando a AWS. No borra nada de AWS ni envía mensajes."
+      },
+      "supportInactivity": {
+        "name": "Seguimiento de tickets de la IA",
+        "schedule": "Cada día, 9:00",
+        "notice": "Escribe una vez a los clientes que no respondieron al asistente y, si siguen sin responder, cierra el ticket. Los mensajes llegan a personas reales. No toca los tickets que lleva una persona ni hace nada si el asistente está apagado."
       }
     },
     "mnt": {
@@ -6882,8 +6920,18 @@
       "support": {
         "assistant": {
           "label": "Asistente de soporte (IA)",
-          "audience": "Lo ven los clientes que escriben a soporte",
-          "hint": "Responde los tickets que abren los clientes desde el portal. No hace cambios: explica, consulta datos de la organización y pasa el resto a una persona. Al apagarlo deja de responder en menos de un minuto y los tickets que ya pasó siguen en la bandeja. Antes de encenderlo, revisa en Credenciales que el asistente esté configurado: si falta, pasará todos los tickets a una persona."
+          "audience": "Lo ven los clientes y firmantes que escriben a soporte",
+          "hint": "Responde los tickets que abren los clientes desde el portal y los firmantes desde su enlace de firma. Explica, consulta los datos que esa persona puede ver y propone algunos cambios, que solo se hacen si el cliente los confirma. A los firmantes no les hace cambios. El resto lo pasa a una persona. Al apagarlo deja de responder en menos de un minuto y los tickets que ya pasó siguen en la bandeja. Antes de encenderlo, revisa en Credenciales que el asistente esté configurado: si falta, pasará todos los tickets a una persona."
+        },
+        "follow_up_days": {
+          "label": "Recordatorio sin respuesta",
+          "audience": "Lo reciben los clientes y firmantes que atiende la IA",
+          "hint": "Días sin respuesta del cliente para que el asistente le pregunte, una sola vez, si ya lo resolvió. Solo aplica a los tickets que atiende la IA."
+        },
+        "close_days": {
+          "label": "Cierre por inactividad",
+          "audience": "Lo reciben los clientes y firmantes que atiende la IA",
+          "hint": "Días sin respuesta después del recordatorio para cerrar el ticket. Si el cliente escribe después, se reabre y lo toma una persona. Los tickets que lleva una persona nunca se cierran solos."
         }
       }
     },

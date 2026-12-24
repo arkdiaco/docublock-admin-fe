@@ -198,6 +198,13 @@ const SECTION_PAGES: Partial<Record<ConsoleSection, Routes>> = {
         import('./features/support/pages/tickets.component').then((m) => m.TicketsComponent),
     },
     {
+      path: 'asistente',
+      loadComponent: () =>
+        import('./features/support/pages/assistant-metrics.component').then(
+          (m) => m.AssistantMetricsComponent,
+        ),
+    },
+    {
       path: 'politicas',
       loadComponent: () =>
         import('./features/support/pages/sla-policies.component').then(

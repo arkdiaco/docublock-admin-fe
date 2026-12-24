@@ -42,6 +42,10 @@ import type { AssistantReview } from '../data/support.models';
           }
           <dt>{{ 'support.assistant.f.replies' | translate }}</dt>
           <dd>{{ review().replies }}</dd>
+          @if (review().closure; as closure) {
+            <dt>{{ 'support.assistant.f.closure' | translate }}</dt>
+            <dd>{{ 'support.assistant.closure.' + closure | translate }}</dd>
+          }
           @if (review().firstRespondedAt; as at) {
             <dt>{{ 'support.assistant.f.first' | translate }}</dt>
             <dd class="dba-mono">{{ stamp(at) }}</dd>

@@ -112,6 +112,27 @@ export interface AssistantReview {
   replies: number;
   firstRespondedAt: string | null;
   escalation: { reason: EscalationReason; summary: string; at: string } | null;
+  closure?: AssistantClosure | null;
+}
+
+export type AssistantClosure = 'confirmed' | 'inactivity';
+
+export interface AssistantMetrics {
+  attended: number;
+  solvedAlone: number;
+  confirmed: number;
+  closedByInactivity: number;
+  handedOver: number;
+  reopened: number;
+  avgFirstResponseSeconds: number | null;
+  topics: {
+    topic: AssistantTopic | null;
+    attended: number;
+    solvedAlone: number;
+    handedOver: number;
+  }[];
+  reasons: { reason: EscalationReason | null; count: number }[];
+  actions: Record<AssistantActionStatus, number>;
 }
 
 export interface TicketSla {

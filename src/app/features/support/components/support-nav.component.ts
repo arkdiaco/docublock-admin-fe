@@ -6,7 +6,7 @@ import {
   type UnderlineTab,
 } from '../../../shared/ui/underline-tabs.component';
 
-export type SupportSection = 'tickets' | 'policies';
+export type SupportSection = 'tickets' | 'assistant' | 'policies';
 
 @Component({
   selector: 'dba-support-nav',
@@ -58,6 +58,11 @@ export class SupportNavComponent {
       key: 'tickets',
       label: this.translate.instant('support.section.tickets') as string,
       link: this.base,
+    },
+    {
+      key: 'assistant',
+      label: this.translate.instant('support.section.assistant') as string,
+      link: [this.base, 'asistente'],
     },
     {
       key: 'policies',

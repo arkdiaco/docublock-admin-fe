@@ -3552,6 +3552,7 @@
   "support": {
     "section": {
       "tickets": "Tickets",
+      "assistant": "Assistant (AI)",
       "policies": "SLA policies"
     },
     "count": "{{total}} tickets",
@@ -3943,7 +3944,8 @@
         "reason": "Reason",
         "case": "Case",
         "outcome": "Failure reason",
-        "escalatedAt": "Handed over"
+        "escalatedAt": "Handed over",
+        "closure": "How it closed"
       },
       "stage": {
         "attending": "Handled by the assistant",
@@ -3993,6 +3995,36 @@
         "FALLA_PLATAFORMA": "Platform error",
         "PRUEBA_O_DUPLICADO": "Test or duplicate",
         "OTRO": "Other topic"
+      },
+      "closure": {
+        "confirmed": "The customer confirmed it was solved",
+        "inactivity": "The customer did not write again"
+      }
+    },
+    "am": {
+      "lead": "What the AI solves on its own and what goes to a person",
+      "loading": "Loading the assistant results",
+      "errorTitle": "We could not load the results",
+      "emptyTitle": "The AI handled no tickets in this period",
+      "emptyLead": "Change the dates or the organization, or check in Settings whether the assistant is on.",
+      "attended": "Handled by the AI",
+      "solved": "Solved by AI only",
+      "solvedNote": "{{total}} in total: {{confirmed}} confirmed, {{inactivity}} by inactivity",
+      "handed": "Handed to a person",
+      "ofTotal": "{{n}} of {{total}}",
+      "reopened": "Reopened",
+      "first": "First reply (average)",
+      "seconds": "{{n}} s",
+      "topics": "By topic",
+      "topicNote": "{{solved}} solved by AI only · {{handed}} handed to a person",
+      "noTopic": "No topic recorded",
+      "reasons": "Why they went to a person",
+      "noReason": "No reason recorded",
+      "actions": "Changes it proposed",
+      "none": {
+        "topics": "No topics recorded.",
+        "reasons": "No ticket went to a person.",
+        "actions": "It proposed no changes."
       }
     }
   },
@@ -6144,7 +6176,8 @@
         "requeued": "Requeued",
         "waiting": "Waiting",
         "organizations": "Organizations",
-        "removed": "Removed"
+        "removed": "Removed",
+        "closed": "Closed"
       },
       "closing": {
         "name": "Document closing",
@@ -6231,6 +6264,11 @@
         "name": "AWS to GCP file transfer",
         "schedule": "Every 2 minutes",
         "notice": "Moves the files organizations still keep in AWS into our GCP storage, in batches of 50, when an admin starts the transfer from the organization. It copies each file and changes the path in the database only if it still points to AWS. It does not delete anything from AWS or send messages."
+      },
+      "supportInactivity": {
+        "name": "AI ticket follow-up",
+        "schedule": "Daily, 9:00",
+        "notice": "Writes once to customers who did not reply to the assistant and, if they still do not reply, closes the ticket. Messages reach real people. It does not touch tickets handled by a person and does nothing while the assistant is off."
       }
     },
     "mnt": {
@@ -6882,8 +6920,18 @@
       "support": {
         "assistant": {
           "label": "Support assistant (AI)",
-          "audience": "Seen by customers who write to support",
-          "hint": "Replies to the tickets customers open from the portal. It makes no changes: it explains, looks up organization data and hands the rest over to a person. When turned off it stops replying in under a minute, and the tickets it already handed over stay in the inbox. Before turning it on, check in Credentials that the assistant is configured: if it is not, it will hand every ticket over to a person."
+          "audience": "Seen by customers and signers who write to support",
+          "hint": "Replies to the tickets customers open from the portal and signers open from their signing link. It explains, looks up the data that person can see and proposes some changes, which are made only if the customer confirms them. It makes no changes for signers. The rest goes to a person. When turned off it stops replying in under a minute, and the tickets it already handed over stay in the inbox. Before turning it on, check in Credentials that the assistant is configured: if it is not, it will hand every ticket over to a person."
+        },
+        "follow_up_days": {
+          "label": "No-reply reminder",
+          "audience": "Received by customers and signers handled by the AI",
+          "hint": "Days without a customer reply before the assistant asks, only once, whether it was solved. Applies only to tickets handled by the AI."
+        },
+        "close_days": {
+          "label": "Inactivity closing",
+          "audience": "Received by customers and signers handled by the AI",
+          "hint": "Days without a reply after the reminder before the ticket is closed. If the customer writes later, it reopens and a person takes it. Tickets handled by a person never close on their own."
         }
       }
     },
