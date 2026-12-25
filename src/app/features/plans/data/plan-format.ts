@@ -15,6 +15,7 @@ export const limitText = (value: number | null): string => (value === null ? 'âˆ
 
 export const LIMIT_LABEL: Record<keyof PlanLimits, string> = {
   documents: 'plans.limit.documents',
+  documentsStandard: 'plans.limit.documentsStandard',
   idBiometric: 'plans.limit.idBiometric',
   idAni: 'plans.limit.idAni',
   idIdentity: 'plans.limit.idIdentity',

@@ -61,6 +61,7 @@ export const JOB_KEYS = [
   'signerReminders',
   'payments',
   'planReminders',
+  'freePlanRenewal',
   'digestDaily',
   'digestWeekly',
   'organizationActivity',

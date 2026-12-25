@@ -1152,7 +1152,8 @@
       "CANCELLED": "Cancelled"
     },
     "resource": {
-      "DOCUMENTS": "Documents",
+      "DOCUMENTS": "Documents with blockchain",
+      "DOCUMENTS_STANDARD": "Documents without blockchain",
       "ID_BIOMETRIC": "Advanced biometrics",
       "ID_ANI": "Registry check",
       "ID_IDENTITY": "Document check"
@@ -1166,7 +1167,7 @@
       "plan": "Plan",
       "validity": "Validity",
       "until": "Until",
-      "documents": "Documents",
+      "documents": "Documents with blockchain",
       "planDocuments": "Empty: the plan's amount.",
       "planUnlimited": "Empty: the plan is unlimited.",
       "carry": "Carry over the balance ({{count}} documents)",
@@ -1826,6 +1827,8 @@
       "country": "Country",
       "price": "Price",
       "documents": "Documents",
+      "chain": "With blockchain",
+      "standard": "Without blockchain",
       "subscribers": "Subscribers",
       "state": "State",
       "version": "Version",
@@ -1852,10 +1855,20 @@
       "na": "Not applicable"
     },
     "limit": {
-      "documents": "Documents",
+      "documents": "Documents with blockchain",
+      "documentsStandard": "Documents without blockchain",
       "idBiometric": "Advanced biometrics",
       "idAni": "Registry lookup",
       "idIdentity": "Document check"
+    },
+    "cap": {
+      "title": "What the plan includes",
+      "hint": "When off, the organization does not see that section and the API answers that its plan does not include it.",
+      "blocks": "Blocks",
+      "flows": "Flows and processes",
+      "massive": "Bulk upload",
+      "yes": "Included",
+      "no": "Not included"
     },
     "terms": "Current terms",
     "features": "Features",
@@ -1937,6 +1950,7 @@
       "PLAN_RETIRADO": "The plan is retired: reactivate it first.",
       "PLAN_EN_CAMBIO": "The plan changed while you were saving. Reload and try again.",
       "PLAN_DEMO_PROTEGIDO": "The Demo plan can't be retired or hidden.",
+      "PLAN_GRATIS_PROTEGIDO": "The Free plan cannot be retired or hidden.",
       "PLAN_ACTIVO": "The plan is already active.",
       "generic": "It couldn't be saved. Try again.",
       "PLAN_SIN_STRIPE": "This plan isn't charged through Stripe.",
@@ -6177,7 +6191,9 @@
         "waiting": "Waiting",
         "organizations": "Organizations",
         "removed": "Removed",
-        "closed": "Closed"
+        "closed": "Closed",
+        "renewed": "Renewed",
+        "moved": "Moved to Free"
       },
       "closing": {
         "name": "Document closing",
@@ -6231,6 +6247,11 @@
         "name": "Plan reminders",
         "schedule": "Daily, 8:00",
         "notice": "Sends emails and notices to organizations whose plan expires soon. Messages reach real people. Notices already sent are not repeated."
+      },
+      "freePlanRenewal": {
+        "name": "Free plan renewal",
+        "schedule": "Every 10 minutes",
+        "notice": "Opens a new month, with its full quota, for Free plan organizations whose month ended. If the Demo plan is already retired, it moves the organizations still on it to Free. The previous month balance is not carried over. It does not charge or send messages."
       },
       "digestDaily": {
         "name": "Daily email digest",

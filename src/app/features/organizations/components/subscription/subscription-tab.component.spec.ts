@@ -43,6 +43,7 @@ const VISTA: SubscriptionView = {
     lapsed: false,
     counters: [
       { resource: 'DOCUMENTS', limit: 200, used: 150, remaining: 50 },
+      { resource: 'DOCUMENTS_STANDARD', limit: 10, used: 4, remaining: 6 },
       { resource: 'ID_ANI', limit: null, used: 3, remaining: null },
     ],
   },
@@ -160,7 +161,13 @@ describe('SubscriptionTabComponent', () => {
     const { host } = await montar();
     expect(host.textContent).toContain('Corporativo');
     expect(host.textContent).toContain('CORP · v2');
-    expect(host.querySelectorAll('dba-quota-bar').length).toBe(2);
+    const barras = [...host.querySelectorAll('dba-quota-bar')].map((b) =>
+      b.textContent?.replace(/\s+/g, ' ').trim(),
+    );
+    expect(barras.length).toBe(3);
+    expect(barras[0]).toContain('Documentos con blockchain');
+    expect(barras[1]).toContain('Documentos sin blockchain');
+    expect(barras[1]).toContain('4 / 10');
     expect(host.textContent).toContain('Consultar Registraduría');
     expect(host.textContent).not.toContain('ANI');
     expect(host.querySelectorAll('dba-data-table .dba-tr').length).toBe(2);

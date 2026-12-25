@@ -1,4 +1,9 @@
-export type PlanResource = 'DOCUMENTS' | 'ID_BIOMETRIC' | 'ID_ANI' | 'ID_IDENTITY';
+export type PlanResource =
+  | 'DOCUMENTS'
+  | 'DOCUMENTS_STANDARD'
+  | 'ID_BIOMETRIC'
+  | 'ID_ANI'
+  | 'ID_IDENTITY';
 
 export interface PlanRef {
   id: string;
@@ -16,6 +21,7 @@ export interface SubscriptionCounter {
 
 export interface PlanLimits {
   documents: number | null;
+  documentsStandard?: number | null;
   idBiometric: number | null;
   idAni: number | null;
   idIdentity: number | null;

@@ -1152,7 +1152,8 @@
       "CANCELLED": "Cancelada"
     },
     "resource": {
-      "DOCUMENTS": "Documentos",
+      "DOCUMENTS": "Documentos con blockchain",
+      "DOCUMENTS_STANDARD": "Documentos sin blockchain",
       "ID_BIOMETRIC": "Biometría avanzada",
       "ID_ANI": "Consultar Registraduría",
       "ID_IDENTITY": "Validación contra documento"
@@ -1166,7 +1167,7 @@
       "plan": "Plan",
       "validity": "Vigencia",
       "until": "Hasta",
-      "documents": "Documentos",
+      "documents": "Documentos con blockchain",
       "planDocuments": "Vacío: los que trae el plan.",
       "planUnlimited": "Vacío: el plan es ilimitado.",
       "carry": "Arrastrar el saldo ({{count}} documentos)",
@@ -1826,6 +1827,8 @@
       "country": "País",
       "price": "Precio",
       "documents": "Documentos",
+      "chain": "Con blockchain",
+      "standard": "Sin blockchain",
       "subscribers": "Suscriptores",
       "state": "Estado",
       "version": "Versión",
@@ -1852,10 +1855,20 @@
       "na": "No aplica"
     },
     "limit": {
-      "documents": "Documentos",
+      "documents": "Documentos con blockchain",
+      "documentsStandard": "Documentos sin blockchain",
       "idBiometric": "Biometría avanzada",
       "idAni": "Consultar Registraduría",
       "idIdentity": "Validación contra documento"
+    },
+    "cap": {
+      "title": "Qué incluye el plan",
+      "hint": "Apagado, la organización no ve esa sección y la API responde que su plan no la incluye.",
+      "blocks": "Bloques",
+      "flows": "Flujos y procesos",
+      "massive": "Carga masiva",
+      "yes": "Incluido",
+      "no": "No incluido"
     },
     "terms": "Condiciones vigentes",
     "features": "Características",
@@ -1937,6 +1950,7 @@
       "PLAN_RETIRADO": "El plan está retirado: reactívalo primero.",
       "PLAN_EN_CAMBIO": "El plan cambió mientras guardabas. Recarga e inténtalo otra vez.",
       "PLAN_DEMO_PROTEGIDO": "El plan Demo no se retira ni se oculta.",
+      "PLAN_GRATIS_PROTEGIDO": "El plan Gratis no se retira ni se oculta.",
       "PLAN_ACTIVO": "El plan ya está activo.",
       "generic": "No se pudo guardar. Inténtalo de nuevo.",
       "PLAN_SIN_STRIPE": "Este plan no se cobra por Stripe.",
@@ -6177,7 +6191,9 @@
         "waiting": "En espera",
         "organizations": "Organizaciones",
         "removed": "Retiradas",
-        "closed": "Cerrados"
+        "closed": "Cerrados",
+        "renewed": "Renovadas",
+        "moved": "Pasadas al Gratis"
       },
       "closing": {
         "name": "Cierre de documentos",
@@ -6231,6 +6247,11 @@
         "name": "Recordatorios de plan",
         "schedule": "Cada día, 8:00",
         "notice": "Envía correos y avisos a las organizaciones cuyo plan vence pronto. Los mensajes llegan a personas reales. Los avisos ya enviados no se repiten."
+      },
+      "freePlanRenewal": {
+        "name": "Renovación del plan Gratis",
+        "schedule": "Cada 10 minutos",
+        "notice": "Abre un mes nuevo, con su cupo completo, a las organizaciones del plan Gratis cuyo mes terminó. Si el plan Demo ya está retirado, pasa al Gratis a las organizaciones que seguían en él. El saldo del mes anterior no se arrastra. No cobra ni envía mensajes."
       },
       "digestDaily": {
         "name": "Resumen diario por correo",

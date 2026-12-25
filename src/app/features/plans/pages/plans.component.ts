@@ -52,7 +52,8 @@ const COLUMNS: readonly DataColumn[] = [
   { key: 'family', labelKey: 'plans.col.family', width: '130px' },
   { key: 'country', labelKey: 'plans.col.country', width: '120px' },
   { key: 'price', labelKey: 'plans.col.price', width: '170px' },
-  { key: 'documents', labelKey: 'plans.col.documents', width: '100px', align: 'end' },
+  { key: 'chain', labelKey: 'plans.col.chain', width: '120px', align: 'end' },
+  { key: 'standard', labelKey: 'plans.col.standard', width: '120px', align: 'end' },
   { key: 'subscribers', labelKey: 'plans.col.subscribers', width: '110px', align: 'end' },
   { key: 'state', labelKey: 'plans.col.state', width: '150px' },
   { key: 'stripe', labelKey: 'plans.col.stripe', width: '210px' },
@@ -69,6 +70,7 @@ export const CREATE_ERRORS = [
 interface RowView extends PlanRow {
   priceText: string;
   documentsText: string;
+  standardText: string;
   stripe: StripeCell;
   stripeNotes: string[];
 }
@@ -169,7 +171,7 @@ interface RowView extends PlanRow {
           <dba-empty-state titleKey="plans.emptyTitle" leadKey="plans.emptyLead" />
         </div>
       } @else {
-        <dba-data-table [columns]="columns" [label]="'nav.plans' | translate" minWidth="1370px">
+        <dba-data-table [columns]="columns" [label]="'nav.plans' | translate" minWidth="1510px">
           @for (row of rows(); track row.code) {
             <button type="button" class="dba-tr" (click)="open(row)">
               <span class="dba-td plan-cell">
@@ -185,6 +187,7 @@ interface RowView extends PlanRow {
               }}</span>
               <span class="dba-td">{{ row.priceText }}</span>
               <code class="dba-td dba-td--end">{{ row.documentsText }}</code>
+              <code class="dba-td dba-td--end">{{ row.standardText }}</code>
               <code class="dba-td dba-td--end">{{ row.subscribers }}</code>
               <span class="dba-td plan-state">
                 <dba-org-state
@@ -379,6 +382,7 @@ export class PlansComponent {
         ...row,
         priceText: priceLabel(row, this.translate, this.locale),
         documentsText: limitText(row.limits.documents),
+        standardText: limitText(row.limits.documentsStandard),
         stripe,
         stripeNotes: stripe.issues.map(
           (issue) =>
