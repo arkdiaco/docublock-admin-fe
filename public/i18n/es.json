@@ -485,7 +485,9 @@
       "consent": "Consentimiento informado",
       "realEstate": "Bienes raíces",
       "filing": "Radicación de documentos",
-      "filingMeta": "Se cobra por documento: sin radicaciones compradas no se puede radicar."
+      "filingMeta": "Se cobra por documento: sin radicaciones compradas no se puede radicar.",
+      "reading": "Lectura de PDF con IA",
+      "readingMeta": "Título y firmantes del PDF."
     },
     "tab": {
       "summary": "Resumen",
@@ -1099,6 +1101,9 @@
   "orgModules": {
     "on": "Módulo activado",
     "off": "Módulo desactivado",
+    "offInPlan": "Apagada en la organización. Sigue activa porque su plan la incluye.",
+    "planMeta": "Incluida en su plan.",
+    "bothMeta": "Encendida aquí y en su plan.",
     "error": {
       "generic": "No se pudo cambiar el módulo. Inténtalo de nuevo.",
       "ADDON_COBRADO_POR_STRIPE": "Ese módulo lo cobra Stripe: cancélalo al fin del periodo en la pestaña Marketplace.",
@@ -1864,6 +1869,8 @@
     "subscribersMeta": "{{total}} suscriptores activos",
     "visibleYes": "Sí, en el catálogo público",
     "visibleNo": "No, oculto del catálogo público",
+    "includedYes": "Incluida",
+    "includedNo": "No incluida",
     "newVersion": "Nueva versión",
     "more": "Más acciones",
     "show": "Mostrar en el catálogo",
@@ -1891,6 +1898,7 @@
       "validityMonths": "Vigencia (meses)",
       "negotiated": "Precio a convenir",
       "visible": "Visible en el catálogo",
+      "reading": "Lectura de PDF con IA",
       "reason": "Motivo"
     },
     "form": {
@@ -1911,6 +1919,7 @@
       "priceInvalid": "Valor entero sin puntos.",
       "validityInvalid": "Entre 1 y 60 meses.",
       "visibleHint": "Aparece en la página de planes de docublock-fe.",
+      "readingHint": "Al crear un documento, llena el título y los firmantes a partir del PDF.",
       "reasonPlaceholder": "Por qué se hace este cambio",
       "stripeWarning": "Cambia el precio: la versión nueva queda sin price ids de Stripe y su checkout se cierra hasta enlazarlos en la tarjeta Stripe."
     },
@@ -6925,6 +6934,10 @@
         "hc2": {
           "label": "Historia de crédito HC2",
           "use": "Consulta de historia de crédito en las solicitudes de arrendamiento"
+        },
+        "documentReading": {
+          "label": "Lectura de PDF con IA",
+          "use": "Extrae el título y los firmantes del PDF al crear un documento"
         },
         "smartHome": {
           "label": "Hogar inteligente",

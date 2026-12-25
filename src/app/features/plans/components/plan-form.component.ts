@@ -16,8 +16,9 @@ import { ToggleSwitch } from 'primeng/toggleswitch';
 import { firstValueFrom } from 'rxjs';
 import { FieldComponent } from '../../../shared/ui/field.component';
 import { ModalShellComponent } from '../../../shared/ui/modal-shell.component';
+import { DOCUMENT_READING_MODULE } from '../../../shared/domain/document-reading';
 import { money } from '../../../shared/domain/money';
-import { LIMIT_LABEL, limitText } from '../data/plan-format';
+import { LIMIT_LABEL, includedKey, includesReading, limitText } from '../data/plan-format';
 import { PlansApi } from '../data/plans.api';
 import {
   LIMIT_KEYS,
@@ -193,6 +194,20 @@ const priceText = (value: number | null): string =>
           }
         </div>
 
+        <div class="form__switch">
+          <p-toggleswitch
+            inputId="plan-reading"
+            [ngModel]="reading()"
+            (ngModelChange)="reading.set($event)"
+          />
+          <span class="form__switchCopy">
+            <label class="form__label" for="plan-reading">{{
+              'plans.f.reading' | translate
+            }}</label>
+            <span class="dba-meta">{{ 'plans.form.readingHint' | translate }}</span>
+          </span>
+        </div>
+
         @if (!editing()) {
           <div class="form__switch">
             <p-toggleswitch
@@ -230,6 +245,11 @@ const priceText = (value: number | null): string =>
     </db-modal-shell>
   `,
   styleUrl: '../../../shared/ui/modal-form.scss',
+  styles: `
+    .form__switch p-toggleswitch {
+      flex: none;
+    }
+  `,
 })
 export class PlanFormComponent implements OnInit {
   private readonly api = inject(PlansApi);
@@ -264,6 +284,7 @@ export class PlanFormComponent implements OnInit {
     idAni: '0',
     idIdentity: '0',
   });
+  protected readonly reading = signal(false);
   protected readonly visible = signal(true);
   protected readonly reason = signal('');
   private readonly countries = signal<CountryOption[]>([]);
@@ -362,6 +383,12 @@ export class PlanFormComponent implements OnInit {
         limitText(next.limits[key]),
       );
     }
+    add(
+      'modules',
+      'plans.f.reading',
+      this.included(includesReading(plan)),
+      this.included(this.reading()),
+    );
     return out;
   });
 
@@ -395,6 +422,7 @@ export class PlanFormComponent implements OnInit {
       this.countryId.set(plan.countryId ?? ALL_COUNTRIES);
       this.currency.set(plan.currency);
       this.negotiated.set(plan.negotiated);
+      this.reading.set(includesReading(plan));
       this.priceMonthly.set(priceText(plan.priceMonthly));
       this.priceAnnual.set(priceText(plan.priceAnnual));
       this.priceOnce.set(priceText(plan.priceOnce));
@@ -444,6 +472,7 @@ export class PlanFormComponent implements OnInit {
         family: this.family(),
         kind: this.kind(),
         visible: this.visible(),
+        ...(this.reading() ? { modules: this.modules() } : {}),
         reason,
       });
       return;
@@ -460,6 +489,7 @@ export class PlanFormComponent implements OnInit {
     const limits = LIMIT_KEYS.filter((key) => changed.has(`limits.${key}`));
     if (limits.length > 0)
       body.limits = Object.fromEntries(limits.map((key) => [key, terms.limits[key]]));
+    if (changed.has('modules')) body.modules = this.modules();
     this.versioned.emit(body);
   }
 
@@ -470,6 +500,15 @@ export class PlanFormComponent implements OnInit {
     this.code.set(
       documents && family !== 'GOVERNANCE' && family !== 'DEMO' ? `${family}_${documents}` : family,
     );
+  }
+
+  private modules(): string[] {
+    const others = (this.plan()?.modules ?? []).filter((code) => code !== DOCUMENT_READING_MODULE);
+    return this.reading() ? [...others, DOCUMENT_READING_MODULE] : others;
+  }
+
+  private included(value: boolean): string {
+    return this.translate.instant(includedKey(value)) as string;
   }
 
   private price(value: number | null, currency: string): string {

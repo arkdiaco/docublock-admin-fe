@@ -485,7 +485,9 @@
       "consent": "Informed consent",
       "realEstate": "Real estate",
       "filing": "Document filing",
-      "filingMeta": "Charged per document: without purchased filings nothing can be filed."
+      "filingMeta": "Charged per document: without purchased filings nothing can be filed.",
+      "reading": "AI PDF reading",
+      "readingMeta": "Title and signers from the PDF."
     },
     "tab": {
       "summary": "Summary",
@@ -1099,6 +1101,9 @@
   "orgModules": {
     "on": "Module enabled",
     "off": "Module disabled",
+    "offInPlan": "Disabled for the organization. Still active because its plan includes it.",
+    "planMeta": "Included in its plan.",
+    "bothMeta": "Enabled here and in its plan.",
     "error": {
       "generic": "Couldn't change the module. Try again.",
       "ADDON_COBRADO_POR_STRIPE": "Stripe bills that module: cancel it at period end in the Marketplace tab.",
@@ -1864,6 +1869,8 @@
     "subscribersMeta": "{{total}} active subscribers",
     "visibleYes": "Yes, in the public catalog",
     "visibleNo": "No, hidden from the public catalog",
+    "includedYes": "Included",
+    "includedNo": "Not included",
     "newVersion": "New version",
     "more": "More actions",
     "show": "Show in catalog",
@@ -1891,6 +1898,7 @@
       "validityMonths": "Validity (months)",
       "negotiated": "Negotiated price",
       "visible": "Visible in catalog",
+      "reading": "AI PDF reading",
       "reason": "Reason"
     },
     "form": {
@@ -1911,6 +1919,7 @@
       "priceInvalid": "Whole number without separators.",
       "validityInvalid": "Between 1 and 60 months.",
       "visibleHint": "Shows on docublock-fe's plans page.",
+      "readingHint": "When creating a document, fills in the title and signers from the PDF.",
       "reasonPlaceholder": "Why this change is made",
       "stripeWarning": "The price changes: the new version has no Stripe price ids and its checkout stays closed until they are linked in the Stripe card."
     },
@@ -6925,6 +6934,10 @@
         "hc2": {
           "label": "HC2 credit history",
           "use": "Credit history lookup in rental applications"
+        },
+        "documentReading": {
+          "label": "AI PDF reading",
+          "use": "Extracts the title and signers from the PDF when creating a document"
         },
         "smartHome": {
           "label": "Smart home",

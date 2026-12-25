@@ -8,6 +8,7 @@ const KNOWN_GROUPS = new Set([
   'utility',
   'motor',
   'hc2',
+  'documentReading',
   'smartHome',
   'urbex',
 ]);

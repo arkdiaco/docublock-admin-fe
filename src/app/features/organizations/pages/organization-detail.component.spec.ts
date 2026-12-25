@@ -109,7 +109,7 @@ describe('OrganizationDetailComponent', () => {
     expect(host.querySelector('.od__dl')?.textContent).toContain('900123456');
     expect(host.querySelector('.od__dl')?.textContent).toContain('Colombia');
     const switches = [...host.querySelectorAll('[role="switch"]')].map((s) => s.getAttribute('aria-checked'));
-    expect(switches).toEqual(['true', 'false', 'true', 'false']);
+    expect(switches).toEqual(['true', 'false', 'true', 'false', 'false']);
     expect(host.querySelector('dba-quota-bar')?.textContent).toContain('190 / 200');
     expect(host.textContent).not.toMatch(/\b(orgd|org|nav|common)\.[a-zA-Z]/);
   });
@@ -513,6 +513,64 @@ describe('OrganizationDetailComponent', () => {
     expect(req.request.body).toEqual({ modules: ['pagares'] });
     req.flush({});
     await fixture.whenStable();
+  });
+
+  const lectura = (host: HTMLElement) => {
+    const tarjeta = [...host.querySelectorAll('dba-module-toggle')].find((t) =>
+      t.textContent?.includes('Lectura de PDF con IA'),
+    )!;
+    return { tarjeta, interruptor: tarjeta.querySelector<HTMLButtonElement>('[role="switch"]')! };
+  };
+
+  it('la lectura de documentos se enciende por organización y conserva los demás módulos', async () => {
+    conPermisos(['platform:clients', 'platform:clients:manage']);
+    const { fixture, host } = await montar(detail({ planModules: [] }));
+    const { tarjeta, interruptor } = lectura(host);
+    expect(tarjeta.textContent).toContain('LD');
+    expect(tarjeta.textContent).not.toContain('plan');
+    expect(interruptor.getAttribute('aria-checked')).toBe('false');
+    interruptor.click();
+    const req = http.expectOne((r) => r.method === 'PATCH' && r.url === '/platform/organizations/org-1/modules');
+    expect(req.request.body).toEqual({ modules: ['pagares', 'bienes_raices', 'lectura_documentos'] });
+    req.flush({});
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(interruptor.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('si la trae el plan se ve activa, dice por qué y no se apaga desde la organización', async () => {
+    conPermisos(['platform:clients', 'platform:clients:manage']);
+    const { host } = await montar(detail({ planModules: ['lectura_documentos'] }));
+    const { tarjeta, interruptor } = lectura(host);
+    expect(interruptor.getAttribute('aria-checked')).toBe('true');
+    expect(interruptor.disabled).toBe(true);
+    expect(tarjeta.textContent).toContain('Incluida en su plan');
+    expect(host.textContent).not.toMatch(/orgd\.|orgModules\./);
+  });
+
+  it('encendida en la organización y también en el plan: al apagarla avisa que sigue activa', async () => {
+    conPermisos(['platform:clients', 'platform:clients:manage']);
+    const { fixture, host } = await montar(
+      detail({ modules: ['pagares', 'lectura_documentos'], planModules: ['lectura_documentos'] }),
+    );
+    const avisos = vi.spyOn(TestBed.inject(MessageService), 'add');
+    const { tarjeta, interruptor } = lectura(host);
+    expect(interruptor.disabled).toBe(false);
+    expect(tarjeta.textContent).toContain('Encendida aquí y en su plan');
+    interruptor.click();
+    const req = http.expectOne((r) => r.method === 'PATCH' && r.url === '/platform/organizations/org-1/modules');
+    expect(req.request.body).toEqual({ modules: ['pagares'] });
+    req.flush({});
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(interruptor.getAttribute('aria-checked')).toBe('true');
+    expect(interruptor.disabled).toBe(true);
+    expect(JSON.stringify(avisos.mock.calls)).toContain('Sigue activa');
+  });
+
+  it('con un core que todavía no manda los módulos del plan, la ficha abre igual', async () => {
+    const { host } = await montar(detail({ planModules: undefined }));
+    expect(lectura(host).interruptor.getAttribute('aria-checked')).toBe('false');
   });
 
   it('sin :manage los módulos quedan de solo lectura y no se ofrece cambiar reseller', async () => {

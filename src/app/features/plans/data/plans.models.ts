@@ -29,6 +29,7 @@ export interface PlanRow {
   negotiated: boolean;
   limits: PlanLimits;
   visible: boolean;
+  modules?: string[];
   stripeReady: boolean | null;
   subscribers: number;
   protected: boolean;
@@ -88,11 +89,13 @@ export interface CreatePlanBody extends Omit<PlanTerms, 'countryId'> {
   kind: PlanKind;
   countryId?: string;
   visible: boolean;
+  modules?: string[];
   reason: string;
 }
 
 export type VersionPlanBody = Partial<Omit<PlanTerms, 'limits'>> & {
   limits?: Partial<PlanLimits>;
+  modules?: string[];
   reason: string;
 };
 

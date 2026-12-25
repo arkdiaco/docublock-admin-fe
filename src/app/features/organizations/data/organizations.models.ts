@@ -87,6 +87,7 @@ export interface PlatformOrgDetail {
   documents: { used: number; limit: number | null };
   members: number;
   modules: string[];
+  planModules?: string[];
 }
 
 export interface PlatformOrgUpdate {

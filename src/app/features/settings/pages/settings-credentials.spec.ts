@@ -132,6 +132,27 @@ describe('Configuración: pestaña Credenciales', () => {
     expect(botones.every((texto) => texto === 'Cerrar')).toBe(true);
   });
 
+  it('muestra la lectura de documentos con IA entre las integraciones', async () => {
+    const { root } = await montar([
+      {
+        key: 'documentReading',
+        state: 'missing',
+        items: [
+          { variable: 'AI_SERVICE_URL', kind: 'url', required: true, configured: false },
+          {
+            variable: 'DOCUMENT_READING_SERVICE_KEY',
+            kind: 'serviceKey',
+            required: true,
+            configured: false,
+          },
+        ],
+      },
+    ]);
+    expect(filas(root)).toEqual([expect.stringContaining('Lectura de PDF con IA')]);
+    expect(filas(root)[0]).toContain('0 de 2');
+    expect(root.textContent).not.toMatch(LLAVE_CRUDA);
+  });
+
   it('si la lectura falla ofrece reintentar', async () => {
     const http = await configurar();
     conPermisos(VER);

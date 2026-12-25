@@ -28,7 +28,7 @@ import { LegacyLinkFormComponent } from '../components/legacy-link-form.componen
 import { PlanFormComponent } from '../components/plan-form.component';
 import { StripeLinkFormComponent } from '../components/stripe-link-form.component';
 import { money } from '../../../shared/domain/money';
-import { LIMIT_LABEL, limitText, versionTerms } from '../data/plan-format';
+import { LIMIT_LABEL, includedKey, includesReading, limitText, versionTerms } from '../data/plan-format';
 import { priceLabel } from '../data/plan-labels';
 import { PlansApi } from '../data/plans.api';
 import {
@@ -157,6 +157,8 @@ const VERSION_COLUMNS: readonly DataColumn[] = [
               <dd>{{ data.countryName || ('plans.allCountries' | translate) }}</dd>
               <dt>{{ 'plans.f.visible' | translate }}</dt>
               <dd>{{ (data.visible ? 'plans.visibleYes' : 'plans.visibleNo') | translate }}</dd>
+              <dt>{{ 'plans.f.reading' | translate }}</dt>
+              <dd>{{ readingKey() | translate }}</dd>
             </dl>
           </section>
 
@@ -434,6 +436,11 @@ export class PlanDetailComponent {
       plan.countryName ?? (this.translate.instant('plans.allCountries') as string),
       this.translate.instant('plans.subscribersMeta', { total: plan.subscribers }) as string,
     ].join(' · ');
+  });
+
+  protected readonly readingKey = computed(() => {
+    const plan = this.plan();
+    return includedKey(plan !== null && includesReading(plan));
   });
 
   protected readonly price = computed(() => {

@@ -16,6 +16,7 @@ import { AuthStore } from '../../../core/auth/auth.store';
 import { sectionPath } from '../../../core/layout/console-nav';
 import { DialogService } from '../../../core/ui/dialog.service';
 import { NotificationService } from '../../../core/ui/notification.service';
+import { DOCUMENT_READING_MODULE } from '../../../shared/domain/document-reading';
 import { errorCodeOf } from '../../../shared/http/error-code';
 import { ButtonComponent } from '../../../shared/ui/button.component';
 import { IconComponent } from '../../../shared/ui/icon.component';
@@ -69,11 +70,19 @@ const TAB_KEYS = [
   'legacyFiles',
 ] as const;
 
-const MODULES: readonly { code: string; abbr: string; labelKey: string; metaKey?: string }[] = [
+interface ModuleOption {
+  code: string;
+  abbr: string;
+  labelKey: string;
+  metaKey?: string;
+}
+
+const MODULES: readonly ModuleOption[] = [
   { code: 'pagares', abbr: 'PG', labelKey: 'orgd.module.pagares' },
   { code: 'consentimiento_informado', abbr: 'CI', labelKey: 'orgd.module.consent' },
   { code: 'bienes_raices', abbr: 'BR', labelKey: 'orgd.module.realEstate' },
   { code: 'radicacion', abbr: 'RD', labelKey: 'orgd.module.filing', metaKey: 'orgd.module.filingMeta' },
+  { code: DOCUMENT_READING_MODULE, abbr: 'LD', labelKey: 'orgd.module.reading', metaKey: 'orgd.module.readingMeta' },
 ];
 
 const MODULE_ERRORS = ['ADDON_COBRADO_POR_STRIPE', 'ADDON_NO_DISPONIBLE_EN_PAIS'];
@@ -210,9 +219,9 @@ const ORG_EDIT_ERRORS = ['TRIBUTARY_NUMBER_INVALID', 'NIT_EN_USO', 'CIUDAD_FUERA
                     <dba-module-toggle
                       [abbr]="mod.abbr"
                       [name]="mod.labelKey | translate"
-                      [meta]="mod.metaKey ? (mod.metaKey | translate) : ''"
-                      [on]="has(org, mod.code)"
-                      [disabled]="!canEdit() || savingModule()"
+                      [meta]="metaOf(org, mod) | translate"
+                      [on]="has(org, mod.code) || inPlan(org, mod.code)"
+                      [disabled]="!canEdit() || savingModule() || (inPlan(org, mod.code) && !has(org, mod.code))"
                       (toggled)="toggleModule(org, mod.code, $event)"
                     />
                   }
@@ -550,6 +559,15 @@ export class OrganizationDetailComponent {
     return org.modules.includes(code);
   }
 
+  protected inPlan(org: PlatformOrgDetail, code: string): boolean {
+    return org.planModules?.includes(code) ?? false;
+  }
+
+  protected metaOf(org: PlatformOrgDetail, mod: ModuleOption): string {
+    if (!this.inPlan(org, mod.code)) return mod.metaKey ?? '';
+    return this.has(org, mod.code) ? 'orgModules.bothMeta' : 'orgModules.planMeta';
+  }
+
   protected async suspend(org: PlatformOrgDetail): Promise<void> {
     const answer = await this.dialogs.open({
       intent: 'danger',
@@ -585,7 +603,8 @@ export class OrganizationDetailComponent {
     try {
       await firstValueFrom(this.api.setModules(org.id, modules));
       this.detail.update((current) => (current ? { ...current, modules } : current));
-      this.notify.success(this.translate.instant(on ? 'orgModules.on' : 'orgModules.off') as string);
+      const off = this.inPlan(org, code) ? 'orgModules.offInPlan' : 'orgModules.off';
+      this.notify.success(this.translate.instant(on ? 'orgModules.on' : off) as string);
     } catch (error) {
       const code = errorCodeOf(error);
       const known = code !== null && MODULE_ERRORS.includes(code);

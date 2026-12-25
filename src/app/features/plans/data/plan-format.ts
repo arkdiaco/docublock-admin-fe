@@ -1,3 +1,4 @@
+import { DOCUMENT_READING_MODULE } from '../../../shared/domain/document-reading';
 import type { PlanLimits, PlanRow, PlanVersion } from './plans.models';
 
 export type PriceTerms = Pick<
@@ -12,6 +13,12 @@ export type PriceTerms = Pick<
 >;
 
 export const limitText = (value: number | null): string => (value === null ? '∞' : String(value));
+
+export const includesReading = (plan: Pick<PlanRow, 'modules'>): boolean =>
+  plan.modules?.includes(DOCUMENT_READING_MODULE) ?? false;
+
+export const includedKey = (value: boolean): string =>
+  value ? 'plans.includedYes' : 'plans.includedNo';
 
 export const LIMIT_LABEL: Record<keyof PlanLimits, string> = {
   documents: 'plans.limit.documents',

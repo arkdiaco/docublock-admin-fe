@@ -372,6 +372,14 @@ describe('Comercial › Planes', () => {
       expect(host.textContent).not.toMatch(/plans\./);
     });
 
+    it('dice si el plan incluye la lectura de documentos', async () => {
+      perfil(['platform:commercial']);
+      const incluida = await montar(detail({ modules: ['lectura_documentos'] }));
+      expect(incluida.host.textContent).toMatch(/Lectura de PDF con IA\s*Incluida/);
+      const sin = await montar(detail());
+      expect(sin.host.textContent).toMatch(/Lectura de PDF con IA\s*No incluida/);
+    });
+
     it('DEMO no ofrece retirar ni ocultar', async () => {
       perfil(['platform:commercial', 'platform:commercial:manage']);
       const { host } = await montar(
@@ -666,6 +674,59 @@ describe('Comercial › Planes', () => {
       form.versioned.subscribe(emitido);
       go.click();
       expect(emitido).toHaveBeenCalledWith({ reason: 'Ajuste', limits: { idBiometric: null } });
+    });
+
+    const encender = (fixture: { detectChanges: () => void }, host: HTMLElement) => {
+      host.querySelector<HTMLInputElement>('#plan-reading')!.click();
+      fixture.detectChanges();
+    };
+
+    it('al crear, la lectura de documentos va solo si se enciende', () => {
+      const { fixture, escribir, host, form } = montar(null);
+      escribir('Nombre', 'Core 25');
+      escribir('Precio mensual', '89999');
+      escribir('Precio anual', '971999');
+      escribir('Motivo', 'Nuevo escalón');
+      const emitido = vi.fn();
+      form.created.subscribe(emitido);
+      const go = host.querySelector<HTMLButtonElement>('.foot__go')!;
+      go.click();
+      expect(emitido.mock.calls[0][0]).not.toHaveProperty('modules');
+      encender(fixture, host);
+      go.click();
+      expect(emitido.mock.calls[1][0].modules).toEqual(['lectura_documentos']);
+    });
+
+    it('una versión puede agregar solo la lectura de documentos, sin tocar precios ni Stripe', () => {
+      const { fixture, escribir, host, form } = montar(detail());
+      escribir('Motivo', 'Incluir lectura');
+      encender(fixture, host);
+      expect(host.querySelector('.form__summary')?.textContent).toContain(
+        'Lectura de PDF con IA: No incluida → Incluida',
+      );
+      expect(host.textContent).not.toContain('Stripe');
+      const emitido = vi.fn();
+      form.versioned.subscribe(emitido);
+      host.querySelector<HTMLButtonElement>('.foot__go')!.click();
+      expect(emitido).toHaveBeenCalledWith({
+        reason: 'Incluir lectura',
+        modules: ['lectura_documentos'],
+      });
+    });
+
+    it('apagarla en una versión manda la lista vacía', async () => {
+      const { fixture, escribir, host, form } = montar(
+        detail({ modules: ['lectura_documentos'] }),
+      );
+      await fixture.whenStable();
+      fixture.detectChanges();
+      expect(host.querySelector<HTMLInputElement>('#plan-reading')!.checked).toBe(true);
+      escribir('Motivo', 'Quitar lectura');
+      encender(fixture, host);
+      const emitido = vi.fn();
+      form.versioned.subscribe(emitido);
+      host.querySelector<HTMLButtonElement>('.foot__go')!.click();
+      expect(emitido).toHaveBeenCalledWith({ reason: 'Quitar lectura', modules: [] });
     });
 
     it('si cambia el precio de un plan con Stripe, avisa que el checkout se cierra', () => {
