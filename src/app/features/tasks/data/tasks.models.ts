@@ -61,6 +61,7 @@ export const JOB_KEYS = [
   'signerReminders',
   'payments',
   'planReminders',
+  'freePlanRenewal',
   'digestDaily',
   'digestWeekly',
   'organizationActivity',
@@ -68,6 +69,7 @@ export const JOB_KEYS = [
   'documentsDeliveries',
   'marketStudies',
   'legacyFiles',
+  'supportInactivity',
 ] as const;
 export type JobKey = (typeof JOB_KEYS)[number];
 

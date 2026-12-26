@@ -139,7 +139,11 @@ export class SettingEditComponent {
       leadKey: `cfg.option.${option}Lead`,
     })),
   );
-  protected readonly fieldLabel = computed(() => `cfg.editLabel.${this.setting().unit}`);
+  protected readonly fieldLabel = computed(() =>
+    this.setting().kind === 'choice'
+      ? `cfg.item.${this.setting().key}.label`
+      : `cfg.editLabel.${this.setting().unit}`,
+  );
   protected readonly hint = computed(() => {
     const { unit, defaultValue, kind, maxItems } = this.setting();
     if (kind === 'text_list') {

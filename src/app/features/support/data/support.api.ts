@@ -3,7 +3,9 @@ import { Injectable, inject } from '@angular/core';
 import type { Observable } from 'rxjs';
 import { SILENT_ERRORS } from '../../../core/http/http.interceptors';
 import { toParams } from '../../../shared/http/query-params';
+import type { AssistantMetricsRequest } from './assistant-metrics';
 import type {
+  AssistantMetrics,
   SignatureApplyOutcome,
   SlaPlanOption,
   SlaPolicy,
@@ -33,6 +35,13 @@ export class SupportApi {
   metrics(organizationId?: string): Observable<TicketMetrics> {
     return this.http.get<TicketMetrics>('/platform/support/metrics', {
       params: toParams({ organizationId }),
+    });
+  }
+
+  assistantMetrics(query: AssistantMetricsRequest): Observable<AssistantMetrics> {
+    return this.http.get<AssistantMetrics>('/platform/support/metrics/assistant', {
+      params: toParams({ ...query }),
+      context: silent(),
     });
   }
 

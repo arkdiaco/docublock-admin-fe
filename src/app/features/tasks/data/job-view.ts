@@ -26,6 +26,8 @@ const METRICS = new Set([
   'waiting',
   'organizations',
   'removed',
+  'renewed',
+  'moved',
 ]);
 
 const RESULT_STATES: Record<JobResult, OrgState> = {

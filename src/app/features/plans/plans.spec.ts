@@ -45,7 +45,8 @@ const row = (over: Partial<PlanRow> = {}): PlanRow => ({
   priceOnce: null,
   validityMonths: null,
   negotiated: false,
-  limits: { documents: 10, idBiometric: 2, idAni: 0, idIdentity: 0 },
+  limits: { documents: 10, documentsStandard: 5, idBiometric: 2, idAni: 0, idIdentity: 0 },
+  capabilities: { blocks: true, flows: true, massive: true },
   visible: true,
   stripeReady: true,
   subscribers: 11,
@@ -84,7 +85,8 @@ const detail = (over: Partial<PlanDetail> = {}): PlanDetail => ({
       priceOnce: null,
       validityMonths: null,
       negotiated: false,
-      limits: { documents: 10, idBiometric: 2, idAni: 0, idIdentity: 0 },
+      limits: { documents: 10, documentsStandard: 5, idBiometric: 2, idAni: 0, idIdentity: 0 },
+      capabilities: { blocks: true, flows: true, massive: true },
       visible: true,
       stripe: { monthly: 'price_m', annual: 'price_a', once: null },
       stripeReady: true,
@@ -159,7 +161,13 @@ describe('Comercial › Planes', () => {
           negotiated: true,
           priceMonthly: -1,
           priceAnnual: -1,
-          limits: { documents: null, idBiometric: null, idAni: null, idIdentity: null },
+          limits: {
+            documents: null,
+            documentsStandard: null,
+            idBiometric: null,
+            idAni: null,
+            idIdentity: null,
+          },
           stripeReady: null,
         }),
         row({
@@ -190,6 +198,13 @@ describe('Comercial › Planes', () => {
       expect(filas[0]).toContain('Enlazado');
       expect(filas[1]).toContain('No aplica');
       expect(filas[3]).toContain('Pendiente');
+      const cabeceras = host.querySelector('dba-data-table')?.textContent ?? '';
+      expect(cabeceras).toContain('Con blockchain');
+      expect(cabeceras).toContain('Sin blockchain');
+      const celdas = [...host.querySelectorAll('dba-data-table .dba-tr')][0].querySelectorAll(
+        'code.dba-td--end',
+      );
+      expect([...celdas].slice(0, 2).map((c) => c.textContent?.trim())).toEqual(['10', '5']);
       expect(boton(host, 'Revisar en Stripe')).toBeDefined();
       expect(boton(host, 'Sincronizar pendientes')).toBeUndefined();
       expect(boton(host, 'Crear plan')).toBeUndefined();
@@ -305,7 +320,8 @@ describe('Comercial › Planes', () => {
         priceAnnual: 971999,
         priceOnce: null,
         validityMonths: null,
-        limits: { documents: 25, idBiometric: 0, idAni: 0, idIdentity: 0 },
+        limits: { documents: 25, documentsStandard: 0, idBiometric: 0, idAni: 0, idIdentity: 0 },
+        capabilities: { blocks: true, flows: true, massive: true },
         visible: true,
         reason: 'Nuevo escalón',
       });
@@ -378,6 +394,38 @@ describe('Comercial › Planes', () => {
       expect(incluida.host.textContent).toMatch(/Lectura de PDF con IA\s*Incluida/);
       const sin = await montar(detail());
       expect(sin.host.textContent).toMatch(/Lectura de PDF con IA\s*No incluida/);
+    });
+
+    it('muestra las dos cantidades y qué incluye el plan', async () => {
+      perfil(['platform:commercial']);
+      const { host } = await montar(
+        detail({
+          limits: { documents: 0, documentsStandard: 10, idBiometric: 0, idAni: 0, idIdentity: 0 },
+          capabilities: { blocks: false, flows: true, massive: false },
+        }),
+      );
+      const terminos = [...host.querySelectorAll('.pd__card')].find((c) =>
+        c.textContent?.includes('Qué incluye'),
+      )!;
+      const pares = [...terminos.querySelectorAll('dt')].map(
+        (dt) => `${dt.textContent?.trim()}: ${dt.nextElementSibling?.textContent?.trim()}`,
+      );
+      expect(pares).toContain('Documentos con blockchain: 0');
+      expect(pares).toContain('Documentos sin blockchain: 10');
+      expect(pares).toContain('Bloques: No incluido');
+      expect(pares).toContain('Flujos y procesos: Incluido');
+      expect(pares).toContain('Carga masiva: No incluido');
+      expect(host.textContent).not.toMatch(/plans\./);
+    });
+
+    it('GRATIS no ofrece retirar ni ocultar, y si el core lo protege lo dice', async () => {
+      perfil(['platform:commercial', 'platform:commercial:manage']);
+      const { host } = await montar(
+        detail({ code: 'GRATIS', name: 'Gratis', family: 'GRATIS', protected: true }),
+      );
+      expect(boton(host, 'Nueva versión')).toBeDefined();
+      expect(boton(host, 'Más acciones')).toBeUndefined();
+      expect(es.plans.error.PLAN_GRATIS_PROTEGIDO).toBe('El plan Gratis no se retira ni se oculta.');
     });
 
     it('DEMO no ofrece retirar ni ocultar', async () => {
@@ -632,7 +680,14 @@ describe('Comercial › Planes', () => {
         input.dispatchEvent(new Event('input'));
         fixture.detectChanges();
       };
-      return { fixture, host, campo, escribir, form: fixture.componentInstance };
+      const interruptor = (label: string) => {
+        [...host.querySelectorAll<HTMLElement>('.form__switch')]
+          .find((f) => f.querySelector('.form__label')?.textContent?.trim() === label)!
+          .querySelector<HTMLElement>('p-toggleswitch')!
+          .click();
+        fixture.detectChanges();
+      };
+      return { fixture, host, campo, escribir, interruptor, form: fixture.componentInstance };
     };
 
     it('al crear sugiere el código por familia y documentos y no deja pasar sin motivo', () => {
@@ -640,7 +695,7 @@ describe('Comercial › Planes', () => {
       escribir('Nombre', 'Core 25');
       escribir('Precio mensual', '89999');
       escribir('Precio anual', '971999');
-      escribir('Documentos', '25');
+      escribir('Documentos con blockchain', '25');
       expect(campo('Código').value).toBe('CORE_25');
       const go = host.querySelector<HTMLButtonElement>('.foot__go')!;
       expect(go.disabled).toBe(true);
@@ -655,9 +710,56 @@ describe('Comercial › Planes', () => {
           kind: 'SUBSCRIPTION',
           priceMonthly: 89999,
           priceOnce: null,
-          limits: { documents: 25, idBiometric: 0, idAni: 0, idIdentity: 0 },
+          limits: { documents: 25, documentsStandard: 0, idBiometric: 0, idAni: 0, idIdentity: 0 },
+          capabilities: { blocks: true, flows: true, massive: true },
         }),
       );
+    });
+
+    it('el Gratis se crea con su código, documentos sin blockchain y los permisos apagados', async () => {
+      const { escribir, campo, host, form, interruptor, fixture } = montar(null);
+      await fixture.whenStable();
+      (form as unknown as { pickFamily: (f: string) => void }).pickFamily('GRATIS');
+      escribir('Nombre', 'Gratis');
+      escribir('Precio mensual', '0');
+      escribir('Precio anual', '0');
+      escribir('Documentos con blockchain', '0');
+      escribir('Documentos sin blockchain', '10');
+      interruptor('Bloques');
+      interruptor('Flujos y procesos');
+      interruptor('Carga masiva');
+      expect(campo('Código').value).toBe('GRATIS');
+      escribir('Motivo', 'Plan gratis');
+      const emitido = vi.fn();
+      form.created.subscribe(emitido);
+      host.querySelector<HTMLButtonElement>('.foot__go')!.click();
+      expect(emitido).toHaveBeenCalledWith(
+        expect.objectContaining({
+          code: 'GRATIS',
+          family: 'GRATIS',
+          limits: { documents: 0, documentsStandard: 10, idBiometric: 0, idAni: 0, idIdentity: 0 },
+          capabilities: { blocks: false, flows: false, massive: false },
+        }),
+      );
+    });
+
+    it('en una versión un permiso y la cantidad sin blockchain viajan solos y salen en el resumen', async () => {
+      const { escribir, host, form, interruptor, fixture } = montar(detail());
+      await fixture.whenStable();
+      escribir('Motivo', 'Ajuste');
+      escribir('Documentos sin blockchain', '20');
+      interruptor('Flujos y procesos');
+      const resumen = host.querySelector('.form__summary')?.textContent ?? '';
+      expect(resumen).toContain('Documentos sin blockchain: 5 → 20');
+      expect(resumen).toContain('Flujos y procesos: Incluido → No incluido');
+      const emitido = vi.fn();
+      form.versioned.subscribe(emitido);
+      host.querySelector<HTMLButtonElement>('.foot__go')!.click();
+      expect(emitido).toHaveBeenCalledWith({
+        reason: 'Ajuste',
+        limits: { documentsStandard: 20 },
+        capabilities: { flows: false },
+      });
     });
 
     it('en una versión manda solo lo que cambió; vacío en un límite es ilimitado', () => {

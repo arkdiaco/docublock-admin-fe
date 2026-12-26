@@ -13,6 +13,7 @@ export type SettingsTab =
   | 'validation'
   | 'texts'
   | 'channels'
+  | 'support'
   | 'credentials'
   | 'history';
 
@@ -58,6 +59,11 @@ export class SettingsTabsComponent {
       key: 'channels',
       label: this.translate.instant('cfg.tab.channels') as string,
       link: [this.path, 'canales'],
+    },
+    {
+      key: 'support',
+      label: this.translate.instant('cfg.tab.support') as string,
+      link: [this.path, 'soporte'],
     },
     {
       key: 'credentials',

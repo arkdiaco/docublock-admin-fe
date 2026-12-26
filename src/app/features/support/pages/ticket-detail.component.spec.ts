@@ -83,6 +83,68 @@ describe('Operación › Soporte › ficha del ticket', () => {
     expect(host.textContent).not.toMatch(/\b(support|nav|common)\.[a-zA-Z]/);
   });
 
+  it('un ticket que atendió el asistente muestra qué hizo, por qué lo pasó y qué consultó', async () => {
+    conPermisos(['platform:operations']);
+    const { fixture, host } = await montar(
+      ficha({
+        messages: [
+          {
+            authorType: 'assistant',
+            authorName: 'Asistente virtual',
+            body: 'Ya lo revisa una persona',
+            attachments: [],
+            internalNote: false,
+            createdAt: '2026-12-23T10:00:00.000Z',
+          },
+        ],
+        auditLog: [
+          {
+            action: 'escalated',
+            byType: 'assistant',
+            byName: 'Asistente virtual',
+            from: 'open',
+            to: 'action_needed',
+            createdAt: '2026-12-23T10:00:00.000Z',
+          },
+        ],
+        assistant: {
+          stage: 'waiting_person',
+          topic: 'FIRMANTE_CORREGIR',
+          level: 'IA_ACCION',
+          reads: ['Detalle del documento «Contrato»'],
+          replies: 1,
+          firstRespondedAt: '2026-12-23T10:00:00.000Z',
+          escalation: {
+            reason: 'action_needed',
+            summary: 'Hay que corregir el correo del firmante',
+            at: '2026-12-23T10:00:00.000Z',
+          },
+        },
+      }),
+    );
+    expect(host.querySelector('.msg')?.textContent).toContain('Asistente (IA)');
+    tab(host, 'Asistente').click();
+    fixture.detectChanges();
+    const panel = host.querySelector('.ta')?.textContent ?? '';
+    expect(panel).toContain('Espera a una persona');
+    expect(panel).toContain('Corregir un firmante');
+    expect(panel).toContain('Pide un cambio que la IA no hace');
+    expect(panel).toContain('Hay que corregir el correo del firmante');
+    expect(panel).toContain('Detalle del documento «Contrato»');
+    tab(host, 'Historial').click();
+    fixture.detectChanges();
+    const historial = host.querySelector('.hi')?.textContent ?? '';
+    expect(historial).toContain('Pasó el ticket a una persona');
+    expect(historial).toContain('Pide un cambio que la IA no hace');
+    expect(host.textContent).not.toMatch(/\b(support|nav|common)\.[a-zA-Z]/);
+  });
+
+  it('sin asistente no hay pestaña del asistente', async () => {
+    conPermisos(['platform:operations']);
+    const { host } = await montar(ficha({ assistant: null }));
+    expect(tab(host, 'Asistente')).toBeUndefined();
+  });
+
   it('con gestión responde como nota interna y recarga', async () => {
     conPermisos(['platform:operations', 'platform:operations:manage']);
     const { fixture, host } = await montar(ficha(), true);

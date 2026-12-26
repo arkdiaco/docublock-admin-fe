@@ -2,12 +2,22 @@ export type PlanKind = 'SUBSCRIPTION' | 'PACKAGE';
 export type PlanState = 'ACTIVE' | 'RETIRED';
 export type PlanListState = 'active' | 'retired' | 'all';
 
-export const PLAN_FAMILIES = ['DEMO', 'CORE', 'PRIME', 'GOVERNANCE', 'PAYG'] as const;
+export const PLAN_FAMILIES = ['GRATIS', 'DEMO', 'CORE', 'PRIME', 'GOVERNANCE', 'PAYG'] as const;
 export type PlanFamily = (typeof PLAN_FAMILIES)[number];
 
-export const LIMIT_KEYS = ['documents', 'idBiometric', 'idAni', 'idIdentity'] as const;
+export const LIMIT_KEYS = [
+  'documents',
+  'documentsStandard',
+  'idBiometric',
+  'idAni',
+  'idIdentity',
+] as const;
 export type LimitKey = (typeof LIMIT_KEYS)[number];
 export type PlanLimits = Record<LimitKey, number | null>;
+
+export const CAPABILITY_KEYS = ['blocks', 'flows', 'massive'] as const;
+export type CapabilityKey = (typeof CAPABILITY_KEYS)[number];
+export type PlanCapabilities = Record<CapabilityKey, boolean>;
 
 export const NEGOTIATED_PRICE = -1;
 
@@ -28,6 +38,7 @@ export interface PlanRow {
   validityMonths: number | null;
   negotiated: boolean;
   limits: PlanLimits;
+  capabilities: PlanCapabilities;
   visible: boolean;
   modules?: string[];
   stripeReady: boolean | null;
@@ -49,6 +60,7 @@ export interface PlanVersion {
   validityMonths: number | null;
   negotiated: boolean;
   limits: PlanLimits;
+  capabilities: PlanCapabilities;
   visible: boolean;
   stripe: { monthly: string | null; annual: string | null; once: string | null };
   stripeReady: boolean | null;
@@ -81,6 +93,7 @@ export interface PlanTerms {
   priceOnce: number | null;
   validityMonths: number | null;
   limits: PlanLimits;
+  capabilities: PlanCapabilities;
 }
 
 export interface CreatePlanBody extends Omit<PlanTerms, 'countryId'> {
@@ -93,9 +106,10 @@ export interface CreatePlanBody extends Omit<PlanTerms, 'countryId'> {
   reason: string;
 }
 
-export type VersionPlanBody = Partial<Omit<PlanTerms, 'limits'>> & {
+export type VersionPlanBody = Partial<Omit<PlanTerms, 'limits' | 'capabilities'>> & {
   limits?: Partial<PlanLimits>;
   modules?: string[];
+  capabilities?: Partial<PlanCapabilities>;
   reason: string;
 };
 

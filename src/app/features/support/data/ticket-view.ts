@@ -14,12 +14,21 @@ import {
   type TicketsQuery,
 } from './support.models';
 
-export type TicketView = 'todos' | 'abiertos' | 'sin-asignar' | 'vencidos' | 'incumplidos';
+export type TicketView =
+  | 'todos'
+  | 'abiertos'
+  | 'sin-asignar'
+  | 'escalados-ia'
+  | 'atendidos-ia'
+  | 'vencidos'
+  | 'incumplidos';
 
 export const TICKET_VIEWS: readonly TicketView[] = [
   'todos',
   'abiertos',
   'sin-asignar',
+  'escalados-ia',
+  'atendidos-ia',
   'vencidos',
   'incumplidos',
 ];
@@ -28,6 +37,8 @@ export const VIEW_QUERY: Record<TicketView, Partial<TicketsQuery>> = {
   todos: {},
   abiertos: { open: true },
   'sin-asignar': { open: true, unassigned: true },
+  'escalados-ia': { assistant: 'waiting_person' },
+  'atendidos-ia': { assistant: 'attended' },
   vencidos: { overdue: true },
   incumplidos: { breached: true },
 };
@@ -160,6 +171,7 @@ export const AUTHOR_KIND: Record<SupportAuthorType, 'person' | 'system' | 'suppo
   user: 'person',
   signer: 'person',
   system: 'system',
+  assistant: 'system',
 };
 
 export type AuditValueKind = 'status' | 'priority' | 'agent' | 'none';

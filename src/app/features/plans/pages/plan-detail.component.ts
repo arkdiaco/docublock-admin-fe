@@ -32,6 +32,7 @@ import { LIMIT_LABEL, includedKey, includesReading, limitText, versionTerms } fr
 import { priceLabel } from '../data/plan-labels';
 import { PlansApi } from '../data/plans.api';
 import {
+  CAPABILITY_KEYS,
   LIMIT_KEYS,
   type PlanDetail,
   type PlanVersion,
@@ -48,6 +49,7 @@ const ACTION_ERRORS = [
   'PLAN_DATOS_INVALIDOS',
   'PAIS_NO_EXISTE',
   'PLAN_DEMO_PROTEGIDO',
+  'PLAN_GRATIS_PROTEGIDO',
   'PLAN_ACTIVO',
   'PLAN_SIN_STRIPE',
   'PLAN_LEGACY_NO_EXISTE',
@@ -67,7 +69,8 @@ const VERSION_COLUMNS: readonly DataColumn[] = [
   { key: 'date', labelKey: 'plans.col.date', width: '120px' },
   { key: 'state', labelKey: 'plans.col.state', width: '130px' },
   { key: 'price', labelKey: 'plans.col.price', width: 'minmax(0, 1fr)' },
-  { key: 'documents', labelKey: 'plans.col.documents', width: '100px', align: 'end' },
+  { key: 'chain', labelKey: 'plans.col.chain', width: '120px', align: 'end' },
+  { key: 'standard', labelKey: 'plans.col.standard', width: '120px', align: 'end' },
   { key: 'subscribers', labelKey: 'plans.col.subscribers', width: '110px', align: 'end' },
   { key: 'stripe', labelKey: 'plans.col.stripe', width: '130px' },
 ];
@@ -170,6 +173,13 @@ const VERSION_COLUMNS: readonly DataColumn[] = [
                 <dd class="dba-mono">{{ limit(data.limits[key]) }}</dd>
               }
             </dl>
+            <h3 class="dba-eyebrow">{{ 'plans.cap.title' | translate }}</h3>
+            <dl class="pd__dl">
+              @for (key of capabilityKeys; track key) {
+                <dt>{{ 'plans.cap.' + key | translate }}</dt>
+                <dd>{{ (data.capabilities[key] ? 'plans.cap.yes' : 'plans.cap.no') | translate }}</dd>
+              }
+            </dl>
             <h3 class="dba-eyebrow">{{ 'plans.features' | translate }}</h3>
             <p class="dba-meta pd__features">
               {{ data.features.length ? data.features.join(' · ') : '—' }}
@@ -232,7 +242,7 @@ const VERSION_COLUMNS: readonly DataColumn[] = [
           <dba-data-table
             [columns]="versionColumns"
             [label]="'plans.historyLabel' | translate"
-            minWidth="980px"
+            minWidth="1120px"
           >
             @for (version of data.history; track version.id) {
               <div class="dba-tr">
@@ -247,6 +257,9 @@ const VERSION_COLUMNS: readonly DataColumn[] = [
                 </span>
                 <span class="dba-td">{{ versionPrice(version) }}</span>
                 <code class="dba-td dba-td--end">{{ limit(version.limits.documents) }}</code>
+                <code class="dba-td dba-td--end">{{
+                  limit(version.limits.documentsStandard)
+                }}</code>
                 <code class="dba-td dba-td--end">{{ version.subscribers }}</code>
                 <span class="dba-td" [class.pd__warn]="version.stripeReady === false">{{
                   stripeKey(version.stripeReady) | translate
@@ -410,6 +423,7 @@ export class PlanDetailComponent {
   private readonly latest = new LatestRequest();
 
   protected readonly limitKeys = LIMIT_KEYS;
+  protected readonly capabilityKeys = CAPABILITY_KEYS;
   protected readonly limitLabel = LIMIT_LABEL;
   protected readonly versionColumns = VERSION_COLUMNS;
   protected readonly loading = signal(true);

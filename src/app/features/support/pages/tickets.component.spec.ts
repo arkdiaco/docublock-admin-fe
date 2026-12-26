@@ -40,6 +40,12 @@ describe('Operación › Soporte › bandeja', () => {
     http
       .expectOne((r) => isList(r) && r.params.get('breached') === 'true' && org(r))
       .flush({ total: 3, items: [] });
+    http
+      .expectOne((r) => isList(r) && r.params.get('assistant') === 'waiting_person' && org(r))
+      .flush({ total: 7, items: [] });
+    http
+      .expectOne((r) => isList(r) && r.params.get('assistant') === 'attended' && org(r))
+      .flush({ total: 41, items: [] });
   };
 
   const montar = async () => {
@@ -65,6 +71,8 @@ describe('Operación › Soporte › bandeja', () => {
     const band = host.querySelector('db-stat-band')!.textContent!;
     expect(band).toContain('Todos');
     expect(band).toContain('12');
+    expect(band).toContain('Pasados por la IA7');
+    expect(band).toContain('Atendidos por la IA41');
     expect(band).toContain('1 en primera respuesta · 2 en resolución');
     expect(host.querySelector('.tk__avg')?.textContent).toContain('1 h 30 min');
     expect(host.querySelector('.tk__avg')?.textContent).toContain('1 d 1 h');
@@ -87,6 +95,30 @@ describe('Operación › Soporte › bandeja', () => {
     expect(req.request.params.get('unassigned')).toBe('true');
     expect(req.request.params.get('assignedToId')).toBeNull();
     req.flush({ total: 0, items: [] });
+  });
+
+  it('la cola de la IA pide solo lo que espera a una persona y dice por qué', async () => {
+    conPermisos(['platform:operations']);
+    const { fixture, host } = await montar();
+    (fixture.componentInstance as unknown as { pickView: (k: string) => void }).pickView(
+      'escalados-ia',
+    );
+    const req = http.expectOne((r) => isList(r) && r.params.get('limit') === '20');
+    expect(req.request.params.get('assistant')).toBe('waiting_person');
+    const escalation = { reason: 'legal', summary: 'x', at: '2026-12-23T10:00:00.000Z' };
+    req.flush({
+      total: 2,
+      items: [
+        resumen({ metadata: { assistant: { topic: 'CUPO_PLAN', escalation } } }),
+        resumen({ id: 't2', metadata: { assistant: { topic: 'CUPO_PLAN' } } }),
+      ],
+    });
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      const table = host.querySelector('dba-data-table')?.textContent;
+      expect(table).toContain('Asistente: Tema legal');
+      expect(table).toContain('Asistente: Plan y cupo');
+    });
   });
 
   it('filtrar por organización recalcula también los conteos de esa organización', async () => {

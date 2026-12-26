@@ -31,6 +31,7 @@ import {
   UnderlineTabsComponent,
   type UnderlineTab,
 } from '../../../shared/ui/underline-tabs.component';
+import { TicketAssistantComponent } from '../components/ticket-assistant.component';
 import { TicketFailureComponent } from '../components/ticket-failure.component';
 import { TicketStuckComponent } from '../components/ticket-stuck.component';
 import { TicketHistoryComponent } from '../components/ticket-history.component';
@@ -60,9 +61,18 @@ import {
 import { safeDate } from '../../../shared/i18n/safe-date';
 import type { DialogReason } from '../../../shared/ui/dialog.component';
 
-const TAB_KEYS = ['stuck', 'failure', 'conversation', 'sla', 'history', 'data'] as const;
+const TAB_KEYS = [
+  'stuck',
+  'failure',
+  'conversation',
+  'assistant',
+  'sla',
+  'history',
+  'data',
+] as const;
 const FAILURE_TAB = 'failure';
 const STUCK_TAB = 'stuck';
+const ASSISTANT_TAB = 'assistant';
 const APPLY_KEY = 'apply-signature';
 
 const APPLY_REASON: DialogReason = {
@@ -97,6 +107,7 @@ interface Option {
     TicketHistoryComponent,
     TicketFailureComponent,
     TicketStuckComponent,
+    TicketAssistantComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -241,6 +252,11 @@ interface Option {
               (send)="reply($event)"
               (open)="openAttachment($event)"
             />
+          }
+          @case ('assistant') {
+            @if (ticket.assistant; as review) {
+              <dba-ticket-assistant [review]="review" />
+            }
           }
           @case ('sla') {
             <dba-ticket-sla [ticket]="ticket" />
@@ -556,9 +572,12 @@ export class TicketDetailComponent {
       conversation: ticket?.messages.length,
       history: ticket?.auditLog.length,
     };
-    const shown = (key: string): boolean =>
-      key === FAILURE_TAB ? failure !== null : key === STUCK_TAB ? stuck !== null : true;
-    return TAB_KEYS.filter(shown).map((key) => ({
+    const available: Record<string, boolean> = {
+      [FAILURE_TAB]: failure !== null,
+      [STUCK_TAB]: stuck !== null,
+      [ASSISTANT_TAB]: !!ticket?.assistant,
+    };
+    return TAB_KEYS.filter((key) => available[key] ?? true).map((key) => ({
       key,
       label: this.label(`support.d.tab.${key}`),
       count: counts[key],

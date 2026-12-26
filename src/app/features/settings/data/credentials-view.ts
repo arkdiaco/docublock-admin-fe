@@ -6,6 +6,7 @@ const KNOWN_GROUPS = new Set([
   'signature',
   'bridge',
   'utility',
+  'supportAssistant',
   'motor',
   'hc2',
   'documentReading',

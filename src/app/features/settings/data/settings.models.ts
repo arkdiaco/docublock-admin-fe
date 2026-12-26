@@ -1,12 +1,7 @@
 export type SettingValue = number | number[] | string | string[];
 export type SettingKind = 'integer' | 'integer_list' | 'text' | 'text_list' | 'choice';
 export type SettingGroup =
-  | 'alerts'
-  | 'access'
-  | 'signing'
-  | 'validation'
-  | 'texts'
-  | 'channels';
+  'alerts' | 'access' | 'signing' | 'validation' | 'texts' | 'channels' | 'support';
 export type SettingUnit =
   | 'percent'
   | 'days'

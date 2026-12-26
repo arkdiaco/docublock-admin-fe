@@ -21,14 +21,17 @@ import { money } from '../../../shared/domain/money';
 import { LIMIT_LABEL, includedKey, includesReading, limitText } from '../data/plan-format';
 import { PlansApi } from '../data/plans.api';
 import {
+  CAPABILITY_KEYS,
   LIMIT_KEYS,
   NEGOTIATED_PRICE,
   PLAN_FAMILIES,
+  type CapabilityKey,
   type CountryOption,
   type CreatePlanBody,
   type LimitKey,
   type PlanDetail,
   type PlanKind,
+  type PlanCapabilities,
   type PlanLimits,
   type VersionPlanBody,
 } from '../data/plans.models';
@@ -37,6 +40,8 @@ const CODE = /^[A-Z0-9_]{2,40}$/;
 const CURRENCY = /^[A-Z]{3}$/;
 const COUNT = /^\d{1,8}$/;
 const ALL_COUNTRIES = '';
+const ALL_CAPABILITIES: PlanCapabilities = { blocks: true, flows: true, massive: true };
+const PLAIN_CODE_FAMILIES = new Set(['GOVERNANCE', 'DEMO', 'GRATIS']);
 
 type LimitDrafts = Record<LimitKey, string>;
 
@@ -208,6 +213,21 @@ const priceText = (value: number | null): string =>
           </span>
         </div>
 
+        <h3 class="dba-eyebrow form__section">{{ 'plans.cap.title' | translate }}</h3>
+        <p class="dba-meta form__note">{{ 'plans.cap.hint' | translate }}</p>
+        @for (key of capabilityKeys; track key) {
+          <div class="form__switch form__switch--bare">
+            <p-toggleswitch
+              [inputId]="'plan-cap-' + key"
+              [ngModel]="capabilities()[key]"
+              (ngModelChange)="setCapability(key, $event)"
+            />
+            <label class="form__label" [for]="'plan-cap-' + key">{{
+              'plans.cap.' + key | translate
+            }}</label>
+          </div>
+        }
+
         @if (!editing()) {
           <div class="form__switch">
             <p-toggleswitch
@@ -264,6 +284,7 @@ export class PlanFormComponent implements OnInit {
 
   protected readonly families = PLAN_FAMILIES.map((family) => ({ label: family, value: family }));
   protected readonly limitKeys = LIMIT_KEYS;
+  protected readonly capabilityKeys = CAPABILITY_KEYS;
   protected readonly limitLabel = LIMIT_LABEL;
   protected readonly isCount = isCount;
 
@@ -280,11 +301,13 @@ export class PlanFormComponent implements OnInit {
   protected readonly validityMonths = signal('6');
   protected readonly limits = signal<LimitDrafts>({
     documents: '',
+    documentsStandard: '0',
     idBiometric: '0',
     idAni: '0',
     idIdentity: '0',
   });
   protected readonly reading = signal(false);
+  protected readonly capabilities = signal<PlanCapabilities>({ ...ALL_CAPABILITIES });
   protected readonly visible = signal(true);
   protected readonly reason = signal('');
   private readonly countries = signal<CountryOption[]>([]);
@@ -332,6 +355,7 @@ export class PlanFormComponent implements OnInit {
       priceOnce: pkg ? Number(this.priceOnce() || 0) : null,
       validityMonths: pkg ? Number(this.validityMonths() || 0) : null,
       limits,
+      capabilities: { ...this.capabilities() },
     };
   });
 
@@ -386,9 +410,18 @@ export class PlanFormComponent implements OnInit {
     add(
       'modules',
       'plans.f.reading',
-      this.included(includesReading(plan)),
-      this.included(this.reading()),
+      this.readingIncluded(includesReading(plan)),
+      this.readingIncluded(this.reading()),
     );
+    const current = { ...ALL_CAPABILITIES, ...plan.capabilities };
+    for (const key of CAPABILITY_KEYS) {
+      add(
+        `capabilities.${key}`,
+        `plans.cap.${key}`,
+        this.included(current[key]),
+        this.included(next.capabilities[key]),
+      );
+    }
     return out;
   });
 
@@ -432,6 +465,7 @@ export class PlanFormComponent implements OnInit {
           LIMIT_KEYS.map((key) => [key, plan.limits[key] === null ? '' : String(plan.limits[key])]),
         ) as LimitDrafts,
       );
+      this.capabilities.set({ ...ALL_CAPABILITIES, ...plan.capabilities });
       if (plan.countryId && plan.countryName)
         this.countries.set([{ id: plan.countryId, name: plan.countryName }]);
     } else {
@@ -457,6 +491,10 @@ export class PlanFormComponent implements OnInit {
   protected setLimit(key: LimitKey, value: string): void {
     this.limits.update((current) => ({ ...current, [key]: value }));
     if (key === 'documents') this.suggestCode();
+  }
+
+  protected setCapability(key: CapabilityKey, value: boolean): void {
+    this.capabilities.update((current) => ({ ...current, [key]: value }));
   }
 
   protected submit(): void {
@@ -490,6 +528,11 @@ export class PlanFormComponent implements OnInit {
     if (limits.length > 0)
       body.limits = Object.fromEntries(limits.map((key) => [key, terms.limits[key]]));
     if (changed.has('modules')) body.modules = this.modules();
+    const capabilities = CAPABILITY_KEYS.filter((key) => changed.has(`capabilities.${key}`));
+    if (capabilities.length > 0)
+      body.capabilities = Object.fromEntries(
+        capabilities.map((key) => [key, terms.capabilities[key]]),
+      );
     this.versioned.emit(body);
   }
 
@@ -498,7 +541,7 @@ export class PlanFormComponent implements OnInit {
     const documents = this.limits().documents.trim();
     const family = this.family();
     this.code.set(
-      documents && family !== 'GOVERNANCE' && family !== 'DEMO' ? `${family}_${documents}` : family,
+      documents && !PLAIN_CODE_FAMILIES.has(family) ? `${family}_${documents}` : family,
     );
   }
 
@@ -507,8 +550,12 @@ export class PlanFormComponent implements OnInit {
     return this.reading() ? [...others, DOCUMENT_READING_MODULE] : others;
   }
 
-  private included(value: boolean): string {
+  private readingIncluded(value: boolean): string {
     return this.translate.instant(includedKey(value)) as string;
+  }
+
+  private included(value: boolean): string {
+    return this.translate.instant(value ? 'plans.cap.yes' : 'plans.cap.no') as string;
   }
 
   private price(value: number | null, currency: string): string {

@@ -1157,7 +1157,8 @@
       "CANCELLED": "Cancelled"
     },
     "resource": {
-      "DOCUMENTS": "Documents",
+      "DOCUMENTS": "Documents with blockchain",
+      "DOCUMENTS_STANDARD": "Documents without blockchain",
       "ID_BIOMETRIC": "Advanced biometrics",
       "ID_ANI": "Registry check",
       "ID_IDENTITY": "Document check"
@@ -1171,7 +1172,7 @@
       "plan": "Plan",
       "validity": "Validity",
       "until": "Until",
-      "documents": "Documents",
+      "documents": "Documents with blockchain",
       "planDocuments": "Empty: the plan's amount.",
       "planUnlimited": "Empty: the plan is unlimited.",
       "carry": "Carry over the balance ({{count}} documents)",
@@ -1766,6 +1767,7 @@
       "push_subscriptions": "Push subscriptions",
       "org_invitations": "Invitations",
       "auto_sign_otps": "Auto-sign codes",
+      "support_contact_proofs": "Contact release codes",
       "users": "Member users",
       "signers": "Linked signers",
       "support_tickets": "Support cases",
@@ -1830,6 +1832,8 @@
       "country": "Country",
       "price": "Price",
       "documents": "Documents",
+      "chain": "With blockchain",
+      "standard": "Without blockchain",
       "subscribers": "Subscribers",
       "state": "State",
       "version": "Version",
@@ -1856,10 +1860,20 @@
       "na": "Not applicable"
     },
     "limit": {
-      "documents": "Documents",
+      "documents": "Documents with blockchain",
+      "documentsStandard": "Documents without blockchain",
       "idBiometric": "Advanced biometrics",
       "idAni": "Registry lookup",
       "idIdentity": "Document check"
+    },
+    "cap": {
+      "title": "What the plan includes",
+      "hint": "When off, the organization does not see that section and the API answers that its plan does not include it.",
+      "blocks": "Blocks",
+      "flows": "Flows and processes",
+      "massive": "Bulk upload",
+      "yes": "Included",
+      "no": "Not included"
     },
     "terms": "Current terms",
     "features": "Features",
@@ -1945,6 +1959,7 @@
       "PLAN_RETIRADO": "The plan is retired: reactivate it first.",
       "PLAN_EN_CAMBIO": "The plan changed while you were saving. Reload and try again.",
       "PLAN_DEMO_PROTEGIDO": "The Demo plan can't be retired or hidden.",
+      "PLAN_GRATIS_PROTEGIDO": "The Free plan cannot be retired or hidden.",
       "PLAN_ACTIVO": "The plan is already active.",
       "generic": "It couldn't be saved. Try again.",
       "PLAN_SIN_STRIPE": "This plan isn't charged through Stripe.",
@@ -3560,6 +3575,7 @@
   "support": {
     "section": {
       "tickets": "Tickets",
+      "assistant": "Assistant (AI)",
       "policies": "SLA policies"
     },
     "count": "{{total}} tickets",
@@ -3569,7 +3585,9 @@
       "abiertos": "Open",
       "sin-asignar": "Unassigned",
       "vencidos": "Overdue",
-      "incumplidos": "SLA breached"
+      "incumplidos": "SLA breached",
+      "escalados-ia": "Handed over by AI",
+      "atendidos-ia": "Handled by AI"
     },
     "breachedNote": "{{first}} on first response · {{resolution}} on resolution",
     "averages": "Average first response: {{first}} · Average resolution: {{resolution}}",
@@ -3637,7 +3655,8 @@
       "agent": "Support",
       "user": "User",
       "signer": "Signer",
-      "system": "System"
+      "system": "System",
+      "assistant": "Assistant (AI)"
     },
     "audit": {
       "created": "Created the ticket",
@@ -3648,7 +3667,9 @@
       "assignment": "Assigned the ticket",
       "reopened": "Reopened the ticket",
       "resolved": "Resolved the ticket",
-      "closed": "Closed the ticket"
+      "closed": "Closed the ticket",
+      "escalated": "Handed the ticket over to a person",
+      "assistant_action": "Assistant change"
     },
     "col": {
       "number": "Number",
@@ -3670,7 +3691,9 @@
       "abiertos": "No open tickets match these filters.",
       "sin-asignar": "Every open ticket has an agent.",
       "vencidos": "No open ticket is past its target.",
-      "incumplidos": "No ticket breached its SLA."
+      "incumplidos": "No ticket breached its SLA.",
+      "escalados-ia": "No ticket handed over by the assistant is waiting for a person.",
+      "atendidos-ia": "The assistant has not written in any ticket with these filters yet."
     },
     "d": {
       "loading": "Loading the ticket",
@@ -3686,7 +3709,8 @@
         "history": "History",
         "data": "Details",
         "failure": "Signing failure",
-        "stuck": "Unapplied signature"
+        "stuck": "Unapplied signature",
+        "assistant": "Assistant"
       },
       "requester": "Requester",
       "context": "Context",
@@ -3919,6 +3943,111 @@
       "dialog": {
         "title": "Apply {{name}}’s signature",
         "message": "It is applied with the signature, photos and evidence already provided. If the document is complete, it closes and notifies as usual."
+      }
+    },
+    "assistant": {
+      "short": "Assistant",
+      "summary": "What the assistant did",
+      "escalation": "Why it was handed over to a person",
+      "reads": "What it looked up",
+      "actions": "Changes it proposed",
+      "actionStatus": {
+        "proposed": "Not confirmed",
+        "running": "In progress",
+        "done": "Done",
+        "declined": "The customer did not confirm it",
+        "failed": "Could not be done"
+      },
+      "readsEmpty": "It did not look up any organization data.",
+      "f": {
+        "topic": "Topic",
+        "level": "Case type",
+        "replies": "Replies to the customer",
+        "first": "First reply",
+        "reason": "Reason",
+        "case": "Case",
+        "outcome": "Failure reason",
+        "escalatedAt": "Handed over",
+        "closure": "How it closed"
+      },
+      "stage": {
+        "attending": "Handled by the assistant",
+        "waiting_person": "Waiting for a person",
+        "with_person": "Handled by a person",
+        "solved_alone": "Closed with the assistant only",
+        "closed_by_person": "Closed with a person"
+      },
+      "level": {
+        "IA_INFORMA": "Solved by explaining",
+        "IA_CONSULTA": "Needs a data lookup",
+        "IA_ACCION": "Needs a change",
+        "HUMANO_SESION": "Needs a session or a call",
+        "HUMANO_CRITICO": "Sensitive case for a person"
+      },
+      "reason": {
+        "fraud": "Possible fraud or impersonation",
+        "legal": "Legal matter",
+        "incident": "Several organizations report the same",
+        "person_requested": "Asked to talk to a person",
+        "condition_failed": "A condition was not met",
+        "action_needed": "Needs a change the AI does not make",
+        "unexplained": "What it looked up does not explain the problem",
+        "session_needed": "Needs a live session",
+        "assistant_unavailable": "The assistant could not continue"
+      },
+      "topic": {
+        "FIRMANTE_DUPLICADO": "Signer data already in use",
+        "FIRMANTE_CORREGIR": "Correct a signer",
+        "BIOMETRIA_FOTO": "Photos, camera or facial validation",
+        "DATOS_NO_COINCIDEN": "Signer data does not match",
+        "OTP_NO_LLEGA": "Code not received",
+        "FIRMA_NO_SE_REFLEJA": "Signed but still pending",
+        "APROBACION_EVIDENCIAS": "Photo approval",
+        "GESTION_DOCUMENTO": "Document management",
+        "CUPO_PLAN": "Plan and quota",
+        "FACTURA_PAGO": "Invoices and payments",
+        "REP_LEGAL_SELLO": "Legal representative and seal",
+        "ORGANIZACION_USUARIOS": "Organization and users",
+        "PERMISOS_ROLES": "Permissions and roles",
+        "PLANTILLAS": "Templates",
+        "CATALOGOS_FORMULARIO": "Form lists and fields",
+        "ACCESO_PANTALLA": "Sign-in or page not loading",
+        "COMO_SE_HACE": "How to do something",
+        "SOLICITUD_FUNCIONALIDAD": "Asks for a new feature",
+        "ACOMPANAMIENTO": "Training or guidance",
+        "FALLA_PLATAFORMA": "Platform error",
+        "PRUEBA_O_DUPLICADO": "Test or duplicate",
+        "OTRO": "Other topic"
+      },
+      "closure": {
+        "confirmed": "The customer confirmed it was solved",
+        "inactivity": "The customer did not write again"
+      }
+    },
+    "am": {
+      "lead": "What the AI solves on its own and what goes to a person",
+      "loading": "Loading the assistant results",
+      "errorTitle": "We could not load the results",
+      "emptyTitle": "The AI handled no tickets in this period",
+      "emptyLead": "Change the dates or the organization, or check in Settings whether the assistant is on.",
+      "attended": "Handled by the AI",
+      "solved": "Solved by AI only",
+      "solvedNote": "{{total}} in total: {{confirmed}} confirmed, {{inactivity}} by inactivity",
+      "handed": "Handed to a person",
+      "ofTotal": "{{n}} of {{total}}",
+      "reopened": "Reopened",
+      "first": "First reply (average)",
+      "seconds": "{{n}} s",
+      "topics": "By topic",
+      "topicNote": "{{solved}} solved by AI only · {{handed}} handed to a person",
+      "noTopic": "No topic recorded",
+      "reasons": "Why they went to a person",
+      "noReason": "No reason recorded",
+      "actions": "Changes it proposed",
+      "none": {
+        "topics": "No topics recorded.",
+        "reasons": "No ticket went to a person.",
+        "actions": "It proposed no changes."
       }
     }
   },
@@ -6070,7 +6199,10 @@
         "requeued": "Requeued",
         "waiting": "Waiting",
         "organizations": "Organizations",
-        "removed": "Removed"
+        "removed": "Removed",
+        "closed": "Closed",
+        "renewed": "Renewed",
+        "moved": "Moved to Free"
       },
       "closing": {
         "name": "Document closing",
@@ -6125,6 +6257,11 @@
         "schedule": "Daily, 8:00",
         "notice": "Sends emails and notices to organizations whose plan expires soon. Messages reach real people. Notices already sent are not repeated."
       },
+      "freePlanRenewal": {
+        "name": "Free plan renewal",
+        "schedule": "Every 10 minutes",
+        "notice": "Opens a new month, with its full quota, for Free plan organizations whose month ended. If the Demo plan is already retired, it moves the organizations still on it to Free. The previous month balance is not carried over. It does not charge or send messages."
+      },
       "digestDaily": {
         "name": "Daily email digest",
         "schedule": "Daily, 8:00"
@@ -6157,6 +6294,11 @@
         "name": "AWS to GCP file transfer",
         "schedule": "Every 2 minutes",
         "notice": "Moves the files organizations still keep in AWS into our GCP storage, in batches of 50, when an admin starts the transfer from the organization. It copies each file and changes the path in the database only if it still points to AWS. It does not delete anything from AWS or send messages."
+      },
+      "supportInactivity": {
+        "name": "AI ticket follow-up",
+        "schedule": "Daily, 9:00",
+        "notice": "Writes once to customers who did not reply to the assistant and, if they still do not reply, closes the ticket. Messages reach real people. It does not touch tickets handled by a person and does nothing while the assistant is off."
       }
     },
     "mnt": {
@@ -6572,6 +6714,7 @@
       "validation": "Validation",
       "texts": "Texts",
       "channels": "Channels",
+      "support": "Support",
       "credentials": "Credentials",
       "history": "History"
     },
@@ -6803,6 +6946,23 @@
           "audience": "Everyone who receives emails notices it",
           "hint": "Where platform emails go out: access codes, signing invitations, notices and reminders. Switch to backup SMTP if Amazon SES stops sending, and back to SES when it is restored. The change applies in under a minute with no deploy. The SMTP server must be configured in commons first; otherwise emails are not sent. CLM and other services follow the MAIL_TRANSPORT variable in commons."
         }
+      },
+      "support": {
+        "assistant": {
+          "label": "Support assistant (AI)",
+          "audience": "Seen by customers and signers who write to support",
+          "hint": "Replies to the tickets customers open from the portal and signers open from their signing link. It explains, looks up the data that person can see and proposes some changes, which are made only if the customer confirms them. It makes no changes for signers. The rest goes to a person. When turned off it stops replying in under a minute, and the tickets it already handed over stay in the inbox. Before turning it on, check in Credentials that the assistant is configured: if it is not, it will hand every ticket over to a person."
+        },
+        "follow_up_days": {
+          "label": "No-reply reminder",
+          "audience": "Received by customers and signers handled by the AI",
+          "hint": "Days without a customer reply before the assistant asks, only once, whether it was solved. Applies only to tickets handled by the AI."
+        },
+        "close_days": {
+          "label": "Inactivity closing",
+          "audience": "Received by customers and signers handled by the AI",
+          "hint": "Days without a reply after the reminder before the ticket is closed. If the customer writes later, it reopens and a person takes it. Tickets handled by a person never close on their own."
+        }
       }
     },
     "detail": {
@@ -6927,6 +7087,10 @@
           "label": "PDF generation",
           "use": "Signature sheets, seals, reports, invoices, document conversion and ID card reading"
         },
+        "supportAssistant": {
+          "label": "Support assistant",
+          "use": "AI replies in customer tickets"
+        },
         "motor": {
           "label": "Strategy engine",
           "use": "Review of rental applications in Real estate"
@@ -6953,7 +7117,11 @@
       "ses": "Amazon SES",
       "sesLead": "The usual provider. Use it while the AWS account is active.",
       "smtp": "Backup SMTP",
-      "smtpLead": "The server configured in commons (SMTP_HOST). Use it while SES is unavailable."
+      "smtpLead": "The server configured in commons (SMTP_HOST). Use it while SES is unavailable.",
+      "off": "Off",
+      "offLead": "Tickets go straight to the team, as usual.",
+      "on": "On",
+      "onLead": "The assistant replies first and hands over what it cannot solve."
     }
   },
   "cdl": {
@@ -6984,7 +7152,8 @@
       "wallet_login": "Wallet login",
       "signing": "Signing",
       "massive_signing": "Bulk signing",
-      "auto_sign": "Automatic signing"
+      "auto_sign": "Automatic signing",
+      "contact_release": "Release a contact"
     },
     "channel": {
       "email": "Email",

@@ -1157,7 +1157,8 @@
       "CANCELLED": "Cancelada"
     },
     "resource": {
-      "DOCUMENTS": "Documentos",
+      "DOCUMENTS": "Documentos con blockchain",
+      "DOCUMENTS_STANDARD": "Documentos sin blockchain",
       "ID_BIOMETRIC": "Biometría avanzada",
       "ID_ANI": "Consultar Registraduría",
       "ID_IDENTITY": "Validación contra documento"
@@ -1171,7 +1172,7 @@
       "plan": "Plan",
       "validity": "Vigencia",
       "until": "Hasta",
-      "documents": "Documentos",
+      "documents": "Documentos con blockchain",
       "planDocuments": "Vacío: los que trae el plan.",
       "planUnlimited": "Vacío: el plan es ilimitado.",
       "carry": "Arrastrar el saldo ({{count}} documentos)",
@@ -1766,6 +1767,7 @@
       "push_subscriptions": "Suscripciones push",
       "org_invitations": "Invitaciones",
       "auto_sign_otps": "Códigos de firma automática",
+      "support_contact_proofs": "Códigos para liberar un contacto",
       "users": "Usuarios miembros",
       "signers": "Firmantes vinculados",
       "support_tickets": "Casos de soporte",
@@ -1830,6 +1832,8 @@
       "country": "País",
       "price": "Precio",
       "documents": "Documentos",
+      "chain": "Con blockchain",
+      "standard": "Sin blockchain",
       "subscribers": "Suscriptores",
       "state": "Estado",
       "version": "Versión",
@@ -1856,10 +1860,20 @@
       "na": "No aplica"
     },
     "limit": {
-      "documents": "Documentos",
+      "documents": "Documentos con blockchain",
+      "documentsStandard": "Documentos sin blockchain",
       "idBiometric": "Biometría avanzada",
       "idAni": "Consultar Registraduría",
       "idIdentity": "Validación contra documento"
+    },
+    "cap": {
+      "title": "Qué incluye el plan",
+      "hint": "Apagado, la organización no ve esa sección y la API responde que su plan no la incluye.",
+      "blocks": "Bloques",
+      "flows": "Flujos y procesos",
+      "massive": "Carga masiva",
+      "yes": "Incluido",
+      "no": "No incluido"
     },
     "terms": "Condiciones vigentes",
     "features": "Características",
@@ -1945,6 +1959,7 @@
       "PLAN_RETIRADO": "El plan está retirado: reactívalo primero.",
       "PLAN_EN_CAMBIO": "El plan cambió mientras guardabas. Recarga e inténtalo otra vez.",
       "PLAN_DEMO_PROTEGIDO": "El plan Demo no se retira ni se oculta.",
+      "PLAN_GRATIS_PROTEGIDO": "El plan Gratis no se retira ni se oculta.",
       "PLAN_ACTIVO": "El plan ya está activo.",
       "generic": "No se pudo guardar. Inténtalo de nuevo.",
       "PLAN_SIN_STRIPE": "Este plan no se cobra por Stripe.",
@@ -3560,6 +3575,7 @@
   "support": {
     "section": {
       "tickets": "Tickets",
+      "assistant": "Asistente (IA)",
       "policies": "Políticas de SLA"
     },
     "count": "{{total}} tickets",
@@ -3569,7 +3585,9 @@
       "abiertos": "Abiertos",
       "sin-asignar": "Sin asignar",
       "vencidos": "Vencidos",
-      "incumplidos": "SLA incumplido"
+      "incumplidos": "SLA incumplido",
+      "escalados-ia": "Pasados por la IA",
+      "atendidos-ia": "Atendidos por la IA"
     },
     "breachedNote": "{{first}} en primera respuesta · {{resolution}} en resolución",
     "averages": "Promedio de primera respuesta: {{first}} · Promedio de resolución: {{resolution}}",
@@ -3637,7 +3655,8 @@
       "agent": "Soporte",
       "user": "Usuario",
       "signer": "Firmante",
-      "system": "Sistema"
+      "system": "Sistema",
+      "assistant": "Asistente (IA)"
     },
     "audit": {
       "created": "Creó el ticket",
@@ -3648,7 +3667,9 @@
       "assignment": "Asignó el ticket",
       "reopened": "Reabrió el ticket",
       "resolved": "Resolvió el ticket",
-      "closed": "Cerró el ticket"
+      "closed": "Cerró el ticket",
+      "escalated": "Pasó el ticket a una persona",
+      "assistant_action": "Cambio del asistente"
     },
     "col": {
       "number": "Número",
@@ -3670,7 +3691,9 @@
       "abiertos": "No hay tickets abiertos con estos filtros.",
       "sin-asignar": "Todos los tickets abiertos tienen agente.",
       "vencidos": "Ningún ticket abierto pasó su plazo.",
-      "incumplidos": "Ningún ticket incumplió su SLA."
+      "incumplidos": "Ningún ticket incumplió su SLA.",
+      "escalados-ia": "Ningún ticket que pasó el asistente está esperando respuesta de una persona.",
+      "atendidos-ia": "El asistente todavía no ha escrito en ningún ticket con estos filtros."
     },
     "d": {
       "loading": "Cargando el ticket",
@@ -3686,7 +3709,8 @@
         "history": "Historial",
         "data": "Datos",
         "failure": "Fallo en la firma",
-        "stuck": "Firma sin aplicar"
+        "stuck": "Firma sin aplicar",
+        "assistant": "Asistente"
       },
       "requester": "Solicitante",
       "context": "Contexto",
@@ -3919,6 +3943,111 @@
       "dialog": {
         "title": "Aplicar la firma de {{name}}",
         "message": "Se aplica con la firma, las fotos y la evidencia que ya entregó. Si el documento queda completo, se cierra y se avisa como siempre."
+      }
+    },
+    "assistant": {
+      "short": "Asistente",
+      "summary": "Lo que hizo el asistente",
+      "escalation": "Por qué lo pasó a una persona",
+      "reads": "Lo que consultó",
+      "actions": "Cambios que propuso",
+      "actionStatus": {
+        "proposed": "Sin confirmar",
+        "running": "En curso",
+        "done": "Hecho",
+        "declined": "El cliente no lo confirmó",
+        "failed": "No se pudo hacer"
+      },
+      "readsEmpty": "No consultó datos de la organización.",
+      "f": {
+        "topic": "Tema",
+        "level": "Tipo de caso",
+        "replies": "Respuestas al cliente",
+        "first": "Primera respuesta",
+        "reason": "Motivo",
+        "case": "Caso",
+        "outcome": "Motivo de la falla",
+        "escalatedAt": "Lo pasó",
+        "closure": "Cómo cerró"
+      },
+      "stage": {
+        "attending": "Lo atiende el asistente",
+        "waiting_person": "Espera a una persona",
+        "with_person": "Lo lleva una persona",
+        "solved_alone": "Cerrado solo con el asistente",
+        "closed_by_person": "Cerrado con una persona"
+      },
+      "level": {
+        "IA_INFORMA": "Se resuelve explicando",
+        "IA_CONSULTA": "Hay que consultar datos",
+        "IA_ACCION": "Hay que hacer un cambio",
+        "HUMANO_SESION": "Necesita una sesión o una llamada",
+        "HUMANO_CRITICO": "Caso delicado para una persona"
+      },
+      "reason": {
+        "fraud": "Posible fraude o suplantación",
+        "legal": "Tema legal",
+        "incident": "Varias organizaciones reportan lo mismo",
+        "person_requested": "Pidió hablar con una persona",
+        "condition_failed": "No se cumplió una condición",
+        "action_needed": "Pide un cambio que la IA no hace",
+        "unexplained": "Lo consultado no explica el problema",
+        "session_needed": "Necesita una sesión en vivo",
+        "assistant_unavailable": "El asistente no pudo continuar"
+      },
+      "topic": {
+        "FIRMANTE_DUPLICADO": "Dato de firmante ya en uso",
+        "FIRMANTE_CORREGIR": "Corregir un firmante",
+        "BIOMETRIA_FOTO": "Fotos, cámara o Validación Facial",
+        "DATOS_NO_COINCIDEN": "Datos del firmante no coinciden",
+        "OTP_NO_LLEGA": "No llega el código",
+        "FIRMA_NO_SE_REFLEJA": "Firmó y sigue pendiente",
+        "APROBACION_EVIDENCIAS": "Aprobación de fotos",
+        "GESTION_DOCUMENTO": "Gestión de un documento",
+        "CUPO_PLAN": "Plan y cupo",
+        "FACTURA_PAGO": "Facturas y pagos",
+        "REP_LEGAL_SELLO": "Representante legal y sello",
+        "ORGANIZACION_USUARIOS": "Organización y usuarios",
+        "PERMISOS_ROLES": "Permisos y roles",
+        "PLANTILLAS": "Plantillas",
+        "CATALOGOS_FORMULARIO": "Listas y campos de formularios",
+        "ACCESO_PANTALLA": "Ingreso o pantalla que no carga",
+        "COMO_SE_HACE": "Cómo se hace algo",
+        "SOLICITUD_FUNCIONALIDAD": "Pide una función nueva",
+        "ACOMPANAMIENTO": "Capacitación o acompañamiento",
+        "FALLA_PLATAFORMA": "Error de la plataforma",
+        "PRUEBA_O_DUPLICADO": "Prueba o repetido",
+        "OTRO": "Otro tema"
+      },
+      "closure": {
+        "confirmed": "El cliente confirmó que quedó resuelto",
+        "inactivity": "El cliente no volvió a escribir"
+      }
+    },
+    "am": {
+      "lead": "Qué resuelve sola la IA y qué pasa a una persona",
+      "loading": "Cargando los resultados del asistente",
+      "errorTitle": "No pudimos cargar los resultados",
+      "emptyTitle": "La IA no atendió tickets en este periodo",
+      "emptyLead": "Cambia las fechas o la organización, o revisa en Configuración si el asistente está encendido.",
+      "attended": "Atendidos por la IA",
+      "solved": "Resueltos solo con IA",
+      "solvedNote": "{{total}} en total: {{confirmed}} confirmados, {{inactivity}} por inactividad",
+      "handed": "Pasados a una persona",
+      "ofTotal": "{{n}} de {{total}}",
+      "reopened": "Reabiertos",
+      "first": "Primera respuesta (promedio)",
+      "seconds": "{{n}} s",
+      "topics": "Por tema",
+      "topicNote": "{{solved}} resueltos solo con IA · {{handed}} pasados a una persona",
+      "noTopic": "Sin tema registrado",
+      "reasons": "Por qué pasaron a una persona",
+      "noReason": "Sin motivo registrado",
+      "actions": "Cambios que propuso",
+      "none": {
+        "topics": "No hay temas registrados.",
+        "reasons": "Ningún ticket pasó a una persona.",
+        "actions": "No propuso cambios."
       }
     }
   },
@@ -6070,7 +6199,10 @@
         "requeued": "Devueltos a la cola",
         "waiting": "En espera",
         "organizations": "Organizaciones",
-        "removed": "Retiradas"
+        "removed": "Retiradas",
+        "closed": "Cerrados",
+        "renewed": "Renovadas",
+        "moved": "Pasadas al Gratis"
       },
       "closing": {
         "name": "Cierre de documentos",
@@ -6125,6 +6257,11 @@
         "schedule": "Cada día, 8:00",
         "notice": "Envía correos y avisos a las organizaciones cuyo plan vence pronto. Los mensajes llegan a personas reales. Los avisos ya enviados no se repiten."
       },
+      "freePlanRenewal": {
+        "name": "Renovación del plan Gratis",
+        "schedule": "Cada 10 minutos",
+        "notice": "Abre un mes nuevo, con su cupo completo, a las organizaciones del plan Gratis cuyo mes terminó. Si el plan Demo ya está retirado, pasa al Gratis a las organizaciones que seguían en él. El saldo del mes anterior no se arrastra. No cobra ni envía mensajes."
+      },
       "digestDaily": {
         "name": "Resumen diario por correo",
         "schedule": "Cada día, 8:00"
@@ -6157,6 +6294,11 @@
         "name": "Traslado de archivos de AWS a GCP",
         "schedule": "Cada 2 minutos",
         "notice": "Pasa a nuestro almacenamiento en GCP, por lotes de 50, los archivos que las organizaciones todavía tienen en AWS, cuando un administrador lanza el traslado desde la organización. Copia cada archivo y cambia la ruta en la base solo si sigue apuntando a AWS. No borra nada de AWS ni envía mensajes."
+      },
+      "supportInactivity": {
+        "name": "Seguimiento de tickets de la IA",
+        "schedule": "Cada día, 9:00",
+        "notice": "Escribe una vez a los clientes que no respondieron al asistente y, si siguen sin responder, cierra el ticket. Los mensajes llegan a personas reales. No toca los tickets que lleva una persona ni hace nada si el asistente está apagado."
       }
     },
     "mnt": {
@@ -6572,6 +6714,7 @@
       "validation": "Validación",
       "texts": "Textos",
       "channels": "Canales",
+      "support": "Soporte",
       "credentials": "Credenciales",
       "history": "Historial"
     },
@@ -6803,6 +6946,23 @@
           "audience": "Lo notan todos los que reciben correos",
           "hint": "Por dónde salen los correos que envía la plataforma: claves de acceso, invitaciones a firmar, avisos y recordatorios. Cámbialo a SMTP de respaldo si Amazon SES deja de enviar, y vuelve a SES cuando se restablezca. El cambio aplica en menos de un minuto y no hay que desplegar. Antes de elegir SMTP, el servidor debe estar configurado en commons; si no lo está, los correos no salen. Los correos del CLM y de los otros servicios siguen la variable MAIL_TRANSPORT de commons."
         }
+      },
+      "support": {
+        "assistant": {
+          "label": "Asistente de soporte (IA)",
+          "audience": "Lo ven los clientes y firmantes que escriben a soporte",
+          "hint": "Responde los tickets que abren los clientes desde el portal y los firmantes desde su enlace de firma. Explica, consulta los datos que esa persona puede ver y propone algunos cambios, que solo se hacen si el cliente los confirma. A los firmantes no les hace cambios. El resto lo pasa a una persona. Al apagarlo deja de responder en menos de un minuto y los tickets que ya pasó siguen en la bandeja. Antes de encenderlo, revisa en Credenciales que el asistente esté configurado: si falta, pasará todos los tickets a una persona."
+        },
+        "follow_up_days": {
+          "label": "Recordatorio sin respuesta",
+          "audience": "Lo reciben los clientes y firmantes que atiende la IA",
+          "hint": "Días sin respuesta del cliente para que el asistente le pregunte, una sola vez, si ya lo resolvió. Solo aplica a los tickets que atiende la IA."
+        },
+        "close_days": {
+          "label": "Cierre por inactividad",
+          "audience": "Lo reciben los clientes y firmantes que atiende la IA",
+          "hint": "Días sin respuesta después del recordatorio para cerrar el ticket. Si el cliente escribe después, se reabre y lo toma una persona. Los tickets que lleva una persona nunca se cierran solos."
+        }
       }
     },
     "detail": {
@@ -6927,6 +7087,10 @@
           "label": "Generación de PDF",
           "use": "Hojas de firma, sellos, informes, facturas, conversión de documentos y lectura de cédulas"
         },
+        "supportAssistant": {
+          "label": "Asistente de soporte",
+          "use": "Respuestas de la IA en los tickets de los clientes"
+        },
         "motor": {
           "label": "Motor de estrategia",
           "use": "Estudio de las solicitudes de arrendamiento en Bienes raíces"
@@ -6953,7 +7117,11 @@
       "ses": "Amazon SES",
       "sesLead": "El proveedor de siempre. Úsalo cuando la cuenta de AWS esté activa.",
       "smtp": "SMTP de respaldo",
-      "smtpLead": "El servidor que se configure en commons (SMTP_HOST). Úsalo mientras SES no esté disponible."
+      "smtpLead": "El servidor que se configure en commons (SMTP_HOST). Úsalo mientras SES no esté disponible.",
+      "off": "Apagado",
+      "offLead": "Los tickets llegan directo al equipo, como siempre.",
+      "on": "Encendido",
+      "onLead": "El asistente responde primero y pasa a una persona lo que no puede resolver."
     }
   },
   "cdl": {
@@ -6984,7 +7152,8 @@
       "wallet_login": "Ingreso a la billetera",
       "signing": "Firma",
       "massive_signing": "Firma masiva",
-      "auto_sign": "Firma automática"
+      "auto_sign": "Firma automática",
+      "contact_release": "Liberar un contacto"
     },
     "channel": {
       "email": "Correo",

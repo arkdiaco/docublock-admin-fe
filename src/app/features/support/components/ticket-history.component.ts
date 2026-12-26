@@ -9,6 +9,7 @@ import {
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuditEventComponent } from '../../../shared/ui/audit-event.component';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state.component';
+import { actionStatusKeyOf, reasonKeyOf } from '../data/assistant-review';
 import type { TicketAuditEntry } from '../data/support.models';
 import { AUTHOR_KIND, auditValueKindOf } from '../data/ticket-view';
 import { safeDate } from '../../../shared/i18n/safe-date';
@@ -98,6 +99,14 @@ export class TicketHistoryComponent {
   );
 
   private changeOf(entry: TicketAuditEntry): string {
+    if (entry.action === 'escalated') {
+      const reason = reasonKeyOf(entry.to);
+      return reason ? this.label(reason) : '';
+    }
+    if (entry.action === 'assistant_action') {
+      const status = actionStatusKeyOf(entry.to);
+      return [entry.from, status && this.label(status)].filter(Boolean).join(': ');
+    }
     const kind = auditValueKindOf(entry.action);
     if (kind === 'none') return '';
     const show = (value: string | null): string => {

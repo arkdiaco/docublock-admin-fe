@@ -112,6 +112,25 @@ describe('Tareas: trabajos automáticos', () => {
     expect(texto).not.toMatch(LLAVE_CRUDA);
   });
 
+  it('la renovación del plan Gratis sale con su nombre, su horario y sus cifras', async () => {
+    const { root } = await montar(
+      ['platform:operations'],
+      [
+        job({
+          key: 'freePlanRenewal',
+          manual: true,
+          last: { ...CORRIDA, metrics: { renewed: 4, moved: 2, failed: 0 } },
+        }),
+      ],
+    );
+    const texto = root.textContent ?? '';
+    expect(texto).toContain('Renovación del plan Gratis');
+    expect(texto).toContain('Cada 10 minutos');
+    expect(texto).toContain('Renovadas 4');
+    expect(texto).toContain('Pasadas al Gratis 2');
+    expect(texto).not.toMatch(LLAVE_CRUDA);
+  });
+
   it('el rescate de descargas de clientes inactivos sale con su nombre, su horario y sus retomadas', async () => {
     const { root } = await montar(
       ['platform:operations'],
